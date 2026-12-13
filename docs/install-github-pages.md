@@ -137,7 +137,9 @@ no commits; re-enable it from the Actions tab if that happens.
 
 If Vortex also runs at home ([Docker](install-docker.md) or
 [VM](install-vm.md)), the Pages site can read live data from it instead of
-snapshots:
+snapshots. **Step-by-step with a Cloudflare Tunnel (no router changes):
+[live-data-cloudflare-tunnel.md](live-data-cloudflare-tunnel.md)**, using
+[`deploy/docker-compose.tunnel.yml`](../deploy/docker-compose.tunnel.yml). In short:
 
 1. Expose your server over **HTTPS**, e.g. a Cloudflare Tunnel or a reverse
    proxy such as Caddy or Nginx Proxy Manager, at something like
@@ -154,4 +156,4 @@ snapshots:
 | Run fails with *access denied - check your keys* | The key values are wrong or were revoked |
 | Run fails with *rate limited (429)* | Another app is using the same keys heavily; it recovers on the next run |
 | Custom domain stuck on "DNS check in progress" | Check the CNAME record; on Cloudflare turn the proxy off |
-| "Updated 40 min ago" | GitHub delayed the scheduled run; normal now and then |
+| "Station report · hours ago" | GitHub runs scheduled workflows late or rarely, especially on quiet repositories. For live data, serve it from home: [live-data-cloudflare-tunnel.md](live-data-cloudflare-tunnel.md) |

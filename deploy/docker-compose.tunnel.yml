@@ -1,0 +1,63 @@
+# Vortex + Cloudflare Tunnel: live data for your GitHub Pages site, served
+# from home without opening any ports on your router.
+# Step-by-step guide: docs/live-data-cloudflare-tunnel.md
+#
+# Works both ways:
+#   Portainer: Stacks -> Add stack -> Web editor: paste this file, then add the
+#              variables under "Environment variables".
+#   Compose:   put the variables in a .env file next to this file, then
+#              docker compose -f docker-compose.tunnel.yml up -d
+#
+# Required variables: TUNNEL_TOKEN, AMBIENT_API_KEY, AMBIENT_APPLICATION_KEY,
+# AMBIENT_MAC_ADDRESS (if the account has several stations), CORS_ORIGIN.
+# Keep TUNNEL_TOKEN and the Ambient keys out of git: they are passwords.
+
+services:
+  vortex:
+    image: ghcr.io/metman2013/vortex:${VORTEX_TAG:-latest}
+    container_name: vortex
+    restart: unless-stopped
+    # The dashboard on your home network at http://<docker-host>:8080.
+    # The tunnel doesn't need this; remove it to keep Vortex off the LAN too.
+    ports:
+      - "${VORTEX_PORT:-8080}:8080"
+    volumes:
+      - vortex-data:/data
+    environment:
+      DATA_SOURCE: ${DATA_SOURCE:-ambient}
+      AMBIENT_API_KEY: ${AMBIENT_API_KEY:-}
+      AMBIENT_APPLICATION_KEY: ${AMBIENT_APPLICATION_KEY:-}
+      AMBIENT_MAC_ADDRESS: ${AMBIENT_MAC_ADDRESS:-}
+
+      # The website allowed to read this server's data from a browser.
+      CORS_ORIGIN: ${CORS_ORIGIN:-*}
+
+      STATION_NAME: ${STATION_NAME:-}
+      STATION_TAGLINE: ${STATION_TAGLINE:-}
+      LATITUDE: ${LATITUDE:-}
+      LONGITUDE: ${LONGITUDE:-}
+      COORD_PRECISION: ${COORD_PRECISION:-2}
+      TIMEZONE: ${TIMEZONE:-}
+      UNITS: ${UNITS:-imperial}
+      RADAR_PROVIDER: ${RADAR_PROVIDER:-nexrad}
+      HISTORY_HOURS: ${HISTORY_HOURS:-48}
+
+      # No station uploads from the network: this server only polls the cloud.
+      LOCAL_INGEST: "false"
+    labels:
+      org.opencontainers.image.source: https://github.com/metman2013/Vortex
+
+  # Makes an outgoing connection to Cloudflare; Cloudflare sends requests for
+  # your public hostname (e.g. vortex-api.kd2yfy.net) down it to http://vortex:8080.
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: vortex-tunnel
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?Set TUNNEL_TOKEN to the token Cloudflare shows when you create the tunnel}
+    depends_on:
+      - vortex
+
+volumes:
+  vortex-data:

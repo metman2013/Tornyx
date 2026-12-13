@@ -12,7 +12,8 @@ dashboard and work with the same weather stations.
 | [Phone & Android app](install-android.md) | your phone: a home-screen link to your site, or the self-contained Android app | live (~1 min) in the app | an Android phone, or any phone + a Vortex site |
 
 You can combine them, for example Docker at home receiving your station's
-uploads, with GitHub Pages reading live data from it.
+uploads, with GitHub Pages reading live data from it
+([step by step with a Cloudflare Tunnel](live-data-cloudflare-tunnel.md)).
 
 Before you start, have your station's details ready: see
 [Supported stations](../README.md#supported-stations) for which keys each
