@@ -10,7 +10,7 @@ settings.android ||= {};
 // app makes these requests itself and hands back the response.
 const NATIVE_HOSTS = new Set([
   'rt.ambientweather.net', 'api.ecowitt.net', 'api.weather.com', 'api.weatherlink.com',
-  'swd.weatherflow.com', 'api.open-meteo.com', 'api.weather.gov',
+  'swd.weatherflow.com', 'api.open-meteo.com', 'api.weather.gov', 'api.github.com',
 ]);
 /** Also send requests for this host (and port) through the app, e.g. the user's own Vortex server. */
 export const allowNative = (host) => NATIVE_HOSTS.add(host);

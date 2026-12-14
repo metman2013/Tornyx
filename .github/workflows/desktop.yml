@@ -2,6 +2,9 @@
 #   Windows: installer (.exe, NSIS) + portable .exe
 #   macOS:   .dmg (unsigned)
 #   Linux:   AppImage
+# The Windows installer and the AppImage update themselves from GitHub
+# Releases (electron-updater, using the latest*.yml files attached here);
+# the portable .exe and the unsigned Mac app show "Update available" instead.
 # Run it from the Actions tab, or push a tag like v1.2.0 to also attach the
 # files to a GitHub Release.
 name: Desktop app
@@ -47,10 +50,13 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: vortex-${{ runner.os }}
+          # latest*.yml and *.blockmap: what the app's updater reads (Windows installer, Linux AppImage)
           path: |
             desktop/dist/*.exe
             desktop/dist/*.dmg
             desktop/dist/*.AppImage
+            desktop/dist/latest*.yml
+            desktop/dist/*.blockmap
           if-no-files-found: error
 
   release:

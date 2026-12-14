@@ -5,6 +5,8 @@ import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.app.PendingIntent;
+import android.content.pm.PackageInstaller;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.location.Location;
@@ -33,6 +35,7 @@ import org.json.JSONObject;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
@@ -53,6 +56,8 @@ import java.util.concurrent.Executors;
  */
 public class MainActivity extends Activity {
     static final String ACTION_SETTINGS = "io.github.metman2013.vortex.SETTINGS";
+    private static final String ACTION_INSTALL_STATUS = "io.github.metman2013.vortex.INSTALL_STATUS";
+    private static final String UPDATE_URL_PREFIX = "https://github.com/metman2013/Vortex/releases/download/";
     private static final String HOST = "appassets.androidplatform.net";
     private static final String ORIGIN = "https://" + HOST + "/";
     private static final String DASHBOARD = ORIGIN + "index.html";
@@ -127,6 +132,7 @@ public class MainActivity extends Activity {
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         if (ACTION_SETTINGS.equals(intent.getAction())) web.loadUrl(SETTINGS);
+        else if (ACTION_INSTALL_STATUS.equals(intent.getAction())) onInstallStatus(intent);
     }
 
     @Override
@@ -226,6 +232,28 @@ public class MainActivity extends Activity {
             runOnUiThread(MainActivity.this::openDashboard);
         }
 
+        /** Download a new Vortex APK from this repository's releases and hand it to Android's installer. */
+        @JavascriptInterface
+        public void installUpdate(String url) {
+            if (url == null || !url.startsWith(UPDATE_URL_PREFIX) || !url.endsWith(".apk")) {
+                updateStatus("error", "not a Vortex release");
+                return;
+            }
+            if (Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
+                runOnUiThread(() -> {
+                    try {
+                        startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                Uri.parse("package:" + getPackageName())));
+                    } catch (ActivityNotFoundException ignored) {
+                        // no such settings screen
+                    }
+                    updateStatus("permission", null);
+                });
+                return;
+            }
+            http.execute(() -> downloadAndInstall(url));
+        }
+
         /** The phone's approximate location; answers window.__vortexLocation(id, lat, lon, error). */
         @JavascriptInterface
         public void getLocation(String id) {
@@ -270,6 +298,84 @@ public class MainActivity extends Activity {
                 runOnUiThread(() -> web.evaluateJavascript(js, null));
             });
         }
+    }
+
+    // ------------------------------------------------------------ updates
+
+    private void updateStatus(String state, String message) {
+        String js = "window.__vortexUpdate && window.__vortexUpdate(" + JSONObject.quote(state) + ","
+                + (message == null ? "null" : JSONObject.quote(message)) + ")";
+        runOnUiThread(() -> web.evaluateJavascript(js, null));
+    }
+
+    private void downloadAndInstall(String url) {
+        HttpURLConnection c = null;
+        PackageInstaller.Session session = null;
+        try {
+            c = (HttpURLConnection) new URL(url).openConnection();
+            c.setConnectTimeout(20000);
+            c.setReadTimeout(30000);
+            c.setInstanceFollowRedirects(true); // GitHub redirects to its download host
+            c.setRequestProperty("User-Agent", "Vortex-Weather-Android/" + BuildConfig.VERSION_NAME);
+            int status = c.getResponseCode();
+            if (status != 200) throw new IOException("download failed (" + status + ")");
+            long total = c.getContentLengthLong();
+
+            PackageInstaller installer = getPackageManager().getPackageInstaller();
+            PackageInstaller.SessionParams params = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
+            params.setAppPackageName(getPackageName());
+            int id = installer.createSession(params);
+            session = installer.openSession(id);
+            try (InputStream in = c.getInputStream(); OutputStream out = session.openWrite("vortex.apk", 0, total > 0 ? total : -1)) {
+                byte[] buf = new byte[65536];
+                long done = 0;
+                int n, lastPct = -1;
+                while ((n = in.read(buf)) > 0) {
+                    out.write(buf, 0, n);
+                    done += n;
+                    int pct = total > 0 ? (int) (done * 100 / total) : -1;
+                    if (pct >= 0 && pct / 10 != lastPct / 10) {
+                        lastPct = pct;
+                        updateStatus("downloading", "Downloading… " + pct + "%");
+                    }
+                }
+                session.fsync(out);
+            }
+            Intent result = new Intent(this, MainActivity.class).setAction(ACTION_INSTALL_STATUS);
+            int flags = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0);
+            PendingIntent pi = PendingIntent.getActivity(this, id, result, flags);
+            updateStatus("installing", null);
+            session.commit(pi.getIntentSender());
+            session.close();
+            session = null;
+        } catch (Exception e) {
+            if (session != null) session.abandon();
+            updateStatus("error", e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName());
+        } finally {
+            if (c != null) c.disconnect();
+        }
+    }
+
+    @SuppressWarnings("deprecation")
+    private void onInstallStatus(Intent intent) {
+        int status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE);
+        if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
+            Intent confirm = intent.getParcelableExtra(Intent.EXTRA_INTENT);
+            if (confirm != null) {
+                try {
+                    startActivity(confirm);
+                    return;
+                } catch (ActivityNotFoundException ignored) {
+                    // fall through to the error below
+                }
+            }
+        }
+        if (status == PackageInstaller.STATUS_SUCCESS) return; // the app restarts as the new version
+        String msg = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE);
+        if (status == PackageInstaller.STATUS_FAILURE_ABORTED) msg = "cancelled";
+        else if (status == PackageInstaller.STATUS_FAILURE_CONFLICT || status == PackageInstaller.STATUS_FAILURE_INCOMPATIBLE)
+            msg = "it was signed with a different key. Uninstall Vortex, then install the new version from the Releases page";
+        updateStatus("error", msg != null ? msg : "installation failed");
     }
 
     // ------------------------------------------------------------ location

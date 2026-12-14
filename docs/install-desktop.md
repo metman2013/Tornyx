@@ -114,7 +114,16 @@ at `http://<pc-ip>:8080`.
 
 ## 6. Update or uninstall
 
-- **Update:** install the newer version over the old one. Settings and history are kept.
+- **Updates (from 1.4.0):** Vortex checks GitHub for a new version when it
+  starts and every 6 hours, or when you choose **Check for updates…** in the
+  tray menu.
+  - **Windows installer, Linux AppImage:** the update downloads in the
+    background. Vortex asks to restart, or installs it the next time it quits.
+  - **macOS and the Windows portable .exe:** you get a notice with a link to
+    the download page. Install the new version over the old one.
+  - Turn this off in Settings → **App** → *Check for updates…*.
+- **Updating by hand** (and from versions before 1.4.0): install the newer
+  version over the old one. Settings and history are kept.
 - **Uninstall (Windows):** Settings → Apps → *Vortex Weather* → Uninstall.
 - Settings and history live in a separate folder, which uninstalling doesn't
   remove. Delete it to start completely fresh:

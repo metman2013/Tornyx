@@ -31,6 +31,7 @@
     },
     "files": [
       "main.mjs",
+      "updates.mjs",
       "preload.cjs",
       "settings.html",
       "settings.js",
@@ -93,10 +94,20 @@
       "category": "Utility",
       "icon": "build/icon.png"
     },
-    "publish": null
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "metman2013",
+        "repo": "Vortex",
+        "releaseType": "release"
+      }
+    ]
   },
   "repository": {
     "type": "git",
     "url": "https://github.com/metman2013/Vortex.git"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
   }
 }

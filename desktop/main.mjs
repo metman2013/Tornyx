@@ -7,6 +7,7 @@ import path from 'node:path';
 import fs from 'node:fs';
 import os from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { startUpdates, checkForUpdates } from './updates.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = app.isPackaged ? path.join(process.resourcesPath, 'vortex') : path.join(__dirname, '..');
@@ -26,7 +27,7 @@ if (!app.requestSingleInstanceLock()) {
 }
 
 // ------------------------------------------------------------- settings
-const DEFAULT_DESKTOP = { startWithSystem: false, startHidden: false, lanUploads: false, kiosk: false, mode: 'local', remoteUrl: '' };
+const DEFAULT_DESKTOP = { startWithSystem: false, startHidden: false, lanUploads: false, kiosk: false, mode: 'local', remoteUrl: '', autoUpdate: true };
 let remote = null; // URL of the Vortex server or website shown instead of running one here
 
 /** The site root for "my Vortex server or website" (e.g. https://vortex.kd2yfy.net/), or null. */
@@ -175,6 +176,7 @@ function buildMenus(settings) {
     { label: 'Full screen', accelerator: 'F11', click: () => { showMain(); mainWindow.setFullScreen(!mainWindow.isFullScreen()); } },
     { label: 'Reload', accelerator: 'CmdOrCtrl+R', click: () => mainWindow?.reload() },
     { label: 'Open data folder', click: () => shell.openPath(USER) },
+    { label: `Check for updates… (version ${app.getVersion()})`, click: () => checkForUpdates(true) },
     { type: 'separator' },
     { label: 'Quit Vortex', accelerator: 'CmdOrCtrl+Q', click: () => { quitting = true; app.quit(); } },
   ];
@@ -254,6 +256,7 @@ app.whenReady().then(async () => {
   if (!settings.exists) openSettings(); // first run: show demo data and the setup screen
   updateTray();
   setInterval(updateTray, 60_000);
+  startUpdates({ enabled: settings.desktop.autoUpdate !== false, getWindow: () => (mainWindow?.isVisible() ? mainWindow : null) });
 });
 
 app.on('before-quit', () => { quitting = true; });
