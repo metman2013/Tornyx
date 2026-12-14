@@ -81,33 +81,16 @@ A Cloudflare Tunnel can only publish names in a domain whose DNS Cloudflare runs
 
    Copy **only the long token** after `--token` (it starts with `eyJ`) into a
    password manager or a note you'll delete later. Don't run the command:
-   the Vortex stack in Part 3 runs cloudflared for you. Click **Next**.
+   the Vortex stack in Part 2 runs cloudflared for you.
+6. **Leave this page open.** Cloudflare won't let you click **Next** until a
+   connector has connected, which happens once the stack in Part 2 is running.
+   (Closing it is fine too: Part 3 says how to get back.)
 
 > The token works like a password: anyone who has it can run your tunnel.
 > If it ever leaks, open the tunnel in the dashboard and use **Refresh token**
-> (or *Rotate token*), then update `TUNNEL_TOKEN` in Part 3.
+> (or *Rotate token*), then update `TUNNEL_TOKEN` in Part 2.
 
-## Part 2: publish only `/api/` at `vortex-api.kd2yfy.net`
-
-The next screen adds a route. Cloudflare's menus call it **Public hostname**
-or, in newer versions, **Published application routes**.
-
-| Field | Value |
-| --- | --- |
-| Subdomain | `vortex-api` |
-| Domain | `kd2yfy.net` |
-| Path | `^/api/` |
-| Service type | `HTTP` |
-| URL | `vortex:8080` |
-
-Click **Save** (or *Complete setup*). Cloudflare creates the
-`vortex-api.kd2yfy.net` DNS record itself. Leave it as it is: tunnel records
-must stay **Proxied** (orange cloud).
-
-Requests that don't match the path get **404** from Cloudflare. That's what
-keeps the dashboard and the server's other endpoints private.
-
-## Part 3: run Vortex and cloudflared at home
+## Part 2: run Vortex and cloudflared at home
 
 Use the stack file
 [`deploy/docker-compose.tunnel.yml`](../deploy/docker-compose.tunnel.yml).
@@ -198,11 +181,42 @@ docker compose -f docker-compose.tunnel.yml up -d
 
 - **On your home network**, open `http://<docker-host>:8080`. It should show
   Warrensburg as **Live**.
-- **In Cloudflare** (Networks → Tunnels), the `vortex` tunnel shows **Healthy**.
+- **In Cloudflare**, the page you left open in Part 1 now lists your connector
+  as **Connected** under *Connectors*, and under Networks → Tunnels the
+  `vortex` tunnel shows **Healthy**.
 
 If the image won't download ("denied" or "unauthorized"): on GitHub, go to
 your profile → **Packages** → `vortex` → **Package settings** →
 **Change visibility** → **Public**. The image contains no keys.
+
+Nothing is reachable from outside yet: that's the route in Part 3.
+
+## Part 3: publish only `/api/` at `vortex-api.kd2yfy.net`
+
+Back in Cloudflare, with the connector showing **Connected**:
+
+- **If the Part 1 page is still open:** click **Next**.
+- **If you closed it:** Zero Trust → **Networks → Tunnels** → click `vortex` →
+  **Edit** (or *Configure*) → the **Public Hostname** tab (newer menus:
+  **Published application routes**) → **Add a public hostname** (*Add a
+  published application route*).
+
+Fill in the route:
+
+| Field | Value |
+| --- | --- |
+| Subdomain | `vortex-api` |
+| Domain | `kd2yfy.net` |
+| Path | `^/api/` |
+| Service type | `HTTP` |
+| URL | `vortex:8080` |
+
+Click **Save** (or *Complete setup*). Cloudflare creates the
+`vortex-api.kd2yfy.net` DNS record itself. Leave it as it is: tunnel records
+must stay **Proxied** (orange cloud).
+
+Requests that don't match the path get **404** from Cloudflare. That's what
+keeps the dashboard and the server's other endpoints private.
 
 ## Part 4: test it from outside
 
@@ -217,7 +231,7 @@ outside your home:
 | `https://vortex-api.kd2yfy.net/healthz` | **404** |
 
 If `/api/current.json` also gives 404, the path rule doesn't match. Edit the
-route (Part 2) and change **Path** to `api/.*`, wait a minute and try again.
+route (Part 3) and change **Path** to `api/.*`, wait a minute and try again.
 Whichever form works, check that `/` still gives 404.
 
 ## Part 5: point the website at it
@@ -249,10 +263,11 @@ Ambient themselves.
 | Site still says **Station report** | `REMOTE_API_URL` isn't set or Pages wasn't rerun (Part 5), or the browser cached the old page: use a private tab |
 | `vortex-api…/api/current.json` shows **502 Bad Gateway** | cloudflared is up but can't reach Vortex. Is the `vortex` container running? Is the route's URL exactly `vortex:8080` with type HTTP? |
 | **1033** error page | The tunnel isn't connected: `vortex-tunnel` isn't running, or `TUNNEL_TOKEN` is wrong |
+| Cloudflare's **Next** button stays greyed out after creating the tunnel | No connector has connected yet. Finish Part 2 and check `docker logs vortex-tunnel` for `Registered tunnel connection`; if it shows an auth error, recopy the token |
 | Page loads but the data never arrives; the browser console mentions **CORS** | `CORS_ORIGIN` doesn't match the site exactly: `https://vortex.kd2yfy.net`, no trailing slash. Also check that **Enforce HTTPS** is on |
 | `current.json` shows `"data":null` with an `error` | Wrong Ambient keys or MAC. The error text says which; fix the variable and redeploy the stack |
 | Occasional *rate limited (429)* in the Vortex log | The same Ambient keys are polled from several places (home server, Android app, Pages snapshots). It recovers on the next poll. If constant, create a second API key in Ambient for the Android app |
-| The `vortex-api` DNS record is grey or missing | Tunnel records must be **Proxied** (orange). Delete it and save the route again in Part 2 to recreate it |
+| The `vortex-api` DNS record is grey or missing | Tunnel records must be **Proxied** (orange). Delete it and save the route again in Part 3 to recreate it |
 
 ## Undo
 
