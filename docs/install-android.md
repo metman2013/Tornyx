@@ -134,12 +134,28 @@ New repository secret**, and add:
 | `ANDROID_KEYSTORE_PASSWORD` | the password you chose |
 | `ANDROID_KEY_ALIAS` | `vortex` |
 
+(`ANDROID_KEY_PASSWORD` too, if the key's password differs from the
+keystore's.)
+
 Keep `vortex-release.jks` and its password somewhere safe (a password
 manager). If you lose them, the next version can only be installed after
 uninstalling the app. Delete `vortex-release.txt` once the secret is saved.
 
 The first release signed with your key also needs the old, debug-signed app
 uninstalled once.
+
+### Updates
+
+From 1.3.1, when a new version is out, Vortex shows **Vortex 1.x is
+available** at the bottom of the dashboard (it checks at most once a day).
+Tap **Update**: Vortex downloads it and Android asks you to confirm. The first
+time, Android asks you to allow Vortex to install apps: allow it, go back,
+and tap **Update** again. Your settings are kept. **Later** hides the notice
+for three days.
+
+If it says the update was signed with a different key, the installed app
+came from a build without your signing key: uninstall it and install the new
+APK from the Releases page once.
 
 ### Build it
 
