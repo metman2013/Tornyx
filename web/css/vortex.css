@@ -142,7 +142,7 @@ body.bg-minimal .card { animation: none; }
 }
 @media (max-width: 720px) {
   :root { --gap: 12px; --radius: 18px; }
-  .grid { grid-template-columns: 1fr; padding: 12px max(12px, env(safe-area-inset-right)) 12px max(12px, env(safe-area-inset-left)); }
+  .grid { grid-template-columns: minmax(0, 1fr); padding: 12px max(12px, env(safe-area-inset-right)) 12px max(12px, env(safe-area-inset-left)); }
   .hero, .wind, .radar, .tiles, .charts, .forecast { grid-column: 1 / -1; }
   /* Header: name on its own row, then status + buttons */
   .topbar {
@@ -230,6 +230,11 @@ body.radar-open { overflow: hidden; }
 
 /* ---------- tiles ---------- */
 .tile { display: flex; flex-direction: column; gap: 6px; min-height: 170px; }
+/* Charts are drawn 2-3x wider than they look (sharp on high-density screens).
+   Never let that size widen a card: some Android WebViews would, and the
+   next redraw would widen it again, pushing the layout off the screen. */
+.card, .tile, .tiles > * { min-width: 0; }
+canvas { display: block; max-width: 100%; min-width: 0; }
 .value { font-size: 2rem; font-weight: 300; }
 .value small, .ring-val small { font-size: .45em; color: var(--muted); font-weight: 400; }
 .sub { font-size: .85rem; }
