@@ -146,7 +146,7 @@ uninstalled once.
 
 ### Updates
 
-From 1.4.0, when a new version is out, Vortex shows **Vortex 1.x is
+From 1.3.1, when a new version is out, Vortex shows **Vortex 1.x is
 available** at the bottom of the dashboard (it checks at most once a day).
 Tap **Update**: Vortex downloads it and Android asks you to confirm. The first
 time, Android asks you to allow Vortex to install apps: allow it, go back,
