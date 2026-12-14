@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; connect-src 'self' https://geocoding-api.open-meteo.com">
   <title>Vortex Settings</title>
   <link rel="stylesheet" href="settings.css">
   <link rel="stylesheet" href="settings-android.css">
@@ -25,15 +25,54 @@
 
   <form id="form">
     <section>
-      <h2>Weather station</h2>
-      <label>Where your data comes from
-        <select name="DATA_SOURCE" id="source"></select>
+      <h2>My station</h2>
+      <label>Get my station’s data
+        <select name="android.connect" id="connect">
+          <option value="device">On this phone, from the station’s cloud service</option>
+          <option value="server">From my Vortex server or website</option>
+          <option value="none">No station: just the weather where I am</option>
+        </select>
       </label>
-      <p class="help" id="source-help"></p>
-      <div id="provider-fields"></div>
+
+      <fieldset id="connect-device">
+        <label>Where your data comes from
+          <select name="DATA_SOURCE" id="source"></select>
+        </label>
+        <p class="help" id="source-help"></p>
+        <div id="provider-fields"></div>
+      </fieldset>
+
+      <fieldset id="connect-server" hidden>
+        <label>Server or website address
+          <input name="android.serverUrl" id="server-url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://vortex.kd2yfy.net">
+        </label>
+        <p class="help">Your Vortex server at home, like <code>http://192.168.1.20:8080</code> (works on your Wi-Fi),
+          or a Vortex website, like <code>https://vortex.kd2yfy.net</code> (works anywhere). A website shows its live
+          data, or its last saved report while the live server is down. No keys are needed on this phone.</p>
+      </fieldset>
     </section>
 
     <section>
+      <h2>Where I am</h2>
+      <p class="help">The 📍 button on the dashboard switches to the weather where you are: the nearest National Weather
+        Service station, with NWS forecast, alerts and radar for that spot. US only; free, no account needed.</p>
+      <label class="check"><input type="checkbox" name="android.hereGps" id="here-gps"> Use my phone’s location (approximate; Android asks for permission the first time)</label>
+      <div id="here-place">
+        <label>Or a place
+          <span class="row">
+            <input id="place-q" autocomplete="off" placeholder="City, or latitude, longitude">
+            <button type="button" id="place-find" class="secondary">Find</button>
+          </span>
+        </label>
+        <div id="place-results" class="results" hidden></div>
+        <p class="help" id="place-chosen"></p>
+        <input type="hidden" name="android.hereName" id="here-name">
+        <input type="hidden" name="android.hereLat" id="here-lat">
+        <input type="hidden" name="android.hereLon" id="here-lon">
+      </div>
+    </section>
+
+    <section id="display">
       <h2>Location &amp; display</h2>
       <div class="grid2">
         <label>Station name <input name="STATION_NAME" placeholder="From your station account"></label>

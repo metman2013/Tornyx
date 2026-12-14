@@ -1,13 +1,20 @@
 package io.github.metman2013.vortex;
 
+import android.Manifest;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
+import android.location.Location;
+import android.location.LocationListener;
+import android.location.LocationManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
@@ -29,8 +36,10 @@ import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -60,7 +69,11 @@ public class MainActivity extends Activity {
         MIME.put("webp", "image/webp"); MIME.put("gif", "image/gif"); MIME.put("ico", "image/x-icon"); MIME.put("txt", "text/plain");
     }
 
+    private static final int REQ_LOCATION = 7;
+    private static final long FRESH_LOCATION_MS = 15 * 60 * 1000L;
+
     private final ExecutorService http = Executors.newFixedThreadPool(3);
+    private final List<String> waitingForPermission = new ArrayList<>();
     private WebView web;
 
     @Override
@@ -213,7 +226,16 @@ public class MainActivity extends Activity {
             runOnUiThread(MainActivity.this::openDashboard);
         }
 
-        /** GET an https URL without the browser's CORS rules; answers window.__vortexHttp(id, status, body, type). */
+        /** The phone's approximate location; answers window.__vortexLocation(id, lat, lon, error). */
+        @JavascriptInterface
+        public void getLocation(String id) {
+            runOnUiThread(() -> locate(id));
+        }
+
+        /**
+         * GET a URL without the browser's CORS rules; answers window.__vortexHttp(id, status, body, type).
+         * Plain http is allowed for a Vortex server on the home network.
+         */
         @JavascriptInterface
         public void httpGet(String id, String url, String headersJson) {
             http.execute(() -> {
@@ -222,7 +244,7 @@ public class MainActivity extends Activity {
                 HttpURLConnection c = null;
                 try {
                     URL u = new URL(url);
-                    if (!"https".equals(u.getProtocol())) throw new IOException("https only");
+                    if (!"https".equals(u.getProtocol()) && !"http".equals(u.getProtocol())) throw new IOException("http(s) only");
                     c = (HttpURLConnection) u.openConnection();
                     c.setConnectTimeout(15000);
                     c.setReadTimeout(15000);
@@ -247,6 +269,95 @@ public class MainActivity extends Activity {
                         + JSONObject.quote(body) + "," + JSONObject.quote(type) + ")";
                 runOnUiThread(() -> web.evaluateJavascript(js, null));
             });
+        }
+    }
+
+    // ------------------------------------------------------------ location
+
+    private boolean hasLocationPermission() {
+        return Build.VERSION.SDK_INT < 23
+                || checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private void locate(String id) {
+        if (!hasLocationPermission()) {
+            waitingForPermission.add(id);
+            if (waitingForPermission.size() == 1) requestPermissions(new String[]{Manifest.permission.ACCESS_COARSE_LOCATION}, REQ_LOCATION);
+            return;
+        }
+        LocationManager lm = (LocationManager) getSystemService(LOCATION_SERVICE);
+        if (lm == null) { replyLocation(id, null, "Location isn't available on this device"); return; }
+        Location best = null;
+        for (String p : lm.getProviders(true)) {
+            try {
+                Location l = lm.getLastKnownLocation(p);
+                if (l != null && (best == null || l.getTime() > best.getTime())) best = l;
+            } catch (SecurityException | IllegalArgumentException ignored) {
+                // this provider needs a permission we don't ask for
+            }
+        }
+        if (best != null && System.currentTimeMillis() - best.getTime() < FRESH_LOCATION_MS) {
+            replyLocation(id, best, null);
+            return;
+        }
+        String provider = Build.VERSION.SDK_INT >= 31 && lm.getAllProviders().contains(LocationManager.FUSED_PROVIDER)
+                ? LocationManager.FUSED_PROVIDER : LocationManager.NETWORK_PROVIDER;
+        if (!lm.isProviderEnabled(provider)) {
+            if (best != null) replyLocation(id, best, null);
+            else replyLocation(id, null, "Location is turned off");
+            return;
+        }
+        final Location fallback = best;
+        final boolean[] done = {false};
+        Handler main = new Handler(Looper.getMainLooper());
+        java.util.function.Consumer<Location> finish = (l) -> {
+            if (done[0]) return;
+            done[0] = true;
+            if (l != null) replyLocation(id, l, null);
+            else if (fallback != null) replyLocation(id, fallback, null);
+            else replyLocation(id, null, "Couldn't get your location");
+        };
+        try {
+            if (Build.VERSION.SDK_INT >= 30) {
+                lm.getCurrentLocation(provider, null, getMainExecutor(), finish::accept);
+            } else {
+                LocationListener once = new LocationListener() {
+                    @Override public void onLocationChanged(Location l) { finish.accept(l); }
+                    @Override public void onStatusChanged(String p, int s, Bundle b) { }
+                    @Override public void onProviderEnabled(String p) { }
+                    @Override public void onProviderDisabled(String p) { }
+                };
+                requestSingle(lm, provider, once);
+                main.postDelayed(() -> lm.removeUpdates(once), 25000);
+            }
+            main.postDelayed(() -> finish.accept(null), 25000);
+        } catch (SecurityException e) {
+            finish.accept(null);
+        }
+    }
+
+    @SuppressWarnings("deprecation")
+    private static void requestSingle(LocationManager lm, String provider, LocationListener l) {
+        lm.requestSingleUpdate(provider, l, Looper.getMainLooper());
+    }
+
+    private void replyLocation(String id, Location l, String error) {
+        String js = l != null
+                ? "window.__vortexLocation && window.__vortexLocation(" + JSONObject.quote(id) + "," + l.getLatitude() + "," + l.getLongitude() + ",null)"
+                : "window.__vortexLocation && window.__vortexLocation(" + JSONObject.quote(id) + ",0,0," + JSONObject.quote(error) + ")";
+        web.evaluateJavascript(js, null);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int code, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(code, permissions, results);
+        if (code != REQ_LOCATION) return;
+        List<String> ids = new ArrayList<>(waitingForPermission);
+        waitingForPermission.clear();
+        boolean granted = results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED;
+        for (String id : ids) {
+            if (granted) locate(id);
+            else replyLocation(id, null, "Location permission was denied");
         }
     }
 

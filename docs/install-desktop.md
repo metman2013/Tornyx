@@ -61,6 +61,17 @@ chmod +x Vortex-Weather-*.AppImage
 
 The dashboard opens with **demo data**, and the **Settings** window opens next to it.
 
+**Already have Vortex running elsewhere?** Under **Dashboard → What this app
+shows**, choose **My Vortex server or website** and enter its address:
+`https://vortex.kd2yfy.net` (works anywhere; it falls back to the site's last
+saved report, marked *Live data offline*, while your home server is down) or
+`http://192.168.1.20:8080` (your Docker server, on your home network). Click
+**Save & restart**. The app then shows that dashboard, with the tray, kiosk
+and start-with-Windows options, and doesn't need your station's keys. Skip the
+rest of this section.
+
+Otherwise, to have this computer fetch your station's data itself:
+
 1. **Weather station:** choose your station type and enter its keys. The
    window links to the page where each brand's keys are made. No station?
    Choose *No station* and enter your latitude and longitude.

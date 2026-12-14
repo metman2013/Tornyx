@@ -71,7 +71,27 @@ function collect() {
   return { env, desktop };
 }
 
-function validate({ env }) {
+function renderMode() {
+  const remote = $('#mode').value === 'remote';
+  document.querySelectorAll('.local-only').forEach((el) => {
+    el.hidden = remote;
+    // Disabled while hidden, so their required fields don't block saving.
+    el.querySelectorAll('input, select').forEach((i) => { i.disabled = remote; });
+    if (el.matches('input, select')) el.disabled = remote;
+  });
+  $('#remote-fields').hidden = !remote;
+  $('#remote-fields').disabled = !remote;
+  $('#remote-url').required = remote;
+}
+
+function validate({ env, desktop }) {
+  if (desktop.mode === 'remote') {
+    try {
+      const u = new URL(/^https?:\/\//i.test(desktop.remoteUrl) ? desktop.remoteUrl : `http://${desktop.remoteUrl}`);
+      if (!u.hostname) throw new Error();
+    } catch { return 'That address doesn’t look right. Example: https://vortex.kd2yfy.net or http://192.168.1.20:8080'; }
+    return null;
+  }
   if (!env.DATA_SOURCE) return 'Choose where your weather data comes from.';
   if (env.DATA_SOURCE === 'openmeteo' && (!env.LATITUDE || !env.LONGITUDE)) return 'Enter your latitude and longitude for model data.';
   for (const k of ['LATITUDE', 'LONGITUDE']) if (env[k] && !isFinite(Number(env[k]))) return `${k.toLowerCase()} must be a number.`;
@@ -91,7 +111,7 @@ async function save(data) {
 
 (async () => {
   state = await window.vortex.getSettings();
-  $('#version').textContent = `Version ${state.version} · dashboard on port ${state.port ?? '—'}`;
+  $('#version').textContent = `Version ${state.version}${state.port ? ` · dashboard on port ${state.port}` : state.remoteUrl ? ` · showing ${state.remoteUrl}` : ''}`;
   $('#first-run').hidden = state.exists;
   if (state.serverError) showError(`The server could not start: ${state.serverError}`);
   if (state.platform === 'linux') $('#login-row').hidden = true;
@@ -105,10 +125,14 @@ async function save(data) {
   sel.value = state.env.DATA_SOURCE || (state.exists ? 'local' : '');
   renderSource(sel.value);
 
-  sel.addEventListener('change', () => renderSource(sel.value));
+  $('#mode').value = state.desktop.mode === 'remote' ? 'remote' : 'local';
+  renderMode();
+
+  sel.addEventListener('change', () => { renderSource(sel.value); renderMode(); });
+  $('#mode').addEventListener('change', renderMode);
   $('#lan').addEventListener('change', renderLan);
   form.PORT.addEventListener('input', renderLan);
   $('#open-bg').addEventListener('click', (e) => { e.preventDefault(); window.vortex.openBackgrounds(); });
   form.addEventListener('submit', (e) => { e.preventDefault(); save(collect()); });
-  $('#demo').addEventListener('click', () => { const d = collect(); d.env.DATA_SOURCE = 'demo'; save(d); });
+  $('#demo').addEventListener('click', () => { const d = collect(); d.env.DATA_SOURCE = 'demo'; d.desktop.mode = 'local'; save(d); });
 })();

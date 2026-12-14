@@ -26,7 +26,21 @@ if (!app.requestSingleInstanceLock()) {
 }
 
 // ------------------------------------------------------------- settings
-const DEFAULT_DESKTOP = { startWithSystem: false, startHidden: false, lanUploads: false, kiosk: false };
+const DEFAULT_DESKTOP = { startWithSystem: false, startHidden: false, lanUploads: false, kiosk: false, mode: 'local', remoteUrl: '' };
+let remote = null; // URL of the Vortex server or website shown instead of running one here
+
+/** The site root for "my Vortex server or website" (e.g. https://vortex.kd2yfy.net/), or null. */
+function remoteRoot(desktop) {
+  if (desktop.mode !== 'remote' || !desktop.remoteUrl) return null;
+  try {
+    let s = desktop.remoteUrl.trim();
+    if (!/^https?:\/\//i.test(s)) s = `http://${s}`;
+    const u = new URL(s);
+    u.search = ''; u.hash = '';
+    u.pathname = u.pathname.replace(/\/(api\/?|index\.html)?$/, '') + '/';
+    return u;
+  } catch { return null; }
+}
 
 function loadSettings() {
   try {
@@ -85,14 +99,14 @@ async function startServer(settings) {
 
 // ------------------------------------------------------------- windows
 function dashboardUrl(extra = '') {
-  return `http://127.0.0.1:${port}/${extra}`;
+  return remote ? new URL(extra, remote).href : `http://127.0.0.1:${port}/${extra}`;
 }
 
 function guardNavigation(win) {
   // Links to other sites open in the normal browser, not inside the app.
   win.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: 'deny' }; });
   win.webContents.on('will-navigate', (e, url) => {
-    if (!url.startsWith(`http://127.0.0.1:${port}/`) && !url.startsWith('file:')) { e.preventDefault(); shell.openExternal(url); }
+    if (!url.startsWith(dashboardUrl()) && !url.startsWith('file:')) { e.preventDefault(); shell.openExternal(url); }
   });
 }
 
@@ -106,6 +120,15 @@ function createMain(settings) {
   });
   guardNavigation(mainWindow);
   mainWindow.loadURL(dashboardUrl(settings.desktop.kiosk ? '?kiosk' : ''));
+  if (remote) {
+    // The server or website may be unreachable when the app starts: show why, and retry.
+    mainWindow.webContents.on('did-fail-load', (_e, code, desc, url, isMain) => {
+      if (!isMain || code === -3) return; // -3: navigation replaced
+      const msg = `Can't reach ${remote.host} (${desc}). Retrying in 30 seconds… Check the address in Settings.`;
+      mainWindow.webContents.executeJavaScript(`document.body.innerHTML = ${JSON.stringify(`<p style="font:16px system-ui;color:#eef3ff;padding:32px">${msg.replace(/</g, '&lt;')}</p>`)}`).catch(() => {});
+      setTimeout(() => mainWindow?.loadURL(url), 30_000);
+    });
+  }
   mainWindow.once('ready-to-show', () => {
     if (!(settings.desktop.startHidden || process.argv.includes('--hidden'))) mainWindow.show();
   });
@@ -139,7 +162,7 @@ function openSettings() {
   settingsWindow.loadFile(path.join(__dirname, 'settings.html'));
   settingsWindow.on('closed', () => {
     settingsWindow = null;
-    if (!port) app.quit(); // the server never started; nothing else to show
+    if (!mainWindow) app.quit(); // the dashboard never opened; nothing else to show
   });
 }
 
@@ -161,13 +184,32 @@ function buildMenus(settings) {
   tray.setToolTip('Vortex Weather');
   tray.setContextMenu(Menu.buildFromTemplate(items));
   tray.on('click', showMain);
-  if (settings.desktop.lanUploads) tray.setToolTip(`Vortex Weather · station uploads on port ${port}`);
+  if (settings.desktop.lanUploads && !remote) tray.setToolTip(`Vortex Weather · station uploads on port ${port}`);
+}
+
+// Where the data is: the local server, a Vortex server, or a website's live
+// server (named in its env.js) with its own snapshot as the fallback.
+let remoteApis = null;
+async function apiBases() {
+  if (!remote) return [dashboardUrl('api/')];
+  if (remoteApis) return remoteApis;
+  const snapshot = new URL('api/', remote).href;
+  remoteApis = [snapshot];
+  try {
+    const js = await (await fetch(new URL('env.js', remote), { signal: AbortSignal.timeout(10_000) })).text();
+    const m = /apiBase\s*:\s*("(?:[^"\\]|\\.)*")/.exec(js);
+    if (m) remoteApis = [new URL(JSON.parse(m[1]), remote).href.replace(/\/?$/, '/'), snapshot];
+  } catch { remoteApis = null; } // try again next time
+  return remoteApis || [snapshot];
 }
 
 // Show the current temperature in the tray tooltip.
 async function updateTray() {
   try {
-    const j = await (await fetch(dashboardUrl('api/current.json'))).json();
+    let j = null;
+    for (const base of await apiBases()) {
+      try { j = await (await fetch(`${base}current.json`, { signal: AbortSignal.timeout(15_000) })).json(); break; } catch { /* next */ }
+    }
     const t = j?.data?.tempf;
     if (tray && Number.isFinite(t)) {
       const metric = (loadSettings().env.UNITS || 'imperial') === 'metric';
@@ -179,7 +221,7 @@ async function updateTray() {
 // ------------------------------------------------------------- IPC (settings window)
 ipcMain.handle('settings:get', () => {
   const s = loadSettings();
-  return { ...s, port, lan: lanAddresses(), platform: process.platform, version: app.getVersion(), canEncrypt: safeStorage.isEncryptionAvailable(), serverError };
+  return { ...s, port, remoteUrl: remote?.href || '', lan: lanAddresses(), platform: process.platform, version: app.getVersion(), canEncrypt: safeStorage.isEncryptionAvailable(), serverError };
 });
 ipcMain.handle('settings:save', async (_e, data) => {
   saveSettings(data);
@@ -198,8 +240,9 @@ ipcMain.handle('open-data-folder', () => shell.openPath(path.join(USER, 'data', 
 app.whenReady().then(async () => {
   if (process.platform === 'win32') app.setAppUserModelId('io.github.metman2013.vortex');
   const settings = loadSettings();
+  remote = remoteRoot(settings.desktop);
   try {
-    port = await startServer(settings);
+    if (!remote) port = await startServer(settings);
   } catch (e) {
     serverError = e.message;
     dialog.showErrorBox('Vortex could not start', `${e.message}\n\nCheck the port and station settings.`);
