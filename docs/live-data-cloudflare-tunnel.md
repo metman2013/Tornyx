@@ -109,10 +109,36 @@ Settings it needs:
 | `STATION_NAME` | optional, e.g. `KD2YFY Weather` (blank = the name from Ambient) |
 | `RADAR_PROVIDER` | optional; `nexrad` is the default here |
 
-**Already running Vortex in Docker?** Stop and remove that container or stack
-first, because both use the name `vortex` and port 8080. Its history is in
-its own volume; the new stack starts a fresh one and fills it from Ambient's
-recent history when it starts.
+**Before you deploy:**
+
+- **Make the image public (once).** The Docker image is published as a GitHub
+  package, which starts out private, so the download fails with
+  `unauthorized` or `denied`. Sign in to GitHub **as `metman2013`** (a
+  different account, such as KD2YFY, won't see the package), open
+  <https://github.com/users/metman2013/packages/container/vortex/settings>
+  (or the repository page → **Packages** in the right sidebar → `vortex` →
+  **Package settings**), and under **Danger Zone** click **Change
+  visibility** → **Public**. The image contains no keys.
+- **Is port 8080 free on the Docker host?** If something else uses it, the
+  deploy fails with `port is already allocated`. Change the stack's `ports:`
+  line so that **only the left number** changes, for example:
+
+  ```yaml
+      ports:
+        - "8082:8080"
+  ```
+
+  The right-hand `8080` is the port inside the container: keep it. The
+  Cloudflare route in Part 3 still uses `vortex:8080`, because cloudflared
+  talks to the container directly. Only your home-network address changes, to
+  `http://<docker-host>:8082`.
+- **Already running Vortex in Docker?** Stop and remove that container or
+  stack first, because both use the name `vortex`. Its history is in its own
+  volume; the new stack starts a fresh one and fills it from Ambient's recent
+  history when it starts.
+- **`CORS_ORIGIN`:** if **Enforce HTTPS** isn't on for the website yet
+  (Part 5), you can start with `*` and change it to
+  `https://vortex.kd2yfy.net` afterwards (then redeploy the stack).
 
 ### Option A: Portainer
 
@@ -179,15 +205,14 @@ docker compose -f docker-compose.tunnel.yml up -d
   docker logs vortex-tunnel --tail 20
   ```
 
-- **On your home network**, open `http://<docker-host>:8080`. It should show
-  Warrensburg as **Live**.
+- **On your home network**, open `http://<docker-host>:8080` (or the port you
+  chose, e.g. `:8082`). It should show Warrensburg as **Live**.
 - **In Cloudflare**, the page you left open in Part 1 now lists your connector
   as **Connected** under *Connectors*, and under Networks → Tunnels the
   `vortex` tunnel shows **Healthy**.
 
-If the image won't download ("denied" or "unauthorized"): on GitHub, go to
-your profile → **Packages** → `vortex` → **Package settings** →
-**Change visibility** → **Public**. The image contains no keys.
+If the image won't download (`denied` or `unauthorized`), the package is still
+private: see *Make the image public* above.
 
 Nothing is reachable from outside yet: that's the route in Part 3.
 
@@ -195,11 +220,14 @@ Nothing is reachable from outside yet: that's the route in Part 3.
 
 Back in Cloudflare, with the connector showing **Connected**:
 
-- **If the Part 1 page is still open:** click **Next**.
-- **If you closed it:** Zero Trust → **Networks → Tunnels** → click `vortex` →
-  **Edit** (or *Configure*) → the **Public Hostname** tab (newer menus:
-  **Published application routes**) → **Add a public hostname** (*Add a
-  published application route*).
+- **Newer dashboard** (the tunnel page has **Overview** and **Routes** tabs):
+  clicking **Next** in Part 1 just finishes creating the tunnel and takes you
+  back to its page; it does **not** add a route. Open the tunnel (Zero Trust →
+  **Networks → Tunnels** → `vortex`) → **Routes** tab → **+ Add route** →
+  **Published application**.
+- **Older dashboard:** on the Part 1 page click **Next**, or open the tunnel →
+  **Edit** (or *Configure*) → **Public Hostname** tab → **Add a public
+  hostname**.
 
 Fill in the route:
 
@@ -211,9 +239,24 @@ Fill in the route:
 | Service type | `HTTP` |
 | URL | `vortex:8080` |
 
-Click **Save** (or *Complete setup*). Cloudflare creates the
-`vortex-api.kd2yfy.net` DNS record itself. Leave it as it is: tunnel records
-must stay **Proxied** (orange cloud).
+**Service type must be `HTTP`, not `HTTPS`.** Vortex speaks plain HTTP inside
+the Docker network; Cloudflare adds HTTPS on the outside. With `HTTPS` here
+you get **502 Bad Gateway**, and `docker logs vortex-tunnel` shows
+`tls: first record does not look like a TLS handshake`.
+
+Click **Save** (or *Complete setup*). Then check:
+
+- The tunnel's **Routes** count (on its Overview) is now **1**. If it still
+  says 0, the route wasn't saved: add it again.
+- In the Cloudflare dashboard → `kd2yfy.net` → **DNS → Records**, there is a
+  `vortex-api` record (type *Tunnel*, or CNAME to `….cfargotunnel.com`),
+  **Proxied** (orange cloud). Cloudflare creates it only when the route is
+  saved. If it's missing a few minutes later, add it yourself: **Add record**
+  → type `CNAME`, name `vortex-api`, target `<tunnel ID>.cfargotunnel.com`
+  (the tunnel ID is on the tunnel's Overview), **Proxied** on.
+
+"Address not found" on your phone right after saving is normal for a few
+minutes while DNS catches up.
 
 Requests that don't match the path get **404** from Cloudflare. That's what
 keeps the dashboard and the server's other endpoints private.
@@ -237,9 +280,23 @@ Whichever form works, check that `/` still gives 404.
 ## Part 5: point the website at it
 
 1. **Turn on HTTPS for the site.** GitHub → the Vortex repository →
-   **Settings → Pages** → tick **Enforce HTTPS**. If it's greyed out, wait
-   for the certificate; it can take up to an hour after the domain is set up.
-   The site and `CORS_ORIGIN` must both use `https://`.
+   **Settings → Pages** → tick **Enforce HTTPS**. The site and `CORS_ORIGIN`
+   must both use `https://`.
+
+   If it says *Unavailable for your site because your domain is not properly
+   configured to support HTTPS*:
+   1. In Cloudflare → `kd2yfy.net` → **DNS → Records**, edit the `vortex`
+      record (CNAME → `metman2013.github.io`) and set it to **DNS only**
+      (grey cloud). GitHub can't get its certificate through Cloudflare's
+      proxy. (Only `vortex-api` stays orange.)
+   2. Back in **Settings → Pages**, clear the **Custom domain** box, **Save**,
+      then type `vortex.kd2yfy.net` again and **Save**. That makes GitHub
+      check again and request the certificate ("TLS certificate is being
+      provisioned", up to about 15 minutes).
+   3. Reload the Pages settings, then tick **Enforce HTTPS**.
+
+   If you used `CORS_ORIGIN=*` in Part 2, change it now to
+   `https://vortex.kd2yfy.net` and redeploy the stack.
 2. **Add the variable.** **Settings → Secrets and variables → Actions →
    Variables** tab → **New repository variable**:
    - Name: `REMOTE_API_URL`
@@ -251,17 +308,29 @@ Whichever form works, check that `/` still gives 404.
    the cache). The status under the name should read **Live · a few seconds
    ago**, and the time should keep counting up from a recent reading.
 
-Done. The scheduled Pages runs carry on as before (they now just republish
-the page). The Android and desktop apps are unaffected: they fetch from
-Ambient themselves.
+Done. The scheduled Pages runs carry on as before, and each one still saves a
+snapshot of the latest report with the page.
+
+**If the home server goes down,** the site falls back to that saved snapshot
+by itself: the status dot turns amber and reads **Live data offline · report
+N hr ago** (hover or long-press it for an explanation). It keeps trying the
+home server and switches back to **Live** on its own once it answers again,
+with no reload needed.
+
+The Android and desktop apps are unaffected: they fetch from Ambient
+themselves.
 
 ## Troubleshooting
 
 | What you see | Likely cause → fix |
 | --- | --- |
-| Site says **Cannot reach data source (https://vortex-api…)** | The home server or tunnel is down, or the address is wrong. Check Part 4's first test, then `docker logs vortex-tunnel` |
+| Site says **Live data offline · report N hr ago** | The site can't reach the home server, so it's showing the last saved snapshot. Check Part 4's first test, then `docker logs vortex` and `docker logs vortex-tunnel`. It switches back to Live by itself |
+| Stack deploy fails: `…manifests/latest": unauthorized` | The image package is private. Make it public (Part 2, *Before you deploy*), signed in as `metman2013` |
+| Stack deploy fails: `port is already allocated` | Another program uses 8080 on the host. Use e.g. `"8082:8080"` (change only the left number) |
 | Site still says **Station report** | `REMOTE_API_URL` isn't set or Pages wasn't rerun (Part 5), or the browser cached the old page: use a private tab |
-| `vortex-api…/api/current.json` shows **502 Bad Gateway** | cloudflared is up but can't reach Vortex. Is the `vortex` container running? Is the route's URL exactly `vortex:8080` with type HTTP? |
+| `vortex-api…/api/current.json` shows **502 Bad Gateway** | cloudflared is up but can't reach Vortex. If `docker logs vortex-tunnel` says `first record does not look like a TLS handshake`, the route's service type is `HTTPS`: change it to `HTTP`. Otherwise: is the `vortex` container running, and is the URL exactly `vortex:8080` (even if you changed the host port)? |
+| Tunnel says **Healthy** but `vortex-api.kd2yfy.net` gives "address not found" | The route wasn't saved (Routes: 0) or the DNS record is missing. See the checks at the end of Part 3 |
+| **Enforce HTTPS** is unavailable | The `vortex` DNS record is proxied (orange). Set it to DNS only and re-enter the custom domain (Part 5, step 1) |
 | **1033** error page | The tunnel isn't connected: `vortex-tunnel` isn't running, or `TUNNEL_TOKEN` is wrong |
 | Cloudflare's **Next** button stays greyed out after creating the tunnel | No connector has connected yet. Finish Part 2 and check `docker logs vortex-tunnel` for `Registered tunnel connection`; if it shows an auth error, recopy the token |
 | Page loads but the data never arrives; the browser console mentions **CORS** | `CORS_ORIGIN` doesn't match the site exactly: `https://vortex.kd2yfy.net`, no trailing slash. Also check that **Enforce HTTPS** is on |
