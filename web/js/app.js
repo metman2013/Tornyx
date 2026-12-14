@@ -13,6 +13,9 @@ const qs = new URLSearchParams(location.search);
 const env = window.VORTEX_ENV || {};
 let apiBase = qs.get('api') || env.apiBase || 'api/';
 if (!apiBase.endsWith('/')) apiBase += '/';
+// A site that reads live data from another server (Pages + REMOTE_API_URL)
+// still has its own snapshot in api/: use it while that server can't be reached.
+const fallbackBase = !qs.get('api') && env.apiBase && apiBase !== 'api/' ? 'api/' : null;
 
 const BG_MODES = ['weather', 'temperature', 'minimal'];
 const BG_LABEL = { weather: 'Weather', temperature: 'Temp', minimal: 'Plain' };
@@ -27,7 +30,25 @@ async function getJSON(name) {
     localApi ??= import(env.local).then((m) => m.api);
     return (await localApi)(name);
   }
-  const res = await fetch(`${apiBase}${name}${name.includes('?') ? '&' : '?'}_=${Date.now()}`, { cache: 'no-store' });
+  if (!fallbackBase) return fetchJSON(apiBase, name);
+  try {
+    const j = await fetchJSON(apiBase, name, 10_000);
+    if (state.fallback) {
+      state.fallback = false;
+      if (state.config.mode === 'snapshot') state.config.mode = 'live'; // config came from the snapshot
+      console.info('Live data is back');
+    }
+    return j;
+  } catch (e) {
+    const j = await fetchJSON(fallbackBase, name);
+    if (!state.fallback) console.warn(`Live data unavailable (${e.message}); showing the latest snapshot`);
+    state.fallback = true;
+    return j;
+  }
+}
+
+async function fetchJSON(base, name, timeout = 20_000) {
+  const res = await fetch(`${base}${name}${name.includes('?') ? '&' : '?'}_=${Date.now()}`, { cache: 'no-store', signal: AbortSignal.timeout(timeout) });
   if (!res.ok) throw new Error(`${name}: ${res.status}`);
   return res.json();
 }
@@ -284,6 +305,15 @@ function renderStatus() {
     return;
   }
   const age = Date.now() - state.current.dateutc;
+  const status = $('updated');
+  if (state.fallback) {
+    // Live source down: say so, and show how old the snapshot is.
+    dot.className = 'dot stale';
+    set('updated', `Live data offline · report ${ago(age)}`);
+    status.title = 'The live data server can’t be reached, so this is the latest saved report. Vortex keeps retrying and switches back to live data by itself.';
+    return;
+  }
+  status.title = '';
   const staleAfter = mode === 'snapshot' ? 45 * 60e3 : 10 * 60e3;
   dot.className = `dot ${age > staleAfter ? 'stale' : 'live'}`;
   const label = mode === 'demo' ? 'Demo data' : mode === 'snapshot' ? 'Station report' : 'Live';
@@ -429,7 +459,7 @@ async function boot() {
 
   await refreshHistory();
   await refreshCurrent();
-  const live = (c.mode || 'live') === 'live';
+  const live = (c.mode || 'live') === 'live' || Boolean(fallbackBase); // keep retrying the live source
   setInterval(refreshCurrent, live ? 30e3 : 120e3);
   setInterval(refreshHistory, 5 * 60e3);
   refreshSky();
