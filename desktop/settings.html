@@ -23,6 +23,24 @@
 
   <form id="form">
     <section>
+      <h2>Dashboard</h2>
+      <label>What this app shows
+        <select name="desktop.mode" id="mode">
+          <option value="local">My station, run by this computer (settings below)</option>
+          <option value="remote">My Vortex server or website</option>
+        </select>
+      </label>
+      <fieldset id="remote-fields" hidden>
+        <label>Server or website address
+          <input name="desktop.remoteUrl" id="remote-url" autocomplete="off" spellcheck="false" placeholder="https://vortex.kd2yfy.net">
+        </label>
+        <p class="help">Your Vortex server, like <code>http://192.168.1.20:8080</code> (on your home network), or a Vortex
+          website, like <code>https://vortex.kd2yfy.net</code> (anywhere; it shows its live data, or its last saved report
+          while the live server is down). This computer then doesn’t poll your station or need its keys.</p>
+      </fieldset>
+    </section>
+
+    <section class="local-only">
       <h2>Weather station</h2>
       <label>Where your data comes from
         <select name="DATA_SOURCE" id="source"></select>
@@ -31,7 +49,7 @@
       <div id="provider-fields"></div>
     </section>
 
-    <section>
+    <section class="local-only">
       <h2>Station uploads on your network</h2>
       <label class="check"><input type="checkbox" name="desktop.lanUploads" id="lan"> Accept uploads straight from my station on this network (no cloud)</label>
       <div id="lan-help" class="help"></div>
@@ -41,7 +59,7 @@
       </label>
     </section>
 
-    <section>
+    <section class="local-only">
       <h2>Location &amp; display</h2>
       <div class="grid2">
         <label>Station name <input name="STATION_NAME" placeholder="From your station account"></label>
@@ -73,7 +91,7 @@
     <section>
       <h2>App</h2>
       <div class="grid2">
-        <label>Port <input name="PORT" inputmode="numeric" placeholder="8080"></label>
+        <label class="local-only">Port <input name="PORT" inputmode="numeric" placeholder="8080"></label>
       </div>
       <label class="check" id="login-row"><input type="checkbox" name="desktop.startWithSystem"> Start Vortex when I sign in</label>
       <label class="check"><input type="checkbox" name="desktop.startHidden"> Start minimised to the tray</label>

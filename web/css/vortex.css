@@ -175,6 +175,7 @@ body.bg-minimal .card { animation: none; }
   .fc { scroll-snap-align: start; }
   .foot { padding-bottom: max(26px, env(safe-area-inset-bottom)); }
 }
+@media (max-width: 720px) { #btn-view .view-label { display: none; } } /* icon only on phones */
 @media (max-width: 360px) {
   .tools .pill { padding: 6px 10px; }
   .temp { font-size: 4rem; }

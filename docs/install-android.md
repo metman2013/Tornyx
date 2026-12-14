@@ -23,9 +23,17 @@ home screen:
 
 Each release attaches `Vortex-Weather-<version>-android.apk` to the GitHub
 Release. Like the desktop app it is **self-contained**: the dashboard is built
-into the app, you enter your station's keys in its settings, and the phone
-fetches the data straight from your station's cloud service. It needs no
-Vortex server or website.
+into the app, and it can get your station's data three ways:
+
+- **On this phone:** enter your station's keys and the phone fetches the data
+  straight from your station's cloud service. No server or website needed.
+- **From your Vortex server or website:** enter its address, such as
+  `https://vortex.kd2yfy.net` or `http://192.168.1.20:8080`. No keys on the
+  phone.
+- **No station:** just the weather where you are (below).
+
+The **📍 Here** button switches to the weather where you are, from the
+National Weather Service (US only).
 
 ### Install
 
@@ -40,15 +48,24 @@ Vortex server or website.
 
 The first time you open Vortex it shows **Vortex settings**:
 
-1. **Where your data comes from:** pick your station's service (Ambient
+1. **Get my station's data:** *On this phone* (steps 2–3), *From my Vortex
+   server or website* (enter its address; skip to step 5), or *No station*.
+   - A website address, like `https://vortex.kd2yfy.net`, works anywhere. It
+     shows the live data from your home server, or the site's last saved
+     report (marked **Live data offline**) while that's down.
+   - A home server address, like `http://192.168.1.20:8080`, works only on
+     your home Wi-Fi (or over a VPN).
+2. **Where your data comes from:** pick your station's service (Ambient
    Weather, Ecowitt, Weather Underground, Davis WeatherLink, Tempest), or
    *No station* for forecast-model data for a location. The same keys as the
    desktop app; the screen links to where to get them.
-2. **Several Ambient stations?** Enter the one you want in **Station MAC**
+3. **Several Ambient stations?** Enter the one you want in **Station MAC**
    (as shown on ambientweather.net, e.g. `00:0E:C6:12:34:56`).
-3. Optionally set the name, location, units, background and radar
+4. Optionally set the name, location, units, background and radar
    (*NOAA NEXRAD* for the US, *RainViewer* worldwide).
-4. Tap **Save**. The dashboard opens with your station's data.
+5. **Where I am:** tick **Use my phone's location**, or search for a place
+   (a town, or `latitude, longitude`). See *Weather where you are* below.
+6. Tap **Save**. The dashboard opens with your station's data.
 
 Change settings later with the **⚙** button at the top of the dashboard, or
 long-press the Vortex icon → **Settings**. **Use demo data** shows generated
@@ -65,6 +82,24 @@ Good to know:
   network) needs the server or desktop app, so it isn't offered here.
 - **Keep the screen on** in settings turns a spare phone or tablet into a
   wall display.
+
+### Weather where you are
+
+Tap **📍** at the top of the dashboard to switch between **My station** and
+**Here**; Vortex remembers your choice. *Here* shows:
+
+- current conditions from the nearest National Weather Service station, with
+  its name and distance under the place name;
+- the last day of that station's readings in the charts;
+- the NWS forecast, alerts and radar for where you are.
+
+It uses your phone's approximate location (Android asks the first time; only
+"approximate" is requested) or the place chosen in settings. If the location
+isn't available, it uses the last one it had, or the chosen place.
+
+NWS stations report about once an hour, so the status reads **NWS · 40 min
+ago** and that's normal. They don't measure rain totals, UV or solar, so those
+tiles are hidden. NWS covers the US and its territories only.
 
 ### Signing key (so updates install over the old version)
 
@@ -134,4 +169,7 @@ The APK is written to `android/app/build/outputs/apk/release/`.
 | Dashboard says it can't reach the data, or "access denied" | Open **⚙ Settings** and check the keys. The error is shown under the station name |
 | Shows the wrong Ambient station | Settings → **Station MAC**, copied from ambientweather.net |
 | Charts are short | History builds up while Vortex is open, plus what your service provides when it starts |
+| Server address: **Cannot load data** | Check the address in Settings. A home address (`http://192.168…`) works only on your home Wi-Fi |
+| **Here** says the location is unavailable | Turn on Location in Android's quick settings, and allow it for Vortex (Android Settings → Apps → Vortex → Permissions), or choose a place in Vortex settings |
+| **Here** says NWS only covers the US | The National Weather Service has no data for that spot |
 | Blank radar or map | Those load from the internet; check the connection. In the US, try Radar → *NOAA NEXRAD* |

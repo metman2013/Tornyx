@@ -23,21 +23,20 @@ const state = { sky: null, scene: null, bg: 'weather', cond: null, config: {}, c
 
 // ------------------------------------------------------------------ fetch
 // Apps that bundle the dashboard (Android) supply the data from inside the
-// page instead of a server: VORTEX_ENV.local names a module exporting api(name).
-let localApi = null;
+// page instead of a server: VORTEX_ENV.local names a module exporting
+// api(name), and optionally views() and setView(id) for a data-source switch.
+let localModule = null;
+const loadLocal = () => (localModule ??= import(env.local));
 async function getJSON(name) {
   if (env.local) {
-    localApi ??= import(env.local).then((m) => m.api);
-    return (await localApi)(name);
+    const j = await (await loadLocal()).api(name);
+    if (name.startsWith('current.json')) setFallback(Boolean(j.fallback));
+    return j;
   }
   if (!fallbackBase) return fetchJSON(apiBase, name);
   try {
     const j = await fetchJSON(apiBase, name, 10_000);
-    if (state.fallback) {
-      state.fallback = false;
-      if (state.config.mode === 'snapshot') state.config.mode = 'live'; // config came from the snapshot
-      console.info('Live data is back');
-    }
+    setFallback(false);
     return j;
   } catch (e) {
     const j = await fetchJSON(fallbackBase, name);
@@ -45,6 +44,14 @@ async function getJSON(name) {
     state.fallback = true;
     return j;
   }
+}
+
+function setFallback(on) {
+  if (!on && state.fallback) {
+    if (state.config.mode === 'snapshot') state.config.mode = 'live'; // config came from the snapshot
+    console.info('Live data is back');
+  }
+  state.fallback = on;
 }
 
 async function fetchJSON(base, name, timeout = 20_000) {
@@ -314,9 +321,10 @@ function renderStatus() {
     return;
   }
   status.title = '';
-  const staleAfter = mode === 'snapshot' ? 45 * 60e3 : 10 * 60e3;
+  // NWS stations report about once an hour.
+  const staleAfter = mode === 'observation' ? 2 * 3600e3 : mode === 'snapshot' ? 45 * 60e3 : 10 * 60e3;
   dot.className = `dot ${age > staleAfter ? 'stale' : 'live'}`;
-  const label = mode === 'demo' ? 'Demo data' : mode === 'snapshot' ? 'Station report' : 'Live';
+  const label = mode === 'demo' ? 'Demo data' : mode === 'snapshot' ? 'Station report' : mode === 'observation' ? 'NWS' : 'Live';
   set('updated', `${label} · ${ago(age)}`);
 }
 
@@ -404,6 +412,27 @@ function setUnits(system) {
   if (nwsForecast && fin(lat)) loadForecast(lat, lon, $('card-forecast'), $('forecast'), state.fmt);
 }
 
+// App builds with more than one data source (Android: My station / Here)
+// get a button that switches between them.
+async function addViewSwitch() {
+  const m = await loadLocal();
+  const v = m.views?.();
+  if (!v || v.options.length < 2) return;
+  const i = Math.max(0, v.options.findIndex((o) => o.id === v.current));
+  const cur = v.options[i], next = v.options[(i + 1) % v.options.length];
+  const btn = document.createElement('button');
+  btn.id = 'btn-view';
+  btn.className = 'pill';
+  const label = document.createElement('span');
+  label.className = 'view-label';
+  label.textContent = ` ${cur.label}`;
+  btn.append(cur.icon, label);
+  btn.setAttribute('aria-label', `Showing ${cur.label}. Switch to ${next.label}`);
+  btn.title = `Showing ${cur.label}. Tap for ${next.label}.`;
+  btn.addEventListener('click', () => m.setView(next.id));
+  $('btn-bg').before(btn);
+}
+
 // ------------------------------------------------------------------ boot
 async function boot() {
   if (qs.has('kiosk')) {
@@ -416,7 +445,7 @@ async function boot() {
   try {
     state.config = await getJSON('config.json');
   } catch (e) {
-    set('updated', `Cannot reach data source (${apiBase})`);
+    set('updated', env.local ? `Cannot load data: ${e.message}` : `Cannot reach data source (${apiBase})`);
     $('live-dot').className = 'dot error';
     state.config = {};
   }
@@ -452,6 +481,8 @@ async function boot() {
     btn.addEventListener('click', () => { location.href = env.settingsUrl; });
   } else $('btn-full').addEventListener('click', () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.()));
 
+  if (env.local) addViewSwitch();
+
   tickClock();
   setInterval(tickClock, 1000);
   renderSun();
@@ -459,7 +490,7 @@ async function boot() {
 
   await refreshHistory();
   await refreshCurrent();
-  const live = (c.mode || 'live') === 'live' || Boolean(fallbackBase); // keep retrying the live source
+  const live = (c.mode || 'live') === 'live' || Boolean(fallbackBase) || Boolean(env.local); // keep retrying the live source
   setInterval(refreshCurrent, live ? 30e3 : 120e3);
   setInterval(refreshHistory, 5 * 60e3);
   refreshSky();
