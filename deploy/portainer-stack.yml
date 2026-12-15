@@ -60,6 +60,10 @@ services:
       SKY_DATA: ${SKY_DATA:-true}
       RADAR_ENABLED: ${RADAR_ENABLED:-true}
       RADAR_PROVIDER: ${RADAR_PROVIDER:-rainviewer}
+      # Live camera card (YouTube), off by default
+      CAMERA_ENABLED: ${CAMERA_ENABLED:-false}
+      CAMERA_URL: ${CAMERA_URL:-}
+      CAMERA_TITLE: ${CAMERA_TITLE:-}
       RADAR_ZOOM: ${RADAR_ZOOM:-7}
       NWS_ALERTS: ${NWS_ALERTS:-true}
       NWS_FORECAST: ${NWS_FORECAST:-true}

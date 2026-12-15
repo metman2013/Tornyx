@@ -13,6 +13,7 @@
 #                 (or ECOWITT_*, WU_*, WEATHERLINK_*, TEMPEST_*; see .env.example)
 #   Variables  -> optional: DATA_SOURCE, STATION_NAME, STATION_TAGLINE, LATITUDE, LONGITUDE, TIMEZONE,
 #                 UNITS, RADAR_PROVIDER, RADAR_ZOOM, THEME, BACKGROUND, SKY_DATA, FOOTER_LINKS, PAGES_CNAME,
+#                 CAMERA_ENABLED, CAMERA_URL, CAMERA_TITLE (live camera card; off by default),
 #                 REMOTE_API_URL (serve live data from your own Vortex server instead)
 # Custom background photos: commit them to web/backgrounds/ (see README there).
 # With no keys set, the site is published with demo data (or Open-Meteo data
@@ -128,6 +129,9 @@ jobs:
           BACKGROUND: ${{ vars.BACKGROUND }}
           SKY_DATA: ${{ vars.SKY_DATA }}
           FOOTER_LINKS: ${{ vars.FOOTER_LINKS }}
+          CAMERA_ENABLED: ${{ vars.CAMERA_ENABLED }}
+          CAMERA_URL: ${{ vars.CAMERA_URL }}
+          CAMERA_TITLE: ${{ vars.CAMERA_TITLE }}
           VORTEX_VERSION: ${{ steps.pick.outputs.ref }}
 
       - uses: actions/configure-pages@v5

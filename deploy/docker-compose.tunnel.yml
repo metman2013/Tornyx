@@ -40,6 +40,10 @@ services:
       TIMEZONE: ${TIMEZONE:-}
       UNITS: ${UNITS:-imperial}
       RADAR_PROVIDER: ${RADAR_PROVIDER:-nexrad}
+      # Live camera card (YouTube), off by default
+      CAMERA_ENABLED: ${CAMERA_ENABLED:-false}
+      CAMERA_URL: ${CAMERA_URL:-}
+      CAMERA_TITLE: ${CAMERA_TITLE:-}
       HISTORY_HOURS: ${HISTORY_HOURS:-48}
 
       # No station uploads from the network: this server only polls the cloud.

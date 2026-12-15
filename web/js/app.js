@@ -7,6 +7,9 @@ import { sparkline, TimeChart } from './charts.js';
 import { Radar } from './radar.js';
 import { sunTimes, isDaytime, sunPosition, moonPhase } from './sun.js';
 import { loadAlerts, loadForecast } from './nws.js';
+import { almanac, moonSvg, startOfDay } from './almanac.js';
+import { summarize, recentRain } from './daystats.js';
+import { setupCamera } from './camera.js';
 
 const $ = (id) => document.getElementById(id);
 const qs = new URLSearchParams(location.search);
@@ -19,7 +22,7 @@ const fallbackBase = !qs.get('api') && env.apiBase && apiBase !== 'api/' ? 'api/
 
 const BG_MODES = ['weather', 'temperature', 'minimal'];
 const BG_LABEL = { weather: 'Weather', temperature: 'Temp', minimal: 'Plain' };
-const state = { sky: null, scene: null, bg: 'weather', cond: null, config: {}, current: null, updated: 0, history: [], fmt: makeFormatter('imperial'), tz: undefined, chart: 'temp', windAngle: null, avgAngle: null };
+const state = { view: 'now', historyAll: [], radar: null, sky: null, scene: null, bg: 'weather', cond: null, config: {}, current: null, updated: 0, history: [], fmt: makeFormatter('imperial'), tz: undefined, chart: 'temp', windAngle: null, avgAngle: null };
 
 // ------------------------------------------------------------------ fetch
 // Apps that bundle the dashboard (Android) supply the data from inside the
@@ -65,6 +68,14 @@ const set = (id, text) => { const el = $(id); if (el) el.textContent = text; };
 const fin = (v) => v !== undefined && v !== null && isFinite(v);
 const dayKey = (t) => new Date(t).toLocaleDateString('en-CA', { timeZone: state.tz });
 const timeStr = (d, opts = {}) => d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', timeZone: state.tz, ...opts });
+
+/** "2:15 PM" today, "Yesterday 2:15 PM", else "Dec 3". */
+function whenStr(t) {
+  const today = startOfDay(Date.now(), state.tz);
+  if (t >= today) return timeStr(new Date(t));
+  if (t >= startOfDay(today - 1, state.tz)) return `Yesterday ${timeStr(new Date(t))}`;
+  return new Date(t).toLocaleDateString([], { month: 'short', day: 'numeric', timeZone: state.tz });
+}
 
 function ago(ms) {
   const s = Math.max(0, Math.round(ms / 1000));
@@ -262,6 +273,14 @@ function renderCurrent() {
   set('rain-year', f.fRain(d.yearlyrainin));
   $('rain-fill').style.height = `${Math.min(100, ((d.dailyrainin || 0) / 2) * 100)}%`;
   $('tile-rain').hidden = !fin(d.dailyrainin) && !fin(d.hourlyrainin);
+  if (fin(d.dailyrainin)) {
+    const hour = recentRain(state.historyAll, d, 3600e3), day = recentRain(state.historyAll, d, 86400e3);
+    set('rain-hour', `${f.fRain(hour.total)} ${f.u.rain}`);
+    set('rain-24h', `${f.fRain(day.total)} ${f.u.rain}`);
+    // Ambient reports when it last rained; otherwise the history shows it.
+    const last = d.lastRain ? Date.parse(d.lastRain) : recentRain(state.historyAll, d, 48 * 3600e3).lastWet;
+    set('rain-last', fin(last) ? whenStr(last) : d.dailyrainin > 0 ? 'earlier today' : 'none in 2 days');
+  }
 
   // Sun & UV
   const uv = uvInfo(d.uv);
@@ -301,6 +320,150 @@ function renderSun() {
   if (!s) return;
   set('sunrise', s.sunrise ? timeStr(s.sunrise) : '—');
   set('sunset', s.sunset ? timeStr(s.sunset) : '—');
+  renderAlmanac();
+}
+
+// ------------------------------------------------------------------ sun & moon
+const hm = (ms) => { const m = Math.round(ms / 60e3); return `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m`; };
+const dayStr = (d) => d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric', timeZone: state.tz });
+
+function renderAlmanac() {
+  const { latitude: lat, longitude: lon } = state.config;
+  const a = almanac(new Date(), lat, lon, state.tz);
+  const card = $('card-almanac');
+  if (!a) { card.hidden = true; return; }
+  card.hidden = false;
+  const t = (d) => (d ? timeStr(d) : '—');
+  set('alm-dawn', t(a.dawn)); set('alm-sunrise', t(a.sunrise)); set('alm-sunset', t(a.sunset)); set('alm-dusk', t(a.dusk));
+  set('alm-length', a.dayLength === null ? '—' : hm(a.dayLength));
+  set('alm-daylight', a.daylight === null ? '—' : hm(a.daylight));
+  if (a.polar) set('alm-change', a.polar === 'day' ? 'The sun doesn’t set today.' : 'The sun doesn’t rise today.');
+  else if (a.change !== null) {
+    const sec = Math.round(Math.abs(a.change) / 1000);
+    const amount = sec >= 60 ? `${Math.floor(sec / 60)} min ${sec % 60} s` : `${sec} s`;
+    set('alm-change', sec === 0 ? 'Same length as yesterday.' : `${amount} ${a.change > 0 ? 'longer' : 'shorter'} than yesterday · solar noon ${t(a.noon)}`);
+  }
+  // Sun on its arc: sunrise at the left, sunset at the right.
+  const dot = $('sun-dot');
+  const now = Date.now();
+  if (a.sunrise && a.sunset && now > a.sunrise && now < a.sunset) {
+    const u = (now - a.sunrise) / (a.sunset - a.sunrise), v = 1 - u;
+    const bx = v ** 3 * 20 + 3 * v * v * u * 60 + 3 * v * u * u * 180 + u ** 3 * 220;
+    const by = v ** 3 * 92 + 3 * v * v * u * 4 + 3 * v * u * u * 4 + u ** 3 * 92;
+    dot.setAttribute('cx', bx.toFixed(1)); dot.setAttribute('cy', by.toFixed(1)); dot.classList.remove('below');
+  } else {
+    dot.setAttribute('cx', a.sunrise && now < a.sunrise ? 20 : 220); dot.setAttribute('cy', 100); dot.classList.add('below');
+  }
+  const m = a.moon;
+  $('moon-img').innerHTML = moonSvg(m.phase, lat);
+  set('moon-name', m.name);
+  set('moon-lit', `${Math.round(m.fraction * 100)}% illuminated`);
+  set('alm-moonrise', m.rise ? t(m.rise) : 'None today');
+  set('alm-moonset', m.set ? t(m.set) : 'None today');
+  set('alm-full', m.nextFull ? dayStr(m.nextFull) : '—');
+  set('alm-new', m.nextNew ? dayStr(m.nextNew) : '—');
+}
+
+// ------------------------------------------------------------------ today / yesterday
+function viewFromHash() {
+  const h = location.hash.replace('#', '');
+  return ['today', 'yesterday'].includes(h) ? h : 'now';
+}
+
+function showView(v) {
+  state.view = v;
+  $('view-now').hidden = v !== 'now';
+  $('view-day').hidden = v === 'now';
+  document.querySelectorAll('#views .tab').forEach((a) => a.classList.toggle('active', a.dataset.view === v));
+  if (v === 'now') {
+    state.radar?.map?.invalidateSize(); // the map was sized while hidden
+    renderHistory();
+  } else renderDay();
+}
+
+function renderDay() {
+  if (state.view === 'now') return;
+  const f = state.fmt, now = Date.now();
+  const today0 = startOfDay(now, state.tz);
+  const isToday = state.view === 'today';
+  const start = isToday ? today0 : startOfDay(today0 - 1, state.tz);
+  const end = isToday ? now + 1 : today0;
+  const hist = [...state.historyAll];
+  if (isToday && state.current?.dateutc && !hist.some((r) => r.dateutc === state.current.dateutc)) hist.push(state.current);
+  const s = summarize(hist, start, end);
+
+  set('day-label', isToday ? 'Today' : 'Yesterday');
+  set('day-title', new Date(start + 12 * 3600e3).toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: state.tz }));
+  let note = isToday ? `Midnight to ${timeStr(new Date(now))}` : 'Midnight to midnight';
+  if (!s) note = 'No readings for this day yet.';
+  else if (!s.complete) note += ` · readings from ${timeStr(new Date(s.from))} only (Vortex keeps the last 48 hours of readings)`;
+  set('day-note', note);
+
+  const box = $('day-cards');
+  if (!s) { box.replaceChildren(); return; }
+  const at = (x) => (x ? timeStr(new Date(x.at)) : '');
+  const T = (v) => `${f.fTemp(v, 1)}${f.u.temp}`;
+  const row = (cls, k, value, time) => `<div class="row ${cls}"><span class="k${k.length > 1 ? ' word' : ''}">${k}</span><b>${value}</b><span class="t">${time}</span></div>`;
+  const cards = [];
+  const hiLo = (label, key, fmt, extra = '') => {
+    const e = s[key];
+    if (!e) return;
+    cards.push({ label, key, html: row('hi', '▲', fmt(e.hi.value), at(e.hi)) + row('lo', '▼', fmt(e.lo.value), at(e.lo)), foot: `<span>Average ${fmt(e.avg)}</span>${extra}` });
+  };
+  hiLo('Temperature', 'tempf', T, s.tempf ? `<span>Range ${f.fTemp(s.tempf.hi.value - s.tempf.lo.value + (f.system === 'metric' ? 32 : 0), 1)}°</span>` : '');
+  hiLo('Feels like', 'feelsLike', T);
+  hiLo('Dew point', 'dewPoint', T);
+  hiLo('Humidity', 'humidity', (v) => `${Math.round(v)}%`);
+  if (s.baromrelin) {
+    const P = (v) => `${f.fPressure(v)} ${f.u.pressure}`;
+    const ch = s.baromrelin.last - s.baromrelin.first;
+    hiLo('Pressure', 'baromrelin', P, `<span>Change ${ch >= 0 ? '+' : '−'}${f.fPressure(Math.abs(ch))}</span>`);
+  }
+  if (s.windgustmph || s.windspeedmph) {
+    const W = (v) => `${f.fSpeed(v)} ${f.u.speed}`;
+    const g = s.windgustmph?.hi, w = s.windspeedmph?.hi;
+    cards.push({
+      label: 'Wind', key: 'windspeedmph',
+      html: (g ? row('', 'Gust', W(g.value), at(g)) : '') + (w ? row('', 'Wind', W(w.value), at(w)) : ''),
+      foot: `${s.windspeedmph ? `<span>Average ${W(s.windspeedmph.avg)}</span>` : ''}${s.dominantDir !== null ? `<span>Mostly from ${compassDir(s.dominantDir)}</span>` : ''}`,
+    });
+  }
+  if (s.rain) {
+    const R = (v) => `${f.fRain(v)} ${f.u.rain}`;
+    cards.push({
+      label: 'Rain', key: 'dailyrainin',
+      html: row('', 'Total', R(s.rain.total), '') + (s.rain.maxRate && s.rain.maxRate.value > 0 ? row('', 'Rate', `${R(s.rain.maxRate.value)}/hr`, at(s.rain.maxRate)) : ''),
+      foot: s.rain.lastWet ? `<span>Last rain ${timeStr(new Date(s.rain.lastWet))}</span>` : s.rain.total > 0 ? '' : '<span>No rain</span>',
+    });
+  }
+  if (s.solarradiation || s.uv) {
+    cards.push({
+      label: 'Sun', key: 'solarradiation',
+      html: (s.solarradiation ? row('', 'Solar', `${Math.round(s.solarradiation.hi.value)} W/m²`, at(s.solarradiation.hi)) : '') + (s.uv ? row('', 'UV', String(Math.round(s.uv.hi.value)), at(s.uv.hi)) : ''),
+      foot: '<span>Highest of the day</span>',
+    });
+  }
+  hiLo('Indoor', 'tempinf', T);
+
+  box.replaceChildren(...cards.map((c) => {
+    const el = document.createElement('section');
+    el.className = 'card dstat';
+    el.innerHTML = `<div class="label"></div><div class="rows">${c.html}</div><div class="dfoot">${c.foot}</div><canvas height="44"></canvas>`;
+    el.querySelector('.label').textContent = c.label;
+    el.dataset.key = c.key;
+    return el;
+  }));
+  // Each card's line for the whole day, in 15-minute steps.
+  const slots = 96, step = (today0 - startOfDay(today0 - 1, state.tz)) / slots || 900e3;
+  for (const el of box.querySelectorAll('.dstat')) {
+    const key = el.dataset.key;
+    const vals = new Array(slots).fill(NaN);
+    for (const r of hist) {
+      if (r.dateutc < start || r.dateutc >= start + slots * step || !fin(r[key])) continue;
+      vals[Math.min(slots - 1, Math.floor((r.dateutc - start) / step))] = r[key];
+    }
+    sparkline(el.querySelector('canvas'), vals, { fill: false });
+  }
 }
 
 function renderStatus() {
@@ -377,6 +540,7 @@ async function refreshCurrent() {
     if (j.data) { state.current = j.data; state.updated = j.updated; }
     state.error = j.error || null; // e.g. wrong API keys, shown while there's no data
     renderCurrent();
+    if (state.view === 'today') renderDay();
   } catch (e) {
     console.warn(e.message);
   }
@@ -385,11 +549,14 @@ async function refreshCurrent() {
 
 async function refreshHistory() {
   try {
-    const j = await getJSON('history.json?hours=24');
+    // 48 hours: enough for yesterday's summary; the charts show the last 24.
+    const j = await getJSON('history.json?hours=48');
+    state.historyAll = (j.data || []).filter((r) => fin(r.dateutc)).sort((a, b) => a.dateutc - b.dateutc);
     const cutoff = Date.now() - 24 * 3600e3;
-    state.history = (j.data || []).filter((r) => r.dateutc >= cutoff);
+    state.history = state.historyAll.filter((r) => r.dateutc >= cutoff);
     renderHistory();
     renderCurrent();
+    renderDay();
   } catch (e) {
     console.warn(e.message);
   }
@@ -486,7 +653,11 @@ async function boot() {
   tickClock();
   setInterval(tickClock, 1000);
   renderSun();
-  setInterval(renderSun, 10 * 60e3);
+  setInterval(renderSun, 60e3);
+  const camera = setupCamera(c.camera, { card: $('card-camera'), frame: $('camera-frame'), titleEl: $('camera-title'), autoplay: qs.has('kiosk') });
+  $('card-almanac').classList.toggle('solo', !camera);
+  addEventListener('hashchange', () => showView(viewFromHash()));
+  if (viewFromHash() !== 'now') showView(viewFromHash());
 
   await refreshHistory();
   await refreshCurrent();
@@ -502,10 +673,11 @@ async function boot() {
   if (radarCfg.enabled === false) {
     $('card-radar').hidden = true;
   } else {
-    new Radar({
+    state.radar = new Radar({
       el: $('radar-map'), timeEl: $('radar-time'), barEl: $('radar-bar'), playBtn: $('radar-play'), playIcon: $('radar-play-icon'),
       expandBtn: $('radar-expand'), card: $('card-radar'), creditEl: $('radar-credit'), timeZone: state.tz,
-    }).init({ lat: c.latitude, lon: c.longitude, zoom: radarCfg.zoom || 7, provider: radarCfg.provider, theme: document.documentElement.dataset.theme });
+    });
+    state.radar.init({ lat: c.latitude, lon: c.longitude, zoom: radarCfg.zoom || 7, provider: radarCfg.provider, theme: document.documentElement.dataset.theme });
   }
 
   // NWS (US only)

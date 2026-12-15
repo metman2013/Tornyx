@@ -133,17 +133,21 @@ body.bg-minimal .card { animation: none; }
 .radar { grid-column: span 5; grid-row: span 2; display: flex; flex-direction: column; min-height: 520px; }
 .tiles { grid-column: span 7; display: grid; gap: var(--gap); grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
 .charts { grid-column: span 12; }
+.almanac { grid-column: span 6; }
+.almanac.solo { grid-column: span 12; }
+.camera { grid-column: span 6; display: flex; flex-direction: column; }
 .forecast { grid-column: span 12; }
 
 @media (max-width: 1280px) {
   .hero { grid-column: span 6; } .wind { grid-column: span 6; }
+  .almanac, .camera { grid-column: span 12; }
   .radar { grid-column: span 12; grid-row: auto; min-height: 460px; }
   .tiles { grid-column: span 12; }
 }
 @media (max-width: 720px) {
   :root { --gap: 12px; --radius: 18px; }
   .grid { grid-template-columns: minmax(0, 1fr); padding: 12px max(12px, env(safe-area-inset-right)) 12px max(12px, env(safe-area-inset-left)); }
-  .hero, .wind, .radar, .tiles, .charts, .forecast { grid-column: 1 / -1; }
+  .hero, .wind, .radar, .tiles, .charts, .forecast, .almanac, .almanac.solo, .camera, .dayview .day-head, .day-cards { grid-column: 1 / -1; }
   /* Header: name on its own row, then status + buttons */
   .topbar {
     grid-template-columns: 1fr auto; grid-template-areas: "brand brand" "status tools"; gap: 10px 12px;
@@ -289,3 +293,54 @@ canvas { display: block; max-width: 100%; min-width: 0; }
 /* ---------- kiosk ---------- */
 body.kiosk .tools, body.kiosk .foot { display: none; }
 body.kiosk.idle, body.kiosk.idle * { cursor: none !important; }
+
+/* ---------- view tabs (Now / Today / Yesterday) ---------- */
+.views { display: flex; gap: 6px; padding: 6px clamp(16px, 3vw, 36px) 0; max-width: 1800px; margin: 0 auto; }
+.views .tab { text-decoration: none; padding: 6px 16px; font-size: .9rem; }
+body.kiosk .views { display: none; }
+
+/* ---------- sun & moon ---------- */
+.almanac-body { display: grid; grid-template-columns: 1.3fr 1fr; gap: 18px 28px; align-items: start; }
+.almanac.solo .almanac-body { grid-template-columns: 1.4fr 1fr; }
+.sun-arc { width: 100%; max-width: 340px; height: auto; display: block; margin: 0 auto 6px; overflow: visible; }
+.sun-arc .horizon { stroke: var(--card-border); stroke-width: 2; }
+.sun-arc .day-path { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 3 5; opacity: .7; }
+.sun-dot { fill: #fbbf24; filter: drop-shadow(0 0 8px #fbbf24); transition: cx 1s, cy 1s; }
+.sun-dot.below { fill: var(--muted); filter: none; opacity: .5; }
+.alm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 10px 14px; margin: 0; }
+.alm-grid div { display: flex; flex-direction: column; gap: 2px; }
+.alm-grid dt { font-size: .72rem; color: var(--muted); }
+.alm-grid dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.alm-change { font-size: .82rem; margin: 10px 0 0; }
+.moon-head { display: flex; gap: 14px; align-items: center; margin-bottom: 14px; }
+.moon-img { width: 64px; height: 64px; flex: none; }
+.moon { width: 100%; height: 100%; }
+.moon-dark { fill: #1e293b; stroke: var(--card-border); }
+.moon-lit { fill: #e2e8f0; filter: drop-shadow(0 0 6px #e2e8f055); }
+@media (max-width: 720px) { .almanac-body, .almanac.solo .almanac-body { grid-template-columns: 1fr; } }
+
+/* ---------- camera ---------- */
+.camera-frame { position: relative; flex: 1; min-height: 0; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: #000; }
+.camera-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
+/* ---------- rain extras ---------- */
+.rain-extra { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: .78rem; }
+.rain-extra b { color: var(--text); font-weight: 600; }
+
+/* ---------- today / yesterday ---------- */
+.dayview .day-head { grid-column: span 12; }
+.day-head h2 { margin: 0; font-size: 1.4rem; font-weight: 500; }
+.day-head p { margin: 6px 0 0; font-size: .85rem; }
+.day-cards { grid-column: span 12; display: grid; gap: var(--gap); grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+.dstat { display: flex; flex-direction: column; gap: 6px; }
+.dstat .rows { display: grid; gap: 4px; }
+.dstat .row { display: flex; align-items: baseline; gap: 8px; }
+.dstat .row b { font-size: 1.4rem; font-weight: 300; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dstat .row .k { min-width: 1.1em; color: var(--muted); }
+.dstat .row .k.word { min-width: 3.2em; font-size: .8rem; }
+.dstat .row .t { margin-left: auto; font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.dstat .row.hi .k { color: #fda4af; } .dstat .row.lo .k { color: #93c5fd; }
+.dstat .dfoot { font-size: .8rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 14px; text-align: left; }
+.dstat .row .t { white-space: nowrap; }
+.dstat canvas { width: 100%; height: 44px; margin-top: auto; }
+.dstat.empty { color: var(--muted); }

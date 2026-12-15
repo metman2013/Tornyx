@@ -62,6 +62,9 @@ Same page, **Variables tab → New repository variable**. All optional:
 | `BACKGROUND` | `weather`, `temperature`, `minimal` | default background |
 | `RADAR_PROVIDER` | `rainviewer` or `nexrad` | radar source |
 | `FOOTER_LINKS` | `QRZ\|https://www.qrz.com/db/KD2YFY` | extra footer links, comma-separated `Label\|URL` |
+| `CAMERA_ENABLED` | `true` | show the live camera card (off by default) |
+| `CAMERA_URL` | `https://www.youtube.com/channel/UC…` | YouTube channel link (shows its current live stream) or live video link |
+| `CAMERA_TITLE` | `Backyard` | camera card title (optional) |
 | `PAGES_CNAME` | `vortex.kd2yfy.net` | your custom domain (see step 5) |
 
 ## 4. Publish

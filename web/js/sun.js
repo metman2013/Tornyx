@@ -2,7 +2,8 @@
 
 const rad = Math.PI / 180;
 
-export function sunTimes(date, lat, lon) {
+/** altitude: -0.833 for sunrise/sunset, -6 for civil dawn/dusk. */
+export function sunTimes(date, lat, lon, altitude = -0.833) {
   if (!isFinite(lat) || !isFinite(lon)) return null;
   // Use the calendar day at the station's longitude (local solar time).
   const solar = new Date(date.getTime() + (lon / 360) * 86400000);
@@ -15,7 +16,7 @@ export function sunTimes(date, lat, lon) {
   const L = (M + C + 180 + 102.9372) % 360;
   const Jtransit = 2451545.0 + Jstar + 0.0053 * Math.sin(M * rad) - 0.0069 * Math.sin(2 * L * rad);
   const dec = Math.asin(Math.sin(L * rad) * Math.sin(23.4397 * rad));
-  const cosH = (Math.sin(-0.833 * rad) - Math.sin(lat * rad) * Math.sin(dec)) / (Math.cos(lat * rad) * Math.cos(dec));
+  const cosH = (Math.sin(altitude * rad) - Math.sin(lat * rad) * Math.sin(dec)) / (Math.cos(lat * rad) * Math.cos(dec));
   const toDate = (j) => new Date((j - 2440587.5) * 86400000);
   if (cosH > 1) return { polar: 'night', noon: toDate(Jtransit) };
   if (cosH < -1) return { polar: 'day', noon: toDate(Jtransit) };

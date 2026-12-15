@@ -99,6 +99,17 @@
       <label class="check"><input type="checkbox" name="NWS_ALERTS" value="true" data-default="true"> NWS alerts (US)</label>
     </section>
 
+    <section id="camera">
+      <h2>Camera</h2>
+      <label class="check"><input type="checkbox" name="CAMERA_ENABLED" value="true"> Show a live camera (YouTube) on the dashboard</label>
+      <label>YouTube link <input name="CAMERA_URL" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="https://www.youtube.com/channel/UC…"></label>
+      <label>Title <input name="CAMERA_TITLE" placeholder="Camera"></label>
+      <p class="help">Best: your channel’s link in the form <code>youtube.com/channel/UC…</code> (YouTube → your channel →
+        Share → Copy channel ID, or Settings → Advanced settings). It always shows the channel’s current live stream,
+        even after the stream restarts. A live video link (<code>youtube.com/live/…</code> or <code>youtu.be/…</code>) also works.
+        The stream must allow embedding.</p>
+    </section>
+
     <section>
       <h2>App</h2>
       <label class="check"><input type="checkbox" name="android.keepScreenOn"> Keep the screen on while Vortex is open (wall tablet)</label>
