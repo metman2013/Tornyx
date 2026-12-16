@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 // Builds a static snapshot of station data for GitHub Pages (or any static
-// host). Writes <outDir>/api/{config,current,history}.json.
+// host). Writes <outDir>/api/{config,current,history,daily}.json.
+// daily.json (the records views) comes from REMOTE_API_URL's server when set,
+// since only a running server collects years of daily records.
 // Uses whichever provider DATA_SOURCE (or the credentials present) selects;
 // with none configured it writes demo data instead.
 // Usage: node scripts/snapshot.js [outDir]   (default: ./web)
@@ -13,6 +15,8 @@ import { findBackgrounds, lookupTimezone } from '../server/lib/site.js';
 import { PROVIDERS, resolveSource } from '../server/providers/index.js';
 import { sleep } from '../server/lib/http.js';
 import { demoDataset, demoConfig } from './demo-data.js';
+import { demoDays } from '../server/lib/demo.js';
+import { summarizeDays } from '../web/js/daily.js';
 
 const outDir = path.resolve(process.argv[2] || 'web');
 const apiDir = path.join(outDir, 'api');
@@ -35,6 +39,7 @@ async function main() {
     await write('config.json', { ...pub, mode: 'demo', source: 'demo', generated: now });
     await write('current.json', { data: current, updated: now, source: 'demo' });
     await write('history.json', { data: history.map(slimForHistory) });
+    await write('daily.json', { days: demoDays(now), backfill: { done: true }, timezone: demoConfig.timezone });
     return;
   }
 
@@ -51,7 +56,25 @@ async function main() {
   await write('config.json', { ...pub, version: process.env.VORTEX_VERSION || 'pages', mode: 'snapshot', source: def.label, generated: now });
   await write('current.json', { data: record, updated: now, source: def.id });
   await write('history.json', { data: history });
+  await write('daily.json', await dailySnapshot(history, pub.timezone));
   console.log(`${def.label}: snapshot written to ${apiDir} (${history.length} history points, latest ${new Date(record.dateutc).toISOString()})`);
+}
+
+// The live server's daily records, or what the last day of history shows.
+async function dailySnapshot(history, tz) {
+  const remote = process.env.REMOTE_API_URL;
+  if (remote) {
+    try {
+      const url = new URL('daily.json', remote.endsWith('/') ? remote : remote + '/');
+      const res = await fetch(url, { signal: AbortSignal.timeout(20_000) });
+      if (!res.ok) throw new Error(`${res.status}`);
+      const j = await res.json();
+      if (j?.days) { console.log(`Daily records: ${Object.keys(j.days).length} days from ${url.host}`); return j; }
+    } catch (e) {
+      console.warn(`Daily records unavailable from REMOTE_API_URL (${e.message}); publishing recent days only`);
+    }
+  }
+  return { days: summarizeDays(history, tz || undefined), backfill: { done: false }, timezone: tz || null };
 }
 
 main().catch((e) => {

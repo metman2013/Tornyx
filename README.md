@@ -20,9 +20,13 @@ Run it however suits you. **Step-by-step guides are in [`docs/`](docs/README.md)
 - **Big current temperature**, feels-like, today's high/low, 24 h sparkline, 1 h change
 - **Wind compass** with an animated arrow, 10-minute average, gusts, max gust, Beaufort scale
 - **Animated radar**: [RainViewer](https://www.rainviewer.com/) (worldwide) or NOAA NEXRAD via [IEM](https://mesonet.agron.iastate.edu/) (US)
-- Humidity and dew-point comfort, pressure with 3 h trend, rain totals (rate, today, event, week, month, year)
+- Humidity and dew-point comfort, pressure with 3 h trend, rain totals (rate, last hour, 24 h, today, event, week, month, year, last rain)
 - Sun & UV with sunrise and sunset, indoor conditions, air quality (PM2.5 → AQI), lightning (shown only if your station reports them)
 - Interactive 24 h charts: temperature/dew point, wind/gust, pressure, rain, solar/UV
+- **Sun & Moon**: dawn, sunrise, sunset, dusk, day length and daylight (and how it changed since yesterday), the sun's place on its arc, moonrise, moonset, phase, illumination, next full and new moon
+- **Today and Yesterday** views: highs and lows with their times, averages, wind, rain and sun for each day
+- **Daily records**: a summary of every day, kept for good (`DATA_DIR/daily.json`), with **Month**, **Year**, **Records** (all time, per year, per calendar month) and **Trends** views. With Ambient Weather, past days are filled in from its archive in the background, as far back as it goes (`DAILY_BACKFILL=false` turns that off)
+- **Live camera** (optional, off by default): a YouTube live stream on the dashboard (`CAMERA_ENABLED`, `CAMERA_URL`)
 - **NWS alerts banner and forecast** (US locations)
 - **Weather background**: an animated sky matching what's happening now (sun and moon at
   their real position and phase, stars, drifting clouds, rain, snow, lightning, fog, wind),

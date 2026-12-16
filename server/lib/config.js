@@ -34,6 +34,9 @@ export function loadConfig(env = process.env) {
       skyData: bool(env.SKY_DATA, true),
       // Decimal places of lat/lon shown publicly (2 ≈ 1 km). Radar/forecast don't need more.
       coordPrecision: Math.min(5, Math.max(0, num(env.COORD_PRECISION, 2))),
+      // Camera card: a YouTube live stream. Off unless CAMERA_ENABLED is on and CAMERA_URL is set.
+      camera: bool(env.CAMERA_ENABLED, false) && env.CAMERA_URL
+        ? { url: String(env.CAMERA_URL).trim(), title: env.CAMERA_TITLE || '' } : null,
       links: (env.FOOTER_LINKS || '').split(',').map((s) => s.trim()).filter(Boolean).map((s) => {
         const [label, url] = s.split('|');
         return url ? { label, url } : { label: s, url: s };

@@ -52,8 +52,9 @@ export function sparkline(canvas, values, { color, fill = true } = {}) {
  * times: [ms]
  */
 export class TimeChart {
-  constructor(canvas, tip, { timeZone, formatTime } = {}) {
-    this.canvas = canvas; this.tip = tip; this.timeZone = timeZone;
+  // axis: 'hours' (default) or 'days' (times are noon UTC of each date; labels by day or month).
+  constructor(canvas, tip, { timeZone, formatTime, axis = 'hours', empty = 'Waiting for history…' } = {}) {
+    this.canvas = canvas; this.tip = tip; this.timeZone = timeZone; this.axis = axis; this.empty = empty;
     this.formatTime = formatTime || ((t) => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', timeZone }));
     this.data = null;
     canvas.addEventListener('mousemove', (e) => this.hover(e));
@@ -78,7 +79,7 @@ export class TimeChart {
     const { ctx, w, h } = setupCanvas(this.canvas);
     if (!d || !d.times.length) {
       ctx.fillStyle = css('--muted'); ctx.font = '14px system-ui'; ctx.textAlign = 'center';
-      ctx.fillText('Waiting for history…', w / 2, h / 2);
+      ctx.fillText(this.empty, w / 2, h / 2);
       return;
     }
     const pad = { l: 46, r: d.series.some((s) => s.axis === 'right') ? 46 : 14, t: 10, b: 26 };
@@ -109,8 +110,10 @@ export class TimeChart {
         ctx.textAlign = 'left'; ctx.fillText(axes.right.fmt(v), w - pad.r + 8, y + 4);
       }
     }
-    // x labels: the smallest hour step that leaves ~52px per label (fits "12 PM")
     ctx.textAlign = 'center';
+    if (this.axis === 'days') this.dayLabels(ctx, X, t0, t1, pw, pad, ph, h);
+    // x labels: the smallest hour step that leaves ~52px per label (fits "12 PM")
+    else {
     const pxPerHour = pw / Math.max(1, (t1 - t0) / 3600e3);
     const stepH = [1, 2, 3, 4, 6, 8, 12, 24].find((n) => n * pxPerHour >= 52) || 24;
     const first = Math.ceil(t0 / 3600e3) * 3600e3;
@@ -121,9 +124,10 @@ export class TimeChart {
       ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
       ctx.fillText(new Date(t).toLocaleTimeString([], { hour: 'numeric', timeZone: this.timeZone }), x, h - 8);
     }
+    }
 
     // series
-    const barW = Math.max(1, pw / d.times.length - 1);
+    const barW = Math.max(1, (pw / d.times.length) * (this.axis === 'days' ? 0.6 : 1) - 1);
     for (const s of d.series) {
       const { Y } = axes[s.axis || 'left'];
       if (s.type === 'bar') {
@@ -173,6 +177,28 @@ export class TimeChart {
       this.tip.style.left = `${Math.min(Math.max(x, 80), w - 80)}px`;
       this.tip.style.top = `${pad.t + 40}px`;
       this.tip.hidden = false;
+    }
+  }
+
+  // Date labels: every n days for short spans, every n months for long ones.
+  dayLabels(ctx, X, t0, t1, pw, pad, ph, h) {
+    const DAY = 86400e3;
+    const pxPerDay = pw / Math.max(1, (t1 - t0) / DAY);
+    const dayStep = [1, 2, 7, 14].find((n) => n * pxPerDay >= 56);
+    const monthStep = [1, 2, 3, 6, 12, 24, 60].find((n) => n * 30.4 * pxPerDay >= 56) || 120;
+    for (let t = Math.ceil((t0 - DAY / 2) / DAY) * DAY + DAY / 2; t <= t1; t += DAY) {
+      const d = new Date(t);
+      let label = null;
+      if (dayStep) {
+        const n = Math.round((t - t0) / DAY);
+        if (dayStep === 7 || dayStep === 14 ? d.getUTCDay() === 1 && (dayStep === 7 || Math.floor(n / 7) % 2 === 0) : n % dayStep === 0) label = d.toLocaleDateString([], { month: 'short', day: 'numeric', timeZone: 'UTC' });
+      } else if (d.getUTCDate() === 1 && (d.getUTCFullYear() * 12 + d.getUTCMonth()) % monthStep === 0) {
+        label = monthStep >= 12 ? String(d.getUTCFullYear()) : d.getUTCMonth() === 0 ? d.toLocaleDateString([], { month: 'short', year: 'numeric', timeZone: 'UTC' }) : d.toLocaleDateString([], { month: 'short', timeZone: 'UTC' });
+      }
+      if (!label) continue;
+      const x = X(t);
+      ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+      ctx.fillText(label, x, h - 8);
     }
   }
 

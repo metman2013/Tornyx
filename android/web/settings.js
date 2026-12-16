@@ -60,6 +60,7 @@ function renderConnect() {
     $(id).disabled = !on;
   }
   $('#display').hidden = mode === 'server'; // the server's own settings apply
+  $('#camera').hidden = mode === 'server';
   $('#server-url').required = mode === 'server';
 }
 

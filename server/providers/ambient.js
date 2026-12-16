@@ -28,6 +28,13 @@ export default {
         const rows = await client.history(mac, 288);
         return Array.isArray(rows) ? rows.map(normalizeRecord) : [];
       },
+      /** One page (a day of 5-minute readings) before endMs, for the daily records backfill. */
+      async historyBefore(endMs) {
+        if (!mac) { await this.current(); await sleep(1100); }
+        const rows = await client.history(mac, 288, endMs);
+        return Array.isArray(rows) ? rows.map(normalizeRecord) : [];
+      },
+      get station() { return mac || ''; },
     };
   },
 };

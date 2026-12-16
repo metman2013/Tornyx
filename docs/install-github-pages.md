@@ -62,6 +62,9 @@ Same page, **Variables tab → New repository variable**. All optional:
 | `BACKGROUND` | `weather`, `temperature`, `minimal` | default background |
 | `RADAR_PROVIDER` | `rainviewer` or `nexrad` | radar source |
 | `FOOTER_LINKS` | `QRZ\|https://www.qrz.com/db/KD2YFY` | extra footer links, comma-separated `Label\|URL` |
+| `CAMERA_ENABLED` | `true` | show the live camera card (off by default) |
+| `CAMERA_URL` | `https://www.youtube.com/channel/UC…` | YouTube channel link (shows its current live stream) or live video link |
+| `CAMERA_TITLE` | `Backyard` | camera card title (optional) |
 | `PAGES_CNAME` | `vortex.kd2yfy.net` | your custom domain (see step 5) |
 
 ## 4. Publish
@@ -147,6 +150,10 @@ snapshots. **Step-by-step with a Cloudflare Tunnel (no router changes):
 2. On the server set `CORS_ORIGIN=https://vortex.kd2yfy.net` and restart it.
 3. Add the repository variable `REMOTE_API_URL` = `https://vortex-api.kd2yfy.net/api/`.
 4. Run the Pages workflow again.
+
+The Month, Year, Records and Trends views read the server's daily records
+live. Each Pages run also copies them into the snapshot, so they still show
+(as of that run) while the server is offline.
 
 ## Troubleshooting
 
