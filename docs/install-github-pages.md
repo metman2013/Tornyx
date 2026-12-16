@@ -41,7 +41,7 @@ Add the ones for your station (names must match exactly):
 | Ambient Weather | `AMBIENT_API_KEY`, `AMBIENT_APPLICATION_KEY` (and `AMBIENT_MAC_ADDRESS` if you have several stations) |
 | Ecowitt | `ECOWITT_APPLICATION_KEY`, `ECOWITT_API_KEY`, `ECOWITT_MAC` |
 | Weather Underground | `WU_API_KEY`, `WU_STATION_ID` |
-| Davis WeatherLink | `WEATHERLINK_API_KEY`, `WEATHERLINK_API_SECRET`, `WEATHERLINK_STATION_ID` |
+| Davis WeatherLink.com | `WEATHERLINK_API_KEY`, `WEATHERLINK_API_SECRET` (and `WEATHERLINK_STATION_ID` if you have several). A WeatherLink Live read on your own network (`wll`) can't be reached from GitHub: run a home server and make the site live from it with the [tunnel guide](live-data-cloudflare-tunnel.md) |
 | WeatherFlow Tempest | `TEMPEST_TOKEN`, `TEMPEST_STATION_ID` |
 | No station | none: set the `DATA_SOURCE`, `LATITUDE` and `LONGITUDE` variables below |
 

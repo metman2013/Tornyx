@@ -72,7 +72,7 @@ if (source.provider) {
     console.error(`[${def.id}] missing settings: ${def.env.join(', ')}`);
     lastError = `${def.label}: missing ${def.env.join(', ')}`;
   } else {
-    provider = { def, api: def.create(process.env), seconds: Math.max(30, cfg.pollSeconds || def.pollSeconds) };
+    provider = { def, api: def.create(process.env), seconds: Math.max(def.minSeconds ?? 30, cfg.pollSeconds || def.pollSeconds) };
   }
 }
 
