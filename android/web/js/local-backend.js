@@ -6,7 +6,9 @@
 //               chosen place (nws-backend.js).
 
 import { settings } from './native.js';
-import './updates.js'; // "new version available" banner
+import { startAutoCheck } from './updates.js';
+
+startAutoCheck(); // "new version available" banner
 
 const VIEW_KEY = 'vortex.view';
 const a = settings.android;

@@ -116,7 +116,7 @@ at `http://<pc-ip>:8080`.
 
 - **Updates (from 1.3.1):** Vortex checks GitHub for a new version when it
   starts and every 6 hours, or when you choose **Check for updates…** in the
-  tray menu.
+  tray menu or **Check for updates** in Settings → **App**.
   - **Windows installer, Linux AppImage:** the update downloads in the
     background. Vortex asks to restart, or installs it the next time it quits.
   - **macOS and the Windows portable .exe:** you get a notice with a link to

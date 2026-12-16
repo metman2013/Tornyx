@@ -136,3 +136,5 @@ async function save(data) {
   form.addEventListener('submit', (e) => { e.preventDefault(); save(collect()); });
   $('#demo').addEventListener('click', () => { const d = collect(); d.env.DATA_SOURCE = 'demo'; d.desktop.mode = 'local'; save(d); });
 })();
+
+document.getElementById('check-update')?.addEventListener('click', () => window.vortex.checkForUpdates());

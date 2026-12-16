@@ -113,7 +113,11 @@
     <section>
       <h2>App</h2>
       <label class="check"><input type="checkbox" name="android.keepScreenOn"> Keep the screen on while Vortex is open (wall tablet)</label>
-      <p class="help">Your keys are stored only on this phone, in Vortex’s private app storage. Vortex updates while it is open.</p>
+      <p class="help">Your keys are stored only on this phone, in Vortex’s private app storage. Vortex checks for a new version every time it opens.</p>
+      <div class="update-row">
+        <button type="button" id="check-update" class="secondary">Check for updates</button>
+        <span id="update-status" class="help" role="status"></span>
+      </div>
     </section>
 
     <footer>
@@ -125,5 +129,6 @@
 
   <script src="settings-providers.js"></script>
   <script src="settings.js"></script>
+  <script type="module" src="js/update-settings.js"></script>
 </body>
 </html>

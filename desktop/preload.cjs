@@ -6,4 +6,5 @@ contextBridge.exposeInMainWorld('vortex', {
   saveSettings: (data) => ipcRenderer.invoke('settings:save', data),
   openExternal: (url) => ipcRenderer.invoke('open-external', url),
   openBackgrounds: () => ipcRenderer.invoke('open-data-folder'),
+  checkForUpdates: () => ipcRenderer.invoke('check-updates'),
 });

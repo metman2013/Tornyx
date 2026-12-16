@@ -236,6 +236,7 @@ ipcMain.handle('settings:save', async (_e, data) => {
   return true;
 });
 ipcMain.handle('open-external', (_e, url) => { if (/^https?:\/\//.test(url)) shell.openExternal(url); });
+ipcMain.handle('check-updates', () => checkForUpdates(true));
 ipcMain.handle('open-data-folder', () => shell.openPath(path.join(USER, 'data', 'backgrounds')));
 
 // ------------------------------------------------------------- lifecycle
