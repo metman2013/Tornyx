@@ -9,6 +9,7 @@ import { sunTimes, isDaytime, sunPosition, moonPhase } from './sun.js';
 import { loadAlerts, loadForecast } from './nws.js';
 import { almanac, moonSvg, startOfDay } from './almanac.js';
 import { summarize, recentRain } from './daystats.js';
+import { createRecordsView } from './records-view.js';
 import { setupCamera } from './camera.js';
 
 const $ = (id) => document.getElementById(id);
@@ -365,24 +366,30 @@ function renderAlmanac() {
 }
 
 // ------------------------------------------------------------------ today / yesterday
+const DAY_VIEWS = ['today', 'yesterday'];
+const REC_VIEWS = ['month', 'year', 'records', 'trends'];
 function viewFromHash() {
-  const h = location.hash.replace('#', '');
-  return ['today', 'yesterday'].includes(h) ? h : 'now';
+  const [h, arg] = location.hash.replace('#', '').split('/');
+  return { view: [...DAY_VIEWS, ...REC_VIEWS].includes(h) ? h : 'now', arg };
 }
 
-function showView(v) {
+function showView({ view: v, arg }) {
   state.view = v;
+  state.viewArg = arg;
   $('view-now').hidden = v !== 'now';
-  $('view-day').hidden = v === 'now';
+  $('view-day').hidden = !DAY_VIEWS.includes(v);
+  $('view-rec').hidden = !REC_VIEWS.includes(v);
   document.querySelectorAll('#views .tab').forEach((a) => a.classList.toggle('active', a.dataset.view === v));
+  document.querySelector('#views .tab.active')?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
   if (v === 'now') {
     state.radar?.map?.invalidateSize(); // the map was sized while hidden
     renderHistory();
-  } else renderDay();
+  } else if (DAY_VIEWS.includes(v)) renderDay();
+  else state.records.show(v, arg);
 }
 
 function renderDay() {
-  if (state.view === 'now') return;
+  if (!DAY_VIEWS.includes(state.view)) return;
   const f = state.fmt, now = Date.now();
   const today0 = startOfDay(now, state.tz);
   const isToday = state.view === 'today';
@@ -560,6 +567,12 @@ async function refreshHistory() {
   } catch (e) {
     console.warn(e.message);
   }
+  // Daily records: today's line keeps growing.
+  try {
+    if (state.records && REC_VIEWS.includes(state.view)) { await state.records.refresh(); state.records.show(state.view, state.viewArg); }
+  } catch (e) {
+    console.warn(e.message);
+  }
 }
 
 function tickClock() {
@@ -575,6 +588,8 @@ function setUnits(system) {
   set('btn-units', system === 'metric' ? '°C' : '°F');
   renderCurrent();
   renderHistory();
+  renderDay();
+  if (REC_VIEWS.includes(state.view)) state.records.show(state.view, state.viewArg);
   const { latitude: lat, longitude: lon, nwsForecast } = state.config;
   if (nwsForecast && fin(lat)) loadForecast(lat, lon, $('card-forecast'), $('forecast'), state.fmt);
 }
@@ -627,8 +642,8 @@ async function boot() {
   }
 
   state.timeChart = new TimeChart($('chart'), $('chart-tip'), { timeZone: state.tz });
-  document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => {
-    document.querySelectorAll('.tab').forEach((x) => x.classList.toggle('active', x === b));
+  document.querySelectorAll('.tab[data-chart]').forEach((b) => b.addEventListener('click', () => {
+    document.querySelectorAll('.tab[data-chart]').forEach((x) => x.classList.toggle('active', x === b));
     state.chart = b.dataset.chart;
     renderChart();
   }));
@@ -656,8 +671,9 @@ async function boot() {
   setInterval(renderSun, 60e3);
   const camera = setupCamera(c.camera, { card: $('card-camera'), frame: $('camera-frame'), titleEl: $('camera-title'), autoplay: qs.has('kiosk') });
   $('card-almanac').classList.toggle('solo', !camera);
+  state.records = createRecordsView({ getJSON, state, $ });
   addEventListener('hashchange', () => showView(viewFromHash()));
-  if (viewFromHash() !== 'now') showView(viewFromHash());
+  if (viewFromHash().view !== 'now') showView(viewFromHash());
 
   await refreshHistory();
   await refreshCurrent();

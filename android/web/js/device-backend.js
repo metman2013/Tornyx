@@ -10,6 +10,8 @@ import { demoDataset, demoConfig } from '../server/lib/demo.js';
 import { PROVIDERS, resolveSource } from '../server/providers/index.js';
 
 import { settings } from './native.js';
+import { summarizeDays, mergeDays, walkBack } from './daily.js';
+import { demoDays } from '../server/lib/demo.js';
 
 // ------------------------------------------------------------ settings
 const env = settings.exists ? { ...settings.env } : { DATA_SOURCE: 'demo' };
@@ -86,6 +88,51 @@ function backfill(records) {
   save();
 }
 
+// ------------------------------------------------------------ daily records
+// One summary per day (web/js/daily.js), kept on the phone. Past days are
+// filled in from the station's archive while the app is open.
+const DAILY_KEY = 'vortex.daily.v1';
+const daily = (() => {
+  try {
+    const d = JSON.parse(localStorage.getItem(DAILY_KEY));
+    if (d && d.signature === signature && d.days) return d;
+  } catch { /* start fresh */ }
+  return { signature, days: {}, backfill: { cursor: 0, done: false } };
+})();
+let dailyRunning = false;
+let dailyTimer = null;
+function saveDaily(now = false) {
+  clearTimeout(dailyTimer);
+  const write = () => { try { localStorage.setItem(DAILY_KEY, JSON.stringify(daily)); } catch (e) { log('daily save failed', e.message); } };
+  if (now) write(); else dailyTimer = setTimeout(write, 5000);
+}
+function updateDaily() {
+  if (isDemo || !store.history.length) return;
+  if (mergeDays(daily.days, summarizeDays(store.history, tz || undefined)).length) saveDaily();
+}
+async function backfillDaily() {
+  if (dailyRunning || !provider?.api.historyBefore || !tz) return;
+  dailyRunning = true;
+  const pause = () => { saveDaily(true); return new Promise((r) => setTimeout(r, 2000)); };
+  const fetchPage = async (end) => {
+    for (let tries = 0; ; tries++) {
+      try { return await provider.api.historyBefore(end); } catch (e) {
+        if (tries >= 5) throw e;
+        await new Promise((r) => setTimeout(r, 10_000 * (tries + 1)));
+      }
+    }
+  };
+  try {
+    if (daily.backfill.cursor) await walkBack({ days: daily.days, tz, fetchPage, state: {}, until: 'known', pause, log });
+    if (!daily.backfill.done) await walkBack({ days: daily.days, tz, fetchPage, state: daily.backfill, until: 'end', pause, log });
+  } catch (e) {
+    log('daily backfill stopped:', e.message);
+  } finally {
+    dailyRunning = false;
+    saveDaily(true);
+  }
+}
+
 // ------------------------------------------------------------ polling
 const stripEmpty = (o = {}) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined && v !== null && v !== ''));
 let provider = null;
@@ -119,13 +166,18 @@ if (isDemo) {
     ready = Promise.race([poll(), new Promise((r) => setTimeout(r, 20_000))]);
     ready.then(() => setTimeout(async () => {
       try { backfill(await provider.api.history()); } catch (e) { log('history unavailable:', e.message); }
+      await siteConfig().catch(() => {}); // learns the time zone
+      updateDaily();
+      setTimeout(backfillDaily, 3000);
     }, 1500)); // some APIs allow one request per second
+    setInterval(updateDaily, 5 * 60e3);
     setInterval(poll, provider.seconds * 1000);
   }
 }
 
 // ------------------------------------------------------------ api
-let tz = null;
+let tz = null; // the station's time zone, once known
+let lookedUpTz = null;
 async function lookupTimezone(lat, lon) {
   if (!isFinite(lat) || !isFinite(lon)) return '';
   try {
@@ -138,9 +190,10 @@ async function siteConfig() {
   const pub = publicConfig(cfg, store.station || {}, { backgrounds: {} });
   if (isDemo) for (const [k, v] of Object.entries(demoConfig)) if (pub[k] === undefined || pub[k] === '' || pub[k] === 'Vortex Weather') pub[k] = v;
   if (!pub.timezone && isFinite(pub.latitude)) {
-    tz ??= await lookupTimezone(pub.latitude, pub.longitude);
-    pub.timezone = tz;
+    lookedUpTz ??= await lookupTimezone(pub.latitude, pub.longitude);
+    pub.timezone = lookedUpTz;
   }
+  tz = pub.timezone || null;
   return {
     ...pub, version: settings.version, mode: isDemo ? 'demo' : 'live',
     source: isDemo ? 'demo' : (provider?.def.label || ''),
@@ -159,6 +212,12 @@ export async function api(name) {
     const hours = Math.min(cfg.historyHours, Math.max(1, Number(new URLSearchParams(query).get('hours')) || 24));
     const cutoff = Date.now() - hours * 3600e3;
     return { data: store.history.filter((r) => r.dateutc >= cutoff) };
+  }
+  if (file === 'daily.json') {
+    if (isDemo) return { days: demoDays(), backfill: { done: true }, timezone: demoConfig.timezone };
+    await siteConfig().catch(() => {});
+    updateDaily();
+    return { days: daily.days, backfill: { done: daily.backfill.done, running: dailyRunning, oldest: Object.keys(daily.days).sort()[0] || null }, timezone: tz || null };
   }
   throw new Error(`${name}: 404`);
 }

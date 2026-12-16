@@ -103,6 +103,7 @@ jobs:
         # Uses whichever provider is configured; falls back to demo data.
         run: node scripts/snapshot.js _site
         env:
+          REMOTE_API_URL: ${{ vars.REMOTE_API_URL }}
           DATA_SOURCE: ${{ vars.DATA_SOURCE }}
           AMBIENT_API_KEY: ${{ secrets.AMBIENT_API_KEY }}
           AMBIENT_APPLICATION_KEY: ${{ secrets.AMBIENT_APPLICATION_KEY }}

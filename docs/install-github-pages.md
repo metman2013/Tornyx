@@ -151,6 +151,10 @@ snapshots. **Step-by-step with a Cloudflare Tunnel (no router changes):
 3. Add the repository variable `REMOTE_API_URL` = `https://vortex-api.kd2yfy.net/api/`.
 4. Run the Pages workflow again.
 
+The Month, Year, Records and Trends views read the server's daily records
+live. Each Pages run also copies them into the snapshot, so they still show
+(as of that run) while the server is offline.
+
 ## Troubleshooting
 
 | Symptom | Fix |

@@ -10,6 +10,8 @@ import { fileURLToPath } from 'node:url';
 import { loadConfig, publicConfig } from './lib/config.js';
 import { normalizeRecord } from './lib/normalize.js';
 import { Store } from './lib/store.js';
+import { DailyStore } from './lib/daily.js';
+import { demoDays } from './lib/demo.js';
 import { findBackgrounds, lookupTimezone } from './lib/site.js';
 import { PROVIDERS, resolveSource } from './providers/index.js';
 import { demoDataset, demoConfig } from '../scripts/demo-data.js';
@@ -21,6 +23,8 @@ const VERSION = process.env.VORTEX_VERSION || 'dev';
 const cfg = loadConfig();
 const store = new Store(cfg);
 await store.load();
+const daily = new DailyStore(cfg);
+await daily.load();
 const BG_DIR = path.resolve(cfg.dataDir, 'backgrounds');
 
 const log = (...a) => console.log(new Date().toISOString(), ...a);
@@ -35,6 +39,27 @@ try {
 const isDemo = Boolean(source.demo);
 const acceptsLocal = source.local;
 const sourceLabel = isDemo ? 'demo' : [source.provider, acceptsLocal && 'local'].filter(Boolean).join(' + ');
+
+// ---------------------------------------------------------------- site info
+let backgrounds = {};
+const refreshBackgrounds = async () => { backgrounds = await findBackgrounds(path.join(WEB_ROOT, 'backgrounds'), BG_DIR); };
+await refreshBackgrounds();
+setInterval(refreshBackgrounds, 5 * 60e3).unref();
+
+let resolvedTz = null;
+async function stationTz() {
+  return (await siteConfig()).timezone || undefined;
+}
+
+async function siteConfig() {
+  let pub = publicConfig(cfg, store.station, { backgrounds });
+  if (isDemo) for (const [k, v] of Object.entries(demoConfig)) if (pub[k] === undefined || pub[k] === '' || pub[k] === 'Vortex Weather') pub[k] = v;
+  if (!pub.timezone && isFinite(pub.latitude)) {
+    resolvedTz ??= (await lookupTimezone(pub.latitude, pub.longitude)) || '';
+    pub.timezone = resolvedTz;
+  }
+  return { ...pub, version: VERSION, mode: isDemo ? 'demo' : 'live', source: isDemo ? 'demo' : (provider?.def.label || (acceptsLocal ? 'Local station' : '')) };
+}
 
 // ---------------------------------------------------------------- cloud poll
 let provider = null;
@@ -75,6 +100,18 @@ if (provider) {
     } catch (e) {
       log(`[${provider.def.id}] history unavailable:`, e.message);
     }
+    await updateDaily();
+    // Daily records: fill in past days from the provider's archive, slowly.
+    if (provider.api.historyBefore && process.env.DAILY_BACKFILL !== 'false') {
+      setTimeout(async () => {
+        daily.runBackfill({
+          fetchPage: (end) => provider.api.historyBefore(end),
+          tz: await stationTz(),
+          station: provider.api.station || '',
+          log: (...a) => log(`[${provider.def.id}]`, ...a),
+        });
+      }, 3000);
+    }
   }, 1500); // some APIs allow only 1 request/second
   setInterval(poll, provider.seconds * 1000).unref();
   log(`[${provider.def.id}] ${provider.def.label}: polling every ${provider.seconds}s`);
@@ -87,27 +124,19 @@ if (isDemo) {
   store.backfill(seed.history);
   store.add(seed.current, 'demo');
   setInterval(() => store.add(demoDataset().current, 'demo'), 60_000).unref();
+  daily.days = demoDays();
   log('[demo] serving generated demo data');
 }
 
-setInterval(() => store.save().catch((e) => log('[store] save failed:', e.message)), 60_000).unref();
-
-// ---------------------------------------------------------------- site info
-let backgrounds = {};
-const refreshBackgrounds = async () => { backgrounds = await findBackgrounds(path.join(WEB_ROOT, 'backgrounds'), BG_DIR); };
-await refreshBackgrounds();
-setInterval(refreshBackgrounds, 5 * 60e3).unref();
-
-let resolvedTz = null;
-async function siteConfig() {
-  let pub = publicConfig(cfg, store.station, { backgrounds });
-  if (isDemo) for (const [k, v] of Object.entries(demoConfig)) if (pub[k] === undefined || pub[k] === '' || pub[k] === 'Vortex Weather') pub[k] = v;
-  if (!pub.timezone && isFinite(pub.latitude)) {
-    resolvedTz ??= (await lookupTimezone(pub.latitude, pub.longitude)) || '';
-    pub.timezone = resolvedTz;
-  }
-  return { ...pub, version: VERSION, mode: isDemo ? 'demo' : 'live', source: isDemo ? 'demo' : (provider?.def.label || (acceptsLocal ? 'Local station' : '')) };
+// Daily records: today's and yesterday's summaries follow the live readings.
+async function updateDaily() {
+  try { daily.update(store.history, await stationTz()); } catch (e) { log('[daily] update failed:', e.message); }
 }
+setInterval(async () => {
+  store.save().catch((e) => log('[store] save failed:', e.message));
+  await updateDaily();
+  if (!isDemo) daily.save().catch((e) => log('[daily] save failed:', e.message));
+}, 60_000).unref();
 
 // ------------------------------------------------------------ local ingest
 function ingest(params) {
@@ -201,6 +230,10 @@ const server = http.createServer(async (req, res) => {
       const hours = Math.min(cfg.historyHours, Math.max(1, Number(url.searchParams.get('hours')) || 24));
       return json(res, { data: store.historySince(hours) });
     }
+    if (p === '/api/daily.json') {
+      await updateDaily();
+      return json(res, { ...daily.toJSON(), timezone: await stationTz() || null });
+    }
 
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'Method not allowed');
     // Custom background photos may also live in DATA_DIR/backgrounds (e.g. a Docker volume).
@@ -241,6 +274,7 @@ export const ready = new Promise((resolve, reject) => {
 export async function shutdown() {
   log('shutting down');
   await store.save().catch(() => {});
+  if (!isDemo) await daily.save().catch(() => {});
   if (process.env.VORTEX_EMBEDDED === 'true') return;
   process.exit(0);
 }

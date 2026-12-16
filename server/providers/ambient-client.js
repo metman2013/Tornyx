@@ -36,8 +36,10 @@ export class AmbientClient {
     return found;
   }
 
-  /** Up to 288 records (5-minute resolution), newest first. */
-  async history(mac, limit = 288) {
-    return this.#get(`/devices/${encodeURIComponent(mac)}`, { limit });
+  /** Up to 288 records (5-minute resolution), newest first; with endDate (ms), those before it. */
+  async history(mac, limit = 288, endDate) {
+    const params = { limit };
+    if (endDate) params.endDate = new Date(endDate).toISOString();
+    return this.#get(`/devices/${encodeURIComponent(mac)}`, params);
   }
 }

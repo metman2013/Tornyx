@@ -52,6 +52,10 @@
     <a href="#" class="tab active" data-view="now">Now</a>
     <a href="#today" class="tab" data-view="today">Today</a>
     <a href="#yesterday" class="tab" data-view="yesterday">Yesterday</a>
+    <a href="#month" class="tab" data-view="month">Month</a>
+    <a href="#year" class="tab" data-view="year">Year</a>
+    <a href="#records" class="tab" data-view="records">Records</a>
+    <a href="#trends" class="tab" data-view="trends">Trends</a>
   </nav>
 
   <div id="alerts" class="alerts" hidden></div>
@@ -265,6 +269,19 @@
       <p class="muted" id="day-note"></p>
     </section>
     <div class="day-cards" id="day-cards"></div>
+  </main>
+
+  <!-- Month / Year / Records / Trends (daily records) -->
+  <main class="grid recview" id="view-rec" hidden>
+    <section class="card day-head rec-head">
+      <div>
+        <div class="label" id="rec-label">Records</div>
+        <h2 id="rec-title">--</h2>
+        <p class="muted" id="rec-note"></p>
+      </div>
+      <div class="rec-controls" id="rec-controls"></div>
+    </section>
+    <div class="rec-body" id="rec-body"></div>
   </main>
 
   <footer class="foot muted">
