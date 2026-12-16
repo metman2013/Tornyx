@@ -18,10 +18,20 @@ window.VORTEX_PROVIDERS = {
     help: 'Works with AcuRite, La Crosse, Davis, WeeWX, Meteobridge and more. Get a free API key from your WU account.',
     fields: [['WU_API_KEY', 'API key', true], ['WU_STATION_ID', 'Station ID (e.g. KNYNEWYO123)']],
   },
+  wll: {
+    label: 'Davis WeatherLink Live on my network (Vantage Pro2, Vue)',
+    help: 'Reads the WeatherLink Live box directly: no account, no subscription, updates every 15 seconds. Enter its IP address (shown in the WeatherLink app under the device, or in your router). Give it a fixed address in your router.',
+    fields: [['WLL_HOST', 'WeatherLink Live IP address (e.g. 192.168.1.50)']],
+  },
+  vantage: {
+    label: 'Davis Vantage console with a data logger (USB, serial or WeatherLink IP)',
+    help: 'Reads the console directly, like Cumulus and WeeWX: through the logger’s USB or serial cable on this computer, or a WeatherLink IP logger on your network. Close Cumulus or WeatherLink first: only one program can use the logger at a time.',
+    fields: [['VANTAGE_PORT', 'Port: COM3 (Windows), /dev/ttyUSB0 (Linux) or the WeatherLink IP logger’s address']],
+  },
   weatherlink: {
-    label: 'Davis WeatherLink', link: 'https://www.weatherlink.com/account',
-    help: 'On weatherlink.com choose Account → Generate v2 Key.',
-    fields: [['WEATHERLINK_API_KEY', 'API key', true], ['WEATHERLINK_API_SECRET', 'API secret', true], ['WEATHERLINK_STATION_ID', 'Station ID']],
+    label: 'Davis WeatherLink.com cloud (Vantage Pro2, Vue, Console)', link: 'https://www.weatherlink.com/account',
+    help: 'On weatherlink.com choose Account → Generate v2 Key. Leave the station ID blank to use your first station. Without a WeatherLink Pro plan the cloud only refreshes every 15 minutes or so.',
+    fields: [['WEATHERLINK_API_KEY', 'API key', true], ['WEATHERLINK_API_SECRET', 'API secret', true], ['WEATHERLINK_STATION_ID', 'Station ID (only if you have several)']],
   },
   tempest: {
     label: 'WeatherFlow Tempest', link: 'https://tempestwx.com/settings/tokens',

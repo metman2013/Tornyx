@@ -23,6 +23,18 @@ function renderSource(value) {
     i.value = state.env[name] || '';
     i.required = !/MAC_ADDRESS$/.test(name);
     l.append(i);
+    if (name === 'VANTAGE_PORT') {
+      // Suggest the serial ports this computer has (the Davis logger is usually "Silicon Labs").
+      const list = document.createElement('datalist'); list.id = 'serial-ports';
+      i.setAttribute('list', list.id);
+      const note = document.createElement('span'); note.className = 'help'; note.textContent = ' Looking for serial ports…';
+      window.vortex.serialPorts?.().then((ports) => {
+        list.replaceChildren(...ports.map((p) => new Option(p.label, p.path)));
+        note.textContent = ports.length ? ` Found: ${ports.map((p) => p.label).join(', ')}` : ' No serial ports found: is the logger’s USB cable plugged in (and its driver installed)?';
+        if (!i.value && ports.length === 1) i.value = ports[0].path;
+      }).catch(() => { note.textContent = ''; });
+      l.append(list, note);
+    }
     return l;
   }));
   if (value === 'local') $('#lan').checked = true;
@@ -95,9 +107,81 @@ function validate({ env, desktop }) {
   if (!env.DATA_SOURCE) return 'Choose where your weather data comes from.';
   if (env.DATA_SOURCE === 'openmeteo' && (!env.LATITUDE || !env.LONGITUDE)) return 'Enter your latitude and longitude for model data.';
   for (const k of ['LATITUDE', 'LONGITUDE']) if (env[k] && !isFinite(Number(env[k]))) return `${k.toLowerCase()} must be a number.`;
+  if (desktop.tunnel === 'token' && desktop.publicUrl) {
+    try { new URL(/^https?:\/\//i.test(desktop.publicUrl) ? desktop.publicUrl : `https://${desktop.publicUrl}`); } catch { return 'The tunnel’s web address doesn’t look right. Example: https://weather.example.com'; }
+  }
   if (env.PORT && !(Number(env.PORT) > 0 && Number(env.PORT) < 65536)) return 'Port must be between 1 and 65535.';
   if (env.TIMEZONE) { try { new Intl.DateTimeFormat('en', { timeZone: env.TIMEZONE }); } catch { return 'Unknown time zone. Use a name like America/New_York, or leave it blank.'; } }
   return null;
+}
+
+function renderTunnel() {
+  const mode = $('#tunnel').value;
+  const tok = $('#tunnel-token');
+  tok.hidden = mode !== 'token';
+  tok.querySelectorAll('input').forEach((i) => { i.disabled = mode !== 'token' || $('#mode').value === 'remote'; });
+  form.TUNNEL_TOKEN.required = mode === 'token';
+  $('#tunnel-service').textContent = `localhost:${form.PORT.value || state.port || 8080}`;
+  renderTunnelStatus(state.tunnel);
+}
+
+function renderTunnelStatus(s) {
+  const box = $('#tunnel-status');
+  const saved = state.desktop.tunnel || 'off';
+  box.replaceChildren();
+  if ($('#tunnel').value !== saved) { box.hidden = $('#tunnel').value === 'off' && saved === 'off'; box.className = 'note'; box.textContent = 'Save & restart to apply.'; return; }
+  if (!s || s.state === 'off') { box.hidden = true; return; }
+  box.hidden = false;
+  box.className = `note${s.state === 'error' ? ' error' : ''}`;
+  box.append(s.state === 'error' ? 'Not online: ' : '', s.message || '');
+  const url = s.url || (saved === 'token' && state.desktop.publicUrl ? (/^https?:/i.test(state.desktop.publicUrl) ? state.desktop.publicUrl : `https://${state.desktop.publicUrl}`) : '');
+  if (url && s.state === 'connected') {
+    const row = document.createElement('div'); row.className = 'row';
+    const code = document.createElement('span'); code.className = 'upload'; code.textContent = url;
+    const copy = document.createElement('button'); copy.type = 'button'; copy.className = 'secondary small'; copy.textContent = 'Copy';
+    copy.addEventListener('click', () => { window.vortex.copyText(url); copy.textContent = 'Copied'; });
+    const open = document.createElement('button'); open.type = 'button'; open.className = 'secondary small'; open.textContent = 'Open';
+    open.addEventListener('click', () => window.vortex.openExternal(url));
+    row.append(code, copy, open); box.append(row);
+  }
+  if (saved === 'token' && state.env.PORT && state.port && String(state.port) !== String(state.env.PORT)) {
+    box.append(` Port ${state.env.PORT} was busy, so the dashboard is on port ${state.port}: change the tunnel’s service URL to localhost:${state.port} or free that port.`);
+  }
+}
+
+// ------------------------------------------------------------ Cumulus import
+const UNIT_NAMES = {
+  temp: ['Temperature', { C: '°C', F: '°F' }], wind: ['Wind', { ms: 'm/s', mph: 'mph', kmh: 'km/h', kn: 'knots' }],
+  pressure: ['Pressure', { hPa: 'hPa / mb', inHg: 'inHg', kPa: 'kPa' }], rain: ['Rain', { mm: 'mm', in: 'inches' }],
+};
+const cuProgress = (msg) => { const p = $('#cu-progress'); p.textContent = msg || ''; p.hidden = !msg; };
+async function pickCumulus() {
+  const f = await window.vortex.pickCumulus();
+  if (!f) return;
+  if (!f.logs && !f.dayfile) { $('#cu-found').hidden = true; return cuProgress(`No Cumulus files in ${f.folder}: choose the folder that has Cumulus.ini and the data folder.`); }
+  $('#cu-summary').textContent = `${f.folder}: ${f.logs} monthly log${f.logs === 1 ? '' : 's'}${f.logs ? ` (${f.first} to ${f.last})` : ''}${f.dayfile ? ', dayfile.txt' : ''}${f.ini ? ', Cumulus.ini' : ''}.`;
+  $('#cu-units').replaceChildren(...Object.entries(UNIT_NAMES).map(([k, [label, opts]]) => {
+    const l = document.createElement('label'); l.textContent = label;
+    const s = document.createElement('select'); s.dataset.unit = k;
+    s.append(new Option('Choose…', ''));
+    for (const [v, t] of Object.entries(opts)) s.append(new Option(t, v));
+    s.value = f.units[k] || '';
+    l.append(s); return l;
+  }));
+  $('#cu-found').hidden = false;
+  cuProgress('');
+}
+async function importCumulus() {
+  const units = Object.fromEntries([...document.querySelectorAll('#cu-units select')].map((s) => [s.dataset.unit, s.value]));
+  if (Object.values(units).some((v) => !v)) return cuProgress('Choose all four units first.');
+  $('#cu-import').disabled = true;
+  try {
+    const r = await window.vortex.importCumulus(units);
+    cuProgress(`Done: ${r.days} days from ${r.first} to ${r.last}; ${r.imported} added or filled in.`
+      + (r.dayfile && !r.usedDayfile ? ' dayfile.txt didn’t match the logs’ layout, so only the logs were used.' : '')
+      + ' Open the dashboard’s Records view to see them.');
+  } catch (e) { cuProgress(`Import failed: ${String(e.message).replace(/^Error invoking remote method '[^']+': (Error: )?/, '')}`); }
+  finally { $('#cu-import').disabled = false; }
 }
 
 function showError(msg) { const e = $('#error'); e.textContent = msg || ''; e.hidden = !msg; if (msg) e.scrollIntoView({ behavior: 'smooth' }); }
@@ -129,7 +213,18 @@ async function save(data) {
   renderMode();
 
   sel.addEventListener('change', () => { renderSource(sel.value); renderMode(); });
-  $('#mode').addEventListener('change', renderMode);
+  $('#mode').addEventListener('change', () => { renderMode(); renderTunnel(); });
+  $('#tunnel').value = state.desktop.tunnel || 'off';
+  renderTunnel();
+  $('#tunnel').addEventListener('change', renderTunnel);
+  form.PORT.addEventListener('input', renderTunnel);
+  window.vortex.onTunnelStatus((s) => { state.tunnel = s; renderTunnelStatus(s); });
+  $('#cu-pick').addEventListener('click', pickCumulus);
+  $('#cu-import').addEventListener('click', importCumulus);
+  window.vortex.onCumulusProgress?.(cuProgress);
+  // Importing needs Vortex's own server running here, with the saved settings.
+  if (!state.port) { $('#cu-pick').disabled = true; cuProgress('Save your settings first; importing works once Vortex is running with them.'); }
+  document.querySelectorAll('a[data-link]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); window.vortex.openExternal(a.dataset.link); }));
   $('#lan').addEventListener('change', renderLan);
   form.PORT.addEventListener('input', renderLan);
   $('#open-bg').addEventListener('click', (e) => { e.preventDefault(); window.vortex.openBackgrounds(); });

@@ -72,7 +72,7 @@ if (source.provider) {
     console.error(`[${def.id}] missing settings: ${def.env.join(', ')}`);
     lastError = `${def.label}: missing ${def.env.join(', ')}`;
   } else {
-    provider = { def, api: def.create(process.env), seconds: Math.max(30, cfg.pollSeconds || def.pollSeconds) };
+    provider = { def, api: def.create(process.env), seconds: Math.max(def.minSeconds ?? 30, cfg.pollSeconds || def.pollSeconds) };
   }
 }
 
@@ -140,9 +140,20 @@ setInterval(async () => {
   if (!isDemo) daily.save().catch((e) => log('[daily] save failed:', e.message));
 }, 60_000).unref();
 
+// ---------------------------------------------------------------- imported history
+/** Adds days from another program's history (Cumulus); used by the settings page and the desktop app. */
+export async function importDays(days) {
+  const n = daily.importDays(days);
+  if (n) { await daily.save(); log(`[daily] imported ${n} day(s)`); }
+  return n;
+}
+/** The station's time zone, for importers. */
+export { stationTz };
+
 // ---------------------------------------------------------------- settings page
 const admin = createAdmin({
   dataDir: cfg.dataDir, log, version: VERSION,
+  importDays, timezone: stationTz,
   status: () => {
     const days = Object.keys(daily.days).sort();
     return {
@@ -234,6 +245,10 @@ const server = http.createServer(async (req, res) => {
     // Station uploads: Ambient "Customized" (GET), Ecowitt (POST), Wunderground (GET).
     if (/^\/(data\/report\/?|weatherstation\/updateweatherstation\.php)$/.test(p)) {
       if (!acceptsLocal) return send(res, 403, 'local ingest disabled (set DATA_SOURCE=local or LOCAL_INGEST=true)');
+      // Uploads come from the station on the home network. Through a Cloudflare
+      // tunnel anyone could post readings, so only with a passkey to check.
+      const viaCloudflare = req.headers['cf-connecting-ip'] || req.headers['cf-ray'] || /cloudflare/i.test(req.headers['cdn-loop'] || '');
+      if (viaCloudflare && !cfg.ingestPasskey) return send(res, 403, 'station uploads are not accepted through the tunnel (set INGEST_PASSKEY to allow them)');
       const params = Object.fromEntries(url.searchParams);
       if (req.method === 'POST') Object.assign(params, Object.fromEntries(new URLSearchParams(await readBody(req))));
       const ok = ingest(params);

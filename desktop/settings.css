@@ -24,4 +24,8 @@ a { color: var(--accent); }
 footer { position: sticky; bottom: 0; display: flex; justify-content: flex-end; gap: 10px; padding: 14px 0 20px; background: linear-gradient(transparent, #12213d 35%); }
 button { font: inherit; font-weight: 600; padding: 9px 18px; border-radius: 999px; border: 0; cursor: pointer; background: var(--accent); color: #04111d; }
 button.secondary { background: transparent; color: inherit; border: 1px solid var(--line); }
+.steps { padding-left: 20px; margin: 6px 0 10px; }
+.steps li { margin-bottom: 4px; }
+#tunnel-status .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+button.small { padding: 5px 12px; font-size: 12.5px; }
 fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }

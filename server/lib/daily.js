@@ -8,6 +8,9 @@ import path from 'node:path';
 import { summarizeDays, mergeDays, walkBack } from '../../web/js/daily.js';
 import { sleep } from './http.js';
 
+const DAY_KEYS = ['n', 'c', 'f', 'z', 'th', 'thT', 'tl', 'tlT', 'ta', 'fh', 'fl', 'dh', 'dl', 'da', 'hh', 'hl', 'ha', 'bh', 'bl', 'ba',
+  'wa', 'wh', 'whT', 'gh', 'ghT', 'wd', 'r', 'rr', 'sh', 'uh', 'ih', 'il'];
+
 export class DailyStore {
   constructor({ dataDir }) {
     this.file = path.join(dataDir, 'daily.json');
@@ -41,6 +44,26 @@ export class DailyStore {
   update(history, tz) {
     if (!history.length) return;
     if (mergeDays(this.days, summarizeDays(history, tz)).length) this.dirty = true;
+  }
+
+  /**
+   * Adds days from elsewhere (a Cumulus import). Where a day is already here,
+   * the fuller summary wins (see better() in web/js/daily.js). Returns how many
+   * days were added or replaced.
+   */
+  importDays(days) {
+    const clean = {};
+    for (const [k, d] of Object.entries(days || {})) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || !d || typeof d !== 'object') continue;
+      const c = {};
+      for (const f of DAY_KEYS) if (Number.isFinite(d[f])) c[f] = d[f];
+      if (!Number.isFinite(c.f) || !Number.isFinite(c.z)) continue;
+      if (typeof d.src === 'string') c.src = d.src.slice(0, 20);
+      clean[k] = c;
+    }
+    const n = mergeDays(this.days, clean).length;
+    if (n) this.dirty = true;
+    return n;
   }
 
   /** What /api/daily.json answers. */

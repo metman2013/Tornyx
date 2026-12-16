@@ -92,6 +92,62 @@ test('Davis WeatherLink', async () => {
   assert.equal(h[0].tempf, 87);
 });
 
+test('Davis WeatherLink: no station ID, AirLink listed first, console field names', async () => {
+  routes = [
+    [/v2\/stations\?/, { stations: [{ station_id: 777, station_name: 'Vantage Pro2' }] }],
+    [/v2\/stations\/777/, { stations: [{ station_name: 'Vantage Pro2', city: 'Warrensburg', region: 'MO' }] }],
+    [/v2\/current\/777/, { sensors: [
+      { sensor_type: 323, data: [{ ts: NOW, temp: 71, hum: 30, pm_2p5: 4 }] }, // AirLink indoors
+      { sensor_type: 37, data: [{ ts: NOW, temp: 41.5, hum: 88, wind_speed_last: 12, wind_dir_last: 225, wind_speed_hi_last_2_min: 21,
+        rain_rate_last_in: 0.12, rainfall_day_in: 0.34, rainfall_month_in: 1.2, rainfall_year_in: 30.1 }] },
+      { sensor_type: 242, data: [{ ts: NOW, bar_sea_level: 29.71 }] },
+    ] }],
+  ];
+  assert.ok(PROVIDERS.weatherlink.configured({ WEATHERLINK_API_KEY: 'k', WEATHERLINK_API_SECRET: 's' }));
+  const api = PROVIDERS.weatherlink.create({ WEATHERLINK_API_KEY: 'k', WEATHERLINK_API_SECRET: 's' });
+  const { info, record } = await api.current();
+  assert.equal(info.location, 'Warrensburg, MO');
+  assert.equal(record.tempf, 41.5);
+  assert.equal(record.humidity, 88);
+  assert.equal(record.pm25, 4);
+  assert.equal(record.dailyrainin, 0.34);
+  assert.equal(record.monthlyrainin, 1.2);
+  assert.equal(record.windgustmph, 21);
+});
+
+test('Davis WeatherLink Live on the local network', async () => {
+  const { parseWllCurrent, wllBase } = await import('../server/providers/wll.js');
+  assert.equal(wllBase('192.168.1.50'), 'http://192.168.1.50');
+  assert.equal(wllBase('http://wll.lan/'), 'http://wll.lan');
+  assert.equal(resolveSource({ WLL_HOST: '192.168.1.50' }).provider, 'wll');
+  assert.equal(resolveSource({ DATA_SOURCE: 'weatherlinklive' }).provider, 'wll');
+  routes = [[/192\.168\.1\.50\/v1\/current_conditions/, { data: { did: '001D0A', ts: NOW, conditions: [
+    { lsid: 2, data_structure_type: 1, txid: 2, temp: 30.2, hum: 70, dew_point: 21.9, wind_speed_last: 4, wind_dir_last: 10, rain_size: 1 }, // extra T/H only
+    { lsid: 1, data_structure_type: 1, txid: 1, temp: 62.1, hum: 81, dew_point: 56.2, wind_speed_last: 9, wind_speed_avg_last_1_min: 8,
+      wind_dir_last: 200, wind_dir_scalar_avg_last_1_min: 205, wind_dir_scalar_avg_last_10_min: 210, wind_speed_hi_last_2_min: 17,
+      rain_size: 2, rain_rate_last: 127, rainfall_daily: 50, rainfall_monthly: 254, rainfall_year: 1270, rain_storm: 60,
+      solar_rad: 310, uv_index: 2.1, trans_battery_flag: 0 },
+    { lsid: 3, data_structure_type: 3, bar_sea_level: 29.88, bar_absolute: 28.9, bar_trend: -0.05 },
+    { lsid: 4, data_structure_type: 4, temp_in: 70.5, hum_in: 38 },
+  ] }, error: null }]];
+  const api = PROVIDERS.wll.create({ WLL_HOST: '192.168.1.50' });
+  const { record } = await api.current();
+  assert.equal(record.tempf, 62.1);          // the ISS with wind and rain, not the extra sensor
+  assert.equal(record.windspeedmph, 8);
+  assert.equal(record.winddir, 205);
+  assert.equal(record.windgustmph, 17);
+  assert.equal(record.baromrelin, 29.88);
+  assert.equal(record.tempinf, 70.5);
+  assert.equal(record.battout, 1);
+  // 0.2 mm tips: 50 tips = 10 mm = 0.394 in
+  assert.ok(Math.abs(record.dailyrainin - 10 / 25.4) < 1e-9);
+  assert.ok(Math.abs(record.hourlyrainin - 127 * 0.2 / 25.4) < 1e-9);
+  assert.ok(Math.abs(record.eventrainin - 12 / 25.4) < 1e-9);
+  assert.equal(record.dateutc, NOW * 1000);
+  assert.equal(parseWllCurrent({ data: { ts: NOW, conditions: [{ data_structure_type: 1, rain_size: 1, rainfall_daily: 34 }] } }).dailyrainin, 0.34);
+  assert.deepEqual(await api.history(), []);
+});
+
 test('WeatherFlow Tempest', async () => {
   routes = [
     [/observations\/station\//, { station_name: 'Roof', public_name: 'My Tempest', latitude: 45.5, longitude: -122.6, elevation: 50, timezone: 'America/Los_Angeles',

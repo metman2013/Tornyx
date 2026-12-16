@@ -137,7 +137,9 @@ and [`.env.example`](../.env.example) explains every setting.
 | Ambient Weather | `DATA_SOURCE=ambient`, `AMBIENT_API_KEY`, `AMBIENT_APPLICATION_KEY` |
 | Ecowitt | `DATA_SOURCE=ecowitt`, `ECOWITT_APPLICATION_KEY`, `ECOWITT_API_KEY`, `ECOWITT_MAC` |
 | Anything on Weather Underground | `DATA_SOURCE=wunderground`, `WU_API_KEY`, `WU_STATION_ID` |
-| Davis WeatherLink | `DATA_SOURCE=weatherlink`, `WEATHERLINK_API_KEY`, `WEATHERLINK_API_SECRET`, `WEATHERLINK_STATION_ID` |
+| Davis Vantage with a USB/serial data logger | `DATA_SOURCE=vantage`, `VANTAGE_PORT=/dev/ttyUSB0`, plus `devices:` and `group_add:` in the stack ([how](../README.md#davis-vantage-pro2-and-vantage-vue)) |
+| Davis WeatherLink Live, on your network | `DATA_SOURCE=wll`, `WLL_HOST` (the box's IP address) |
+| Davis WeatherLink.com cloud | `DATA_SOURCE=weatherlink`, `WEATHERLINK_API_KEY`, `WEATHERLINK_API_SECRET`, `WEATHERLINK_STATION_ID` (only with several stations) |
 | WeatherFlow Tempest | `DATA_SOURCE=tempest`, `TEMPEST_TOKEN`, `TEMPEST_STATION_ID` |
 | No station | `DATA_SOURCE=openmeteo`, `LATITUDE`, `LONGITUDE` |
 | Local uploads only | `DATA_SOURCE=local` (see below) |

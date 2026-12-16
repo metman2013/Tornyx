@@ -26,8 +26,14 @@ services:
       # Custom background photos (rain.jpg, clear-night.jpg, ...). Create the
       # folder on the Docker host first, then uncomment:
       # - /opt/vortex/backgrounds:/data/backgrounds:ro
+    # A Davis data logger on USB (VANTAGE_PORT=/dev/ttyUSB0): uncomment, and
+    # use the group number that owns the port (ls -ln /dev/ttyUSB0 on the host).
+    # devices:
+    #   - /dev/ttyUSB0:/dev/ttyUSB0
+    # group_add:
+    #   - "20"
     environment:
-      # Data source: ambient | ecowitt | wunderground | weatherlink | tempest | openmeteo | local | demo
+      # Data source: ambient | ecowitt | wunderground | wll | vantage | weatherlink | tempest | openmeteo | local | demo
       DATA_SOURCE: ${DATA_SOURCE:-}
       LOCAL_INGEST: ${LOCAL_INGEST:-false}
       INGEST_PASSKEY: ${INGEST_PASSKEY:-}
@@ -44,6 +50,8 @@ services:
       WEATHERLINK_API_KEY: ${WEATHERLINK_API_KEY:-}
       WEATHERLINK_API_SECRET: ${WEATHERLINK_API_SECRET:-}
       WEATHERLINK_STATION_ID: ${WEATHERLINK_STATION_ID:-}
+      WLL_HOST: ${WLL_HOST:-}
+      VANTAGE_PORT: ${VANTAGE_PORT:-}
       TEMPEST_TOKEN: ${TEMPEST_TOKEN:-}
       TEMPEST_STATION_ID: ${TEMPEST_STATION_ID:-}
 

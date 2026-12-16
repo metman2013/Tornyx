@@ -84,6 +84,31 @@ Open Settings again at any time from the tray icon or with **Ctrl+,**.
 API keys are stored encrypted with your operating system's key store
 (Windows DPAPI, macOS Keychain) when one is available.
 
+### A Davis Vantage console on this PC (USB or serial logger)
+
+If your Vantage Pro2 / Vue / Pro has a data logger plugged into this PC (the
+way Cumulus or WeatherLink reads it), Vortex can read it directly:
+
+1. Close Cumulus, WeatherLink or anything else using the logger: only one
+   program at a time can.
+2. Settings → *Where your data comes from* → **Davis Vantage console with a
+   data logger**. Vortex lists the serial ports it finds; the Davis USB logger
+   shows as a *Silicon Labs* COM port (if none appears, install the CP210x USB
+   driver and plug it in again). A WeatherLink IP logger: type its IP address.
+3. Set the station name, latitude and longitude, then Save & restart.
+
+The dashboard updates every 10 seconds, and on start Vortex downloads
+yesterday's and today's records from the logger's memory.
+
+### Coming from Cumulus: import its history
+
+Settings → **Import Cumulus history** → *Choose Cumulus folder…* (the folder
+with `Cumulus.ini` and `data` in it). Check the four units it shows (read from
+`Cumulus.ini`), then **Import**. Every day in Cumulus's monthly logs and
+`dayfile.txt` appears in the Month, Year, Records and Trends views. Cumulus's
+files aren't changed, and you can import again later (days Vortex recorded
+fully itself are kept).
+
 ## 4. Let your station upload to the PC (optional, no cloud)
 
 1. Settings → tick **Accept uploads straight from my station on this network**.
@@ -101,18 +126,66 @@ your router, and in Windows set *Sleep* to *Never* on mains power.
 With this on, phones and tablets on your network can also open the dashboard
 at `http://<pc-ip>:8080`.
 
-## 5. Everyday use
+## 5. Put your dashboard on the internet (optional)
+
+The desktop app can publish the dashboard itself through a
+[Cloudflare Tunnel](https://www.cloudflare.com/products/tunnel/): no web host,
+no FTP, no port forwarding on the router. Settings → **Share on the internet**:
+
+**Quick link** (try it in a minute, no account): choose *Quick link*, Save &
+restart. After a few seconds Settings shows an address like
+`https://brave-otter-sky-lake.trycloudflare.com`, with **Copy** and **Open**
+buttons; the tray menu has *Copy public link* too. The address is new every
+time Vortex starts, so it's for trying things out or a quick share.
+
+**Your own address** (e.g. `https://weather.example.com`, stays the same):
+
+1. You need a domain on a free Cloudflare account: add the domain at
+   [dash.cloudflare.com](https://dash.cloudflare.com/) and change its
+   nameservers at your registrar to the two Cloudflare gives you (this can take
+   a few hours to go through).
+2. In the Cloudflare dashboard open **Zero Trust → Networks → Tunnels** (newer
+   accounts: **Networks → Tunnels**) → **Create a tunnel** → *Cloudflared* →
+   any name, e.g. `vortex`.
+3. On the next page choose **Windows**. The command shown ends in
+   `--token eyJhIjoi…`: copy just that long code. **Don't run the command**;
+   Vortex runs the tunnel itself. (The page waits for a connection before it
+   lets you go on: save the token in Vortex first, step 4, and the page sees it
+   connect.)
+4. In Vortex: Settings → *Share on the internet* → **My own web address**, paste
+   the token, type the address you'll use (`https://weather.example.com`),
+   Save & restart. The status turns to *Online through your tunnel*.
+5. Back in Cloudflare, **Next** → add a **public hostname**: subdomain
+   `weather`, your domain, service type **HTTP**, URL **`localhost:8080`** (the
+   port Settings shows). Save. The dashboard is now at your address.
+
+Good to know:
+
+- The first time, Vortex downloads Cloudflare's `cloudflared` program (about
+  40 MB, checked against Cloudflare's published checksum) into its data folder.
+  If you already installed it (`winget install --id Cloudflare.cloudflared`),
+  that copy is used.
+- Visitors see the dashboard only. Settings stay in the app, and station
+  uploads aren't accepted through the tunnel (unless you set an
+  `INGEST_PASSKEY`).
+- It's online while the PC is on, awake and running Vortex: tick *Start Vortex
+  when I sign in* and set Windows *Sleep* to *Never* on mains power.
+- Want a site that stays up when the PC is off? Use [GitHub Pages](install-github-pages.md):
+  it shows the PC's live data when it's on and the last saved report when it isn't.
+
+## 6. Everyday use
 
 - **Closing the window** keeps Vortex running in the tray, so uploads keep
   arriving. **Right-click the tray icon → Quit Vortex** to stop it.
-- Tray menu: open the dashboard, open it in your browser, Settings, full
-  screen, reload, open the data folder, quit.
+- Tray menu: open the dashboard, open it in your browser, copy or open the
+  public link (when sharing is on), Settings, full screen, reload, open the
+  data folder, quit.
 - **F11:** full screen. For a wall display, tick *Open full screen* and
   *Start Vortex when I sign in* in Settings.
 - **Custom background photos:** Settings → *open the backgrounds folder*, then
   add photos named `rain.jpg`, `clear-night.jpg`, … ([naming](../web/backgrounds/README.md)).
 
-## 6. Update or uninstall
+## 7. Update or uninstall
 
 - **Updates (from 1.3.1):** Vortex checks GitHub for a new version when it
   starts and every 6 hours, or when you choose **Check for updates…** in the
@@ -141,6 +214,8 @@ at `http://<pc-ip>:8080`.
 | "Vortex could not start" | Another program is using the port: change *Port* in Settings |
 | Dashboard says "Demo data" after setup | Check the data source and keys in Settings, then restart |
 | Station uploads don't arrive | Check the firewall prompt was allowed (Windows Security → Firewall → *Allow an app*), the IP and port in the station app, and that the PC is awake |
+| Share on the internet says *Not online* | Read the message under the setting. *Refused the tunnel token*: copy it again from Cloudflare. A download error: install cloudflared with `winget install --id Cloudflare.cloudflared` and restart Vortex |
+| Own address shows a Cloudflare 502 / 1033 error | The public hostname's URL must be `localhost:<port>` with the port Settings shows, type HTTP; and Vortex must be running |
 | Map or radar blank | They load from the internet; check the PC's connection |
 
 ## Run from source (developers)

@@ -9,7 +9,8 @@ import { getJSON } from '../server/lib/http.js';
 import { demoDataset, demoConfig } from '../server/lib/demo.js';
 import { PROVIDERS, resolveSource } from '../server/providers/index.js';
 
-import { settings } from './native.js';
+import { settings, allowNative } from './native.js';
+import { wllBase } from '../server/providers/wll.js';
 import { summarizeDays, mergeDays, walkBack } from './daily.js';
 import { demoDays } from '../server/lib/demo.js';
 
@@ -36,7 +37,7 @@ const MIN_SPACING_MS = 60_000;
 const maxAgeMs = cfg.historyHours * 3600e3;
 // A different station or source starts a fresh history.
 const signature = hash(JSON.stringify(Object.entries(env)
-  .filter(([k]) => /^(DATA_SOURCE|AMBIENT_MAC|ECOWITT_MAC|WU_STATION|WEATHERLINK_STATION|TEMPEST_STATION|LATITUDE|LONGITUDE)/.test(k))
+  .filter(([k]) => /^(DATA_SOURCE|AMBIENT_MAC|ECOWITT_MAC|WU_STATION|WEATHERLINK_STATION|WLL_HOST|TEMPEST_STATION|LATITUDE|LONGITUDE)/.test(k))
   .sort()));
 
 const store = (() => {
@@ -150,6 +151,8 @@ if (isDemo) {
   if (!def.configured(env)) {
     lastError = `${def.label}: missing ${def.env.filter((k) => !env[k]).join(', ')}. Open Settings to add them.`;
   } else {
+    // The WeatherLink Live box on the home Wi-Fi: the app fetches it (no CORS there).
+    if (def.id === 'wll') try { allowNative(new URL(wllBase(env.WLL_HOST)).host); } catch {}
     provider = { def, api: def.create(env), seconds: Math.max(30, cfg.pollSeconds || def.pollSeconds) };
     const poll = async () => {
       try {

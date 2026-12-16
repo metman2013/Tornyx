@@ -6,12 +6,14 @@ import ambient from './ambient.js';
 import ecowitt from './ecowitt.js';
 import wunderground from './wunderground.js';
 import weatherlink from './weatherlink.js';
+import wll from './wll.js';
+import vantage from './vantage.js';
 import tempest from './tempest.js';
 import openmeteo from './openmeteo.js';
 
-export const PROVIDERS = { ambient, ecowitt, wunderground, weatherlink, tempest, openmeteo };
+export const PROVIDERS = { ambient, ecowitt, wunderground, weatherlink, wll, vantage, tempest, openmeteo };
 
-const ALIASES = { wu: 'wunderground', weatherunderground: 'wunderground', davis: 'weatherlink', weatherflow: 'tempest', 'open-meteo': 'openmeteo', none: 'openmeteo' };
+const ALIASES = { wu: 'wunderground', weatherunderground: 'wunderground', davis: 'weatherlink', weatherlinklive: 'wll', 'weatherlink-live': 'wll', 'davis-local': 'wll', 'davis-serial': 'vantage', 'davis-usb': 'vantage', serial: 'vantage', weatherflow: 'tempest', 'open-meteo': 'openmeteo', none: 'openmeteo' };
 
 /** Pick the provider named by DATA_SOURCE, or the first one with credentials set. */
 export function resolveSource(env) {
@@ -20,6 +22,6 @@ export function resolveSource(env) {
   if (s === 'both') return { provider: 'ambient', local: true };
   if (s === 'local' || s === 'demo') return { provider: null, local: s === 'local', demo: s === 'demo' };
   if (s && !PROVIDERS[s]) throw new Error(`Unknown DATA_SOURCE "${env.DATA_SOURCE}". Use one of: ${Object.keys(PROVIDERS).join(', ')}, local, demo`);
-  if (!s) s = ['ambient', 'ecowitt', 'weatherlink', 'tempest', 'wunderground'].find((id) => PROVIDERS[id].configured(env)) || '';
+  if (!s) s = ['ambient', 'ecowitt', 'wll', 'vantage', 'weatherlink', 'tempest', 'wunderground'].find((id) => PROVIDERS[id].configured(env)) || '';
   return { provider: s || null, local: !s || /^(1|true|yes|on)$/i.test(env.LOCAL_INGEST || '') };
 }

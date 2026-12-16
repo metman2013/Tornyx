@@ -32,6 +32,7 @@
     "files": [
       "main.mjs",
       "updates.mjs",
+      "tunnel.mjs",
       "preload.cjs",
       "settings.html",
       "settings.js",
@@ -101,13 +102,18 @@
         "repo": "Vortex",
         "releaseType": "release"
       }
-    ]
+    ],
+    "asarUnpack": [
+      "node_modules/@serialport/**"
+    ],
+    "npmRebuild": false
   },
   "repository": {
     "type": "git",
     "url": "https://github.com/metman2013/Vortex.git"
   },
   "dependencies": {
-    "electron-updater": "^6.8.11"
+    "electron-updater": "^6.8.11",
+    "serialport": "^13.0.0"
   }
 }

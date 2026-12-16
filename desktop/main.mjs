@@ -2,12 +2,13 @@
 // dashboard in its own window, with a tray icon, a settings window and
 // optional start-with-Windows. Works on Windows, macOS and Linux.
 
-import { app, BrowserWindow, Tray, Menu, nativeImage, shell, ipcMain, safeStorage, dialog } from 'electron';
+import { app, BrowserWindow, Tray, Menu, nativeImage, shell, ipcMain, safeStorage, dialog, clipboard } from 'electron';
 import path from 'node:path';
 import fs from 'node:fs';
 import os from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { startUpdates, checkForUpdates } from './updates.mjs';
+import { Tunnel } from './tunnel.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = app.isPackaged ? path.join(process.resourcesPath, 'vortex') : path.join(__dirname, '..');
@@ -19,6 +20,23 @@ const TRAY_ICON = path.join(__dirname, 'build', process.platform === 'darwin' ? 
 
 let mainWindow = null, settingsWindow = null, tray = null, port = null, quitting = false;
 let serverError = null;
+let server = null; // the Vortex server module, running in this process
+
+// Sharing the dashboard on the internet (Cloudflare Tunnel), see tunnel.mjs.
+const tunnel = new Tunnel({
+  dir: path.join(USER, 'bin'),
+  onChange: (s) => {
+    settingsWindow?.webContents.send('tunnel:status', s);
+    if (tray) buildMenus(loadSettings());
+  },
+});
+/** The public address: the quick link while it's up, or the one the user gave for their tunnel. */
+function publicUrl() {
+  const d = loadSettings().desktop;
+  if (d.tunnel === 'quick') return tunnel.status.url;
+  if (d.tunnel === 'token' && d.publicUrl) return /^https?:\/\//i.test(d.publicUrl) ? d.publicUrl : `https://${d.publicUrl}`;
+  return null;
+}
 
 if (!app.requestSingleInstanceLock()) {
   app.quit();
@@ -27,7 +45,7 @@ if (!app.requestSingleInstanceLock()) {
 }
 
 // ------------------------------------------------------------- settings
-const DEFAULT_DESKTOP = { startWithSystem: false, startHidden: false, lanUploads: false, kiosk: false, mode: 'local', remoteUrl: '', autoUpdate: true };
+const DEFAULT_DESKTOP = { startWithSystem: false, startHidden: false, lanUploads: false, kiosk: false, mode: 'local', remoteUrl: '', autoUpdate: true, tunnel: 'off', publicUrl: '' };
 let remote = null; // URL of the Vortex server or website shown instead of running one here
 
 /** The site root for "my Vortex server or website" (e.g. https://vortex.kd2yfy.net/), or null. */
@@ -81,7 +99,7 @@ function lanAddresses() {
 
 // ------------------------------------------------------------- server
 async function startServer(settings) {
-  const env = { ...settings.env };
+  const { TUNNEL_TOKEN, ...env } = settings.env; // only cloudflared gets the tunnel token
   Object.assign(process.env, env, {
     PORT: env.PORT || '8080',
     PORT_FALLBACK: 'true',
@@ -94,7 +112,10 @@ async function startServer(settings) {
   // Without a station configured and no LAN uploads, show demo data instead of an empty page.
   if (!settings.exists) process.env.DATA_SOURCE = 'demo';
   fs.mkdirSync(path.join(USER, 'data', 'backgrounds'), { recursive: true });
+  // The Davis logger reader (server/providers/vantage.js) uses this for COM / serial ports.
+  try { globalThis.__vortexSerialPort = (await import('serialport')).SerialPort; } catch (e) { console.warn('serialport unavailable:', e.message); }
   const mod = await import(pathToFileURL(path.join(ROOT, 'server', 'index.js')).href);
+  server = mod;
   return mod.ready;
 }
 
@@ -168,9 +189,11 @@ function openSettings() {
 }
 
 function buildMenus(settings) {
+  const pub = publicUrl();
   const items = [
     { label: 'Open dashboard', click: showMain },
     { label: 'Open in web browser', click: () => shell.openExternal(dashboardUrl()) },
+    ...(pub ? [{ label: 'Copy public link', click: () => clipboard.writeText(pub) }, { label: 'Open public link', click: () => shell.openExternal(pub) }] : []),
     { type: 'separator' },
     { label: 'Settings…', accelerator: 'CmdOrCtrl+,', click: openSettings },
     { label: 'Full screen', accelerator: 'F11', click: () => { showMain(); mainWindow.setFullScreen(!mainWindow.isFullScreen()); } },
@@ -181,6 +204,7 @@ function buildMenus(settings) {
     { label: 'Quit Vortex', accelerator: 'CmdOrCtrl+Q', click: () => { quitting = true; app.quit(); } },
   ];
   Menu.setApplicationMenu(Menu.buildFromTemplate([{ label: 'Vortex', submenu: items }]));
+  if (tray) { tray.setContextMenu(Menu.buildFromTemplate(items)); return; } // rebuilt when the public link changes
   const img = nativeImage.createFromPath(TRAY_ICON).resize({ width: 16, height: 16 });
   tray = new Tray(img);
   tray.setToolTip('Vortex Weather');
@@ -223,7 +247,7 @@ async function updateTray() {
 // ------------------------------------------------------------- IPC (settings window)
 ipcMain.handle('settings:get', () => {
   const s = loadSettings();
-  return { ...s, port, remoteUrl: remote?.href || '', lan: lanAddresses(), platform: process.platform, version: app.getVersion(), canEncrypt: safeStorage.isEncryptionAvailable(), serverError };
+  return { ...s, port, remoteUrl: remote?.href || '', lan: lanAddresses(), tunnel: tunnel.status, platform: process.platform, version: app.getVersion(), canEncrypt: safeStorage.isEncryptionAvailable(), serverError };
 });
 ipcMain.handle('settings:save', async (_e, data) => {
   saveSettings(data);
@@ -237,6 +261,67 @@ ipcMain.handle('settings:save', async (_e, data) => {
 });
 ipcMain.handle('open-external', (_e, url) => { if (/^https?:\/\//.test(url)) shell.openExternal(url); });
 ipcMain.handle('check-updates', () => checkForUpdates(true));
+ipcMain.handle('copy-text', (_e, text) => clipboard.writeText(String(text)));
+
+// Serial ports for the Davis logger setting.
+ipcMain.handle('serial:list', async () => {
+  if (process.platform === 'linux') {
+    const byId = '/dev/serial/by-id';
+    const named = fs.existsSync(byId) ? fs.readdirSync(byId).map((n) => ({ path: path.join(byId, n), label: n })) : [];
+    const raw = fs.readdirSync('/dev').filter((n) => /^tty(USB|ACM)\d+$/.test(n)).map((n) => ({ path: `/dev/${n}`, label: `/dev/${n}` }));
+    return [...named, ...raw];
+  }
+  try {
+    const { SerialPort } = await import('serialport');
+    return (await SerialPort.list()).map((p) => ({ path: p.path, label: [p.path, p.manufacturer, p.friendlyName].filter(Boolean).join(' · ') }));
+  } catch { return []; }
+});
+
+// Importing Cumulus history (web/js/cumulus.js does the work).
+const cumulusLib = () => import(pathToFileURL(path.join(ROOT, 'web', 'js', 'cumulus.js')).href);
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+function findCumulus(folder) {
+  const dirs = [folder, path.join(folder, 'data'), path.dirname(folder)];
+  const files = (dir) => { try { return fs.readdirSync(dir).map((n) => path.join(dir, n)); } catch { return []; } };
+  const all = dirs.flatMap(files);
+  const pick = (re) => all.find((f) => re.test(path.basename(f)));
+  return {
+    folder,
+    ini: pick(/^cumulus\.ini$/i),
+    dayfile: pick(/^dayfile\.txt$/i),
+    logs: [...new Set(all.filter((f) => /^[^\d]{3}\d{2}log\.txt$/i.test(path.basename(f))))]
+      .sort((a, b) => { const k = (f) => { const n = path.basename(f).toLowerCase(); return Number(n.slice(3, 5)) * 100 + MONTHS.indexOf(n.slice(0, 3)) + 1; }; return k(a) - k(b); }),
+  };
+}
+let cumulusFound = null;
+ipcMain.handle('cumulus:pick', async () => {
+  const r = await dialog.showOpenDialog(settingsWindow, { title: 'Choose your Cumulus folder', properties: ['openDirectory'], message: 'The folder with Cumulus.ini and the data folder in it' });
+  if (r.canceled || !r.filePaths[0]) return null;
+  const f = findCumulus(r.filePaths[0]);
+  const { unitsFromIni, guessUnits } = await cumulusLib();
+  const read = (p) => (p ? fs.readFileSync(p, 'latin1') : '');
+  const units = { ...guessUnits(f.logs.length ? read(f.logs[f.logs.length - 1]) : ''), ...(f.ini ? unitsFromIni(read(f.ini)) : {}) };
+  cumulusFound = f;
+  return { folder: f.folder, logs: f.logs.length, first: f.logs[0] && path.basename(f.logs[0]), last: f.logs.length && path.basename(f.logs[f.logs.length - 1]), dayfile: Boolean(f.dayfile), ini: Boolean(f.ini), units };
+});
+ipcMain.handle('cumulus:import', async (e, units) => {
+  if (!cumulusFound || !server?.importDays) throw new Error('Choose the Cumulus folder first.');
+  const { addMonthlyLog, applyDayfile, finish, summaryOf, localClock } = await cumulusLib();
+  const tz = (await server.stationTz?.()) || undefined;
+  const clock = localClock(tz);
+  const days = {};
+  const { logs, dayfile } = cumulusFound;
+  for (let i = 0; i < logs.length; i++) {
+    e.sender.send('cumulus:progress', `Reading ${path.basename(logs[i])} (${i + 1} of ${logs.length})…`);
+    addMonthlyLog(days, await fs.promises.readFile(logs[i], 'latin1'), units, tz, clock);
+    await new Promise((r) => setImmediate(r)); // keep the app responsive
+  }
+  let df = { used: false, added: 0 };
+  if (dayfile) df = applyDayfile(days, await fs.promises.readFile(dayfile, 'latin1'), units, tz, clock);
+  finish(days);
+  const imported = await server.importDays(days);
+  return { ...summaryOf(days), imported, dayfile: Boolean(dayfile), usedDayfile: df.used };
+});
 ipcMain.handle('open-data-folder', () => shell.openPath(path.join(USER, 'data', 'backgrounds')));
 
 // ------------------------------------------------------------- lifecycle
@@ -254,12 +339,15 @@ app.whenReady().then(async () => {
   }
   buildMenus(settings);
   createMain(settings);
+  if (!remote && port && settings.desktop.tunnel !== 'off') {
+    tunnel.start({ mode: settings.desktop.tunnel, token: settings.env.TUNNEL_TOKEN, port });
+  }
   if (!settings.exists) openSettings(); // first run: show demo data and the setup screen
   updateTray();
   setInterval(updateTray, 60_000);
   startUpdates({ enabled: settings.desktop.autoUpdate !== false, getWindow: () => (mainWindow?.isVisible() ? mainWindow : null) });
 });
 
-app.on('before-quit', () => { quitting = true; });
+app.on('before-quit', () => { quitting = true; tunnel.stop(); });
 app.on('window-all-closed', (e) => { /* keep running in the tray */ });
 app.on('activate', showMain);

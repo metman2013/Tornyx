@@ -302,6 +302,13 @@ body.kiosk.idle, body.kiosk.idle * { cursor: none !important; }
 .views .tab[data-view="month"] { margin-left: 10px; } /* daily records */
 body.kiosk .views { display: none; }
 
+/* ---------- one-line station forecast ---------- */
+.forecast-line { max-width: 1800px; margin: 0 auto; padding: 2px clamp(16px, 3vw, 36px) 4px; font-size: .98rem; line-height: 1.4; }
+.forecast-line[hidden] { display: none; }
+.forecast-line .fc-label { font-weight: 600; opacity: .7; margin-right: 2px; }
+body.bg-weather .forecast-line { text-shadow: 0 1px 8px #000a; }
+@media (max-width: 720px) { .forecast-line { font-size: .9rem; padding: 2px max(14px, env(safe-area-inset-right)) 4px max(14px, env(safe-area-inset-left)); } }
+
 /* ---------- sun & moon ---------- */
 .almanac-body { display: grid; grid-template-columns: 1.3fr 1fr; gap: 18px 28px; align-items: start; }
 .almanac.solo .almanac-body { grid-template-columns: 1.4fr 1fr; }

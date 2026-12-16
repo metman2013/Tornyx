@@ -1,5 +1,6 @@
 // Vortex dashboard
 
+import { stationForecast, meanDirection } from './forecast.js';
 import { makeFormatter, compassDir, beaufort, uvInfo, pm25ToAqi, aqiInfo, comfort } from './units.js';
 import { classify, feelWord, photoFor } from './conditions.js';
 import { Scene } from './scene.js';
@@ -201,6 +202,21 @@ function turn(prev, next) {
 }
 
 // ------------------------------------------------------------------ render
+// One-line local forecast from the station's pressure trend, wind and humidity.
+function renderForecast(d, p3) {
+  const hour = state.history.filter((r) => r.dateutc >= Date.now() - 3600e3);
+  const fc = stationForecast({
+    pressure: d.baromrelin,
+    change3h: fin(p3) && fin(d.baromrelin) ? d.baromrelin - p3 : undefined,
+    windDir: meanDirection([...hour, d]) ?? (fin(d.winddir_avg10m) ? d.winddir_avg10m : d.winddir),
+    wind: d.windspeedmph, gust: d.windgustmph,
+    tempf: d.tempf, dewPoint: d.dewPoint, humidity: d.humidity,
+    rainRate: d.hourlyrainin, latitude: state.config.latitude,
+  });
+  $('forecast').hidden = !fc;
+  if (fc) { set('forecast-text', fc.text); $('forecast').dataset.outlook = fc.outlook; }
+}
+
 function renderCurrent() {
   const d = state.current;
   const f = state.fmt;
@@ -263,6 +279,7 @@ function renderCurrent() {
     const amt = f.system === 'metric' ? Math.abs(hpa).toFixed(1) : Math.abs(dp).toFixed(2);
     set('pressure-trend', `${word} · ${dp >= 0 ? '+' : '−'}${amt} in 3h`);
   } else { set('pressure-trend', 'Trend pending'); set('pressure-trend-icon', '·'); }
+  renderForecast(d, p3);
 
   // Rain
   document.querySelectorAll('.rain-unit').forEach((e) => { e.textContent = f.u.rain; });

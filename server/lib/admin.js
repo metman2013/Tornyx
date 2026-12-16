@@ -47,7 +47,7 @@ export function canRestart(env = process.env) {
   return Boolean(env.INVOCATION_ID) || fsSync.existsSync('/.dockerenv') || fsSync.existsSync('/run/.containerenv');
 }
 
-export function createAdmin({ dataDir, env = process.env, log = console.log, status = () => ({}), restart, version = 'dev' }) {
+export function createAdmin({ dataDir, env = process.env, log = console.log, status = () => ({}), restart, version = 'dev', importDays, timezone = async () => undefined }) {
   const enabled = env.VORTEX_EMBEDDED !== 'true' && !/^(0|false|no|off)$/i.test(env.ADMIN_ENABLED || '');
   const file = path.join(dataDir, 'admin.json');
   let store = { password: null, sessions: [] };
@@ -153,9 +153,9 @@ export function createAdmin({ dataDir, env = process.env, log = console.log, sta
     res.writeHead(status, { ...HEADERS, 'content-type': 'application/json; charset=utf-8' });
     res.end(JSON.stringify(obj));
   }
-  async function body(req) {
+  async function body(req, max = 32 * 1024) {
     let size = 0; const chunks = [];
-    for await (const c of req) { size += c.length; if (size > 32 * 1024) throw Object.assign(new Error('too large'), { status: 413 }); chunks.push(c); }
+    for await (const c of req) { size += c.length; if (size > max) throw Object.assign(new Error('too large'), { status: 413 }); chunks.push(c); }
     try { return JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}'); } catch { throw Object.assign(new Error('bad JSON'), { status: 400 }); }
   }
   // Changes must come from this page: JSON plus a custom header (a cross-site form can't send either),
@@ -172,6 +172,7 @@ export function createAdmin({ dataDir, env = process.env, log = console.log, sta
     '/admin/': [PAGE_DIR, 'index.html', 'text/html; charset=utf-8'],
     '/admin/admin.js': [PAGE_DIR, 'admin.js', 'text/javascript; charset=utf-8'],
     '/admin/admin.css': [PAGE_DIR, 'admin.css', 'text/css; charset=utf-8'],
+    '/admin/import.js': [PAGE_DIR, 'import.js', 'text/javascript; charset=utf-8'],
     '/admin/settings.css': [SHARED_DIR, 'settings.css', 'text/css; charset=utf-8'],
     '/admin/settings-providers.js': [SHARED_DIR, 'settings-providers.js', 'text/javascript; charset=utf-8'],
     '/admin/icon.png': [path.resolve(__dirname, '..', '..', 'web', 'icons'), 'icon-192.png', 'image/png'],
@@ -260,11 +261,11 @@ export function createAdmin({ dataDir, env = process.env, log = console.log, sta
       }
       if (req.method === 'GET' && route === 'settings') {
         if (!signedIn(req)) return reply(res, 401, { error: 'Sign in first.' }), true;
-        return reply(res, 200, settingsView()), true;
+        return reply(res, 200, { ...settingsView(), timezone: (await timezone()) || null }), true;
       }
       if (req.method !== 'POST') return reply(res, 405, { error: 'Method not allowed' }), true;
       if (!sameSite(req)) return reply(res, 403, { error: 'Request refused.' }), true;
-      const b = await body(req);
+      const b = await body(req, route === 'import-days' ? 4 * 1024 * 1024 : undefined);
       const addr = clientAddr(req);
 
       if (route === 'login') {
@@ -285,6 +286,11 @@ export function createAdmin({ dataDir, env = process.env, log = console.log, sta
       if (route === 'reset') {
         await writeSaved({});
         return reply(res, 200, { ok: true, restarting: scheduleRestart() }), true;
+      }
+      if (route === 'import-days') { // Cumulus history, worked out in the browser (web/js/cumulus.js)
+        if (!importDays) return reply(res, 404, { error: 'Not available' }), true;
+        const n = await importDays(b.days || {});
+        return reply(res, 200, { ok: true, imported: n }), true;
       }
       if (route === 'restart') {
         return reply(res, 200, { ok: true, restarting: scheduleRestart() }), true;
