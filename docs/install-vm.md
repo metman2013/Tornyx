@@ -122,7 +122,7 @@ If the VM has a firewall, allow the port: `sudo ufw allow 8080/tcp`.
 | Status | `systemctl status vortex` |
 | Live log | `journalctl -u vortex -f` |
 | Health check | `curl -s localhost:8080/healthz` |
-| Change settings | edit `/etc/vortex/vortex.env`, then `sudo systemctl restart vortex` |
+| Change settings | open `http://<vm-ip>:8080/admin/` from home ([settings page](install-docker.md#the-settings-page)), or edit `/etc/vortex/vortex.env`, then `sudo systemctl restart vortex` |
 | Update (public repo) | run the same one-line install again (moves to the latest release) |
 | Update (private repo) | `cd ~/Vortex && git pull && sudo bash deploy/install.sh` |
 | Custom background photos | copy them to `/var/lib/vortex/backgrounds/` ([naming](../web/backgrounds/README.md)) |

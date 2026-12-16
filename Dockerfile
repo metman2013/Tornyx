@@ -12,6 +12,8 @@ COPY package.json ./
 COPY server ./server
 COPY scripts ./scripts
 COPY web ./web
+# The settings page (/admin/) shares the desktop app's settings styles and station list.
+COPY desktop/settings.css desktop/settings-providers.js ./desktop/
 # Static snapshot files are only for GitHub Pages; the server answers /api live.
 RUN rm -rf web/api && mkdir -p /data && chown node:node /data
 

@@ -44,6 +44,10 @@ services:
       CAMERA_ENABLED: ${CAMERA_ENABLED:-false}
       CAMERA_URL: ${CAMERA_URL:-}
       CAMERA_TITLE: ${CAMERA_TITLE:-}
+      # Settings page: http://<server-ip>:<port>/admin/ (home network only; changes
+      # made there take the place of these settings). Password optional.
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      ADMIN_HOSTS: ${ADMIN_HOSTS:-}
       HISTORY_HOURS: ${HISTORY_HOURS:-48}
 
       # No station uploads from the network: this server only polls the cloud.

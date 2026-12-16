@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Vortex server settings</title>
+  <link rel="stylesheet" href="settings.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <header>
+    <img src="icon.png" alt="" width="44" height="44">
+    <div>
+      <h1>Vortex server settings</h1>
+      <p class="muted" id="version"></p>
+    </div>
+    <div class="head-links">
+      <a href="/">Dashboard</a>
+      <button type="button" id="logout" class="secondary small" hidden>Sign out</button>
+    </div>
+  </header>
+
+  <div id="error" class="note error" hidden></div>
+  <div id="notice" class="note" hidden></div>
+
+  <!-- Sign in (only when a password is set) -->
+  <form id="login" class="narrow" hidden>
+    <section>
+      <h2>Sign in</h2>
+      <label>Password <input type="password" name="password" autocomplete="current-password" required autofocus></label>
+      <button type="submit">Sign in</button>
+    </section>
+  </form>
+
+  <!-- Restarting -->
+  <section id="restarting" class="narrow" hidden>
+    <h2>Restarting</h2>
+    <p id="restart-msg">Applying your settings… this page reloads when Vortex is back.</p>
+  </section>
+
+  <div id="main" hidden>
+    <section id="status">
+      <h2>Status</h2>
+      <dl class="status-list">
+        <dt>Data source</dt><dd id="st-source">—</dd>
+        <dt>Latest reading</dt><dd id="st-reading">—</dd>
+        <dt>Daily records</dt><dd id="st-daily">—</dd>
+      </dl>
+      <p class="help" id="st-error" hidden></p>
+    </section>
+
+    <form id="form">
+      <section>
+        <h2>Weather station</h2>
+        <label>Where your data comes from
+          <select name="DATA_SOURCE" id="source"></select>
+        </label>
+        <p class="help" id="source-help"></p>
+        <div id="provider-fields"></div>
+      </section>
+
+      <section>
+        <h2>Station uploads on your network</h2>
+        <label class="check"><input type="checkbox" name="LOCAL_INGEST" value="true"> Also accept uploads straight from my station while using a cloud provider</label>
+        <label>Passkey filter (optional)
+          <input name="INGEST_PASSKEY" type="password" autocomplete="off" placeholder="Only accept uploads with this PASSKEY / station ID">
+        </label>
+        <p class="help">In your station’s app (awnet, WS View Plus…) choose Customized upload and enter this server’s address,
+          its port, and the path <code>/data/report/</code>.</p>
+      </section>
+
+      <section>
+        <h2>Location &amp; display</h2>
+        <div class="grid2">
+          <label>Station name <input name="STATION_NAME" placeholder="From your station account"></label>
+          <label>Subtitle <input name="STATION_TAGLINE" placeholder="e.g. town or call sign"></label>
+          <label>Latitude <input name="LATITUDE" inputmode="decimal" placeholder="From your station"></label>
+          <label>Longitude <input name="LONGITUDE" inputmode="decimal" placeholder="From your station"></label>
+          <label>Time zone <input name="TIMEZONE" placeholder="Automatic"></label>
+          <label>Units
+            <select name="UNITS"><option value="imperial">Imperial (°F, mph, inHg, in)</option><option value="metric">Metric (°C, km/h, hPa, mm)</option></select>
+          </label>
+          <label>Background
+            <select name="BACKGROUND">
+              <option value="weather">Weather scene (matches current conditions)</option>
+              <option value="temperature">Colour by temperature</option>
+              <option value="minimal">Plain</option>
+            </select>
+          </label>
+          <label>Theme
+            <select name="THEME"><option value="auto">Automatic (day and night)</option><option value="dark">Dark</option><option value="light">Light</option></select>
+          </label>
+          <label>Radar
+            <select name="RADAR_PROVIDER"><option value="rainviewer">RainViewer (worldwide)</option><option value="nexrad">NOAA NEXRAD (US)</option></select>
+          </label>
+          <label>Radar zoom <input name="RADAR_ZOOM" inputmode="numeric" placeholder="7"></label>
+        </div>
+        <label class="check"><input type="checkbox" name="RADAR_ENABLED" value="true" data-default="true"> Show the radar map</label>
+        <label class="check"><input type="checkbox" name="SKY_DATA" value="true" data-default="true"> Use Open-Meteo cloud cover to pick the weather scene</label>
+        <label class="check"><input type="checkbox" name="NWS_FORECAST" value="true" data-default="true"> NWS forecast (US)</label>
+        <label class="check"><input type="checkbox" name="NWS_ALERTS" value="true" data-default="true"> NWS alerts (US)</label>
+        <label>Footer links <input name="FOOTER_LINKS" placeholder="Label|https://example.com, Other|https://…"></label>
+      </section>
+
+      <section>
+        <h2>Camera</h2>
+        <label class="check"><input type="checkbox" name="CAMERA_ENABLED" value="true"> Show a live camera (YouTube) on the dashboard</label>
+        <label>YouTube link <input name="CAMERA_URL" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="https://www.youtube.com/channel/UC…"></label>
+        <label>Title <input name="CAMERA_TITLE" placeholder="Camera"></label>
+        <p class="help">Best: your channel’s link in the form <code>youtube.com/channel/UC…</code> (YouTube → your channel →
+          Share → Copy channel ID, or Settings → Advanced settings). It always shows the channel’s current live stream,
+          even after the stream restarts. A live video link (<code>youtube.com/live/…</code> or <code>youtu.be/…</code>) also works.
+          The stream must allow embedding. The video plays straight from YouTube, not through this server.</p>
+      </section>
+
+      <section>
+        <h2>Data</h2>
+        <div class="grid2">
+          <label>Hours of readings to keep (6–168) <input name="HISTORY_HOURS" inputmode="numeric" placeholder="48"></label>
+          <label>Seconds between cloud checks <input name="POLL_SECONDS" inputmode="numeric" placeholder="Provider default"></label>
+        </div>
+        <label class="check"><input type="checkbox" name="DAILY_BACKFILL" value="true" data-default="true"> Fill in past days for the daily records from the station’s archive (Ambient Weather)</label>
+        <label>Websites allowed to read the data (CORS)
+          <input name="CORS_ORIGIN" placeholder="* (any)">
+        </label>
+        <p class="help">For a GitHub Pages site that reads this server through a tunnel, put the site’s address here, like
+          <code>https://vortex.kd2yfy.net</code>.</p>
+      </section>
+
+      <footer>
+        <button type="button" id="reset" class="secondary">Use the container’s settings</button>
+        <button type="submit" id="save">Save &amp; restart</button>
+      </footer>
+    </form>
+
+    <form id="password-form">
+      <section>
+        <h2>Password</h2>
+        <p class="help" id="pw-help"></p>
+        <div class="grid2">
+          <label id="pw-current-row">Current password <input type="password" name="current" autocomplete="current-password"></label>
+          <label>New password <input type="password" name="password" autocomplete="new-password" minlength="8"></label>
+        </div>
+        <div class="row">
+          <button type="submit" class="secondary" id="pw-save">Set password</button>
+          <button type="button" class="secondary" id="pw-remove" hidden>Remove password</button>
+        </div>
+      </section>
+    </form>
+  </div>
+
+  <script src="settings-providers.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

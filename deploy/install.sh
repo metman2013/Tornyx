@@ -54,7 +54,7 @@ fetch_source() {
     if [ "$LOCAL_SRC" != "$dest" ]; then
       say "Installing from local copy $LOCAL_SRC"
       mkdir -p "$dest"
-      tar -C "$LOCAL_SRC" --exclude=.git --exclude=node_modules --exclude=desktop --exclude=android --exclude=data --exclude=.env -cf - . | tar -C "$dest" -xf -
+      tar -C "$LOCAL_SRC" --exclude=.git --exclude=node_modules --exclude=desktop/build --exclude=android --exclude=data --exclude=.env -cf - . | tar -C "$dest" -xf -
     fi
     return
   fi
