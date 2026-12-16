@@ -384,7 +384,7 @@ function renderAlmanac() {
 
 // ------------------------------------------------------------------ today / yesterday
 const DAY_VIEWS = ['today', 'yesterday'];
-const REC_VIEWS = ['month', 'year', 'records', 'trends'];
+const REC_VIEWS = ['month', 'year', 'records', 'trends', 'noaa'];
 function viewFromHash() {
   const [h, arg] = location.hash.replace('#', '').split('/');
   return { view: [...DAY_VIEWS, ...REC_VIEWS].includes(h) ? h : 'now', arg };
@@ -396,7 +396,8 @@ function showView({ view: v, arg }) {
   $('view-now').hidden = v !== 'now';
   $('view-day').hidden = !DAY_VIEWS.includes(v);
   $('view-rec').hidden = !REC_VIEWS.includes(v);
-  document.querySelectorAll('#views .tab').forEach((a) => a.classList.toggle('active', a.dataset.view === v));
+  const tab = v === 'noaa' ? (/^\d{4}$/.test(arg || '') ? 'year' : 'month') : v; // a NOAA report belongs to its month or year
+  document.querySelectorAll('#views .tab').forEach((a) => a.classList.toggle('active', a.dataset.view === tab));
   document.querySelector('#views .tab.active')?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
   if (v === 'now') {
     state.radar?.map?.invalidateSize(); // the map was sized while hidden

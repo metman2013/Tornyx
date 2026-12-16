@@ -4,6 +4,7 @@ body { margin: 0; padding: 24px 28px 0; font: 14px/1.45 "Segoe UI", system-ui, -
 header { display: flex; gap: 14px; align-items: center; margin-bottom: 16px; }
 h1 { font-size: 20px; margin: 0; }
 h2 { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 0 0 12px; }
+h3 { font-size: 14px; margin: 18px 0 6px; }
 .muted, .help { color: var(--muted); }
 .help { font-size: 12.5px; margin: 4px 0 10px; }
 section { background: #ffffff0a; border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; margin-bottom: 14px; }

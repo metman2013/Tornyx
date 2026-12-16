@@ -4,6 +4,7 @@
 import { dayList, records, totals, daysIn, monthName, dateAdd } from './daily.js';
 import { TimeChart } from './charts.js';
 import { compassDir } from './units.js';
+import { noaaMonth, noaaYear, monthFile, yearFile } from './noaa.js';
 
 const fin = (v) => v !== undefined && v !== null && Number.isFinite(v);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -97,7 +98,7 @@ export function createRecordsView({ getJSON, state, $ }) {
     head({
       label: 'Month', title: `${monthName(m)} ${y}`,
       prev: prevYm >= first ? `#month/${prevYm}` : null, next: nextYm <= latest ? `#month/${nextYm}` : null,
-      controls: `<a class="pill" href="#year/${y}">${y}</a>`,
+      controls: `<a class="pill" href="#year/${y}">${y}</a>${list.length ? `<a class="pill" href="#noaa/${ym}" title="NOAA-style climatological summary (plain text, as Cumulus writes)">NOAA</a>` : ''}`,
       note: list.length ? `${list.length} day${list.length === 1 ? '' : 's'} on record${list.some((x) => !x.c) ? ' · <span class="partial-key">partial days</span> are dimmed' : ''}` : 'No records for this month.',
     });
     if (!list.length) return '';
@@ -130,6 +131,7 @@ export function createRecordsView({ getJSON, state, $ }) {
     head({
       label: 'Year', title: String(y),
       prev: y > first ? `#year/${y - 1}` : null, next: y < latest ? `#year/${y + 1}` : null,
+      controls: list.length ? `<a class="pill" href="#noaa/${y}" title="NOAA-style climatological summary (plain text, as Cumulus writes)">NOAA</a>` : '',
       note: list.length ? `${list.length} day${list.length === 1 ? '' : 's'} on record` : 'No records for this year.',
     });
     if (!list.length) return '';
@@ -242,6 +244,52 @@ export function createRecordsView({ getJSON, state, $ }) {
     };
   }
 
+  // ---------------------------------------------------------------- NOAA report
+  // The plain-text monthly or yearly summary Cumulus users know (NOAAMO / NOAAYR files).
+  function noaa(d, arg) {
+    const latest = d.list.at(-1).date, first = d.list[0].date;
+    const isMonth = /^\d{4}-\d{2}$/.test(arg || '');
+    const period = isMonth ? arg : /^\d{4}$/.test(arg || '') ? arg : latest.slice(0, 7);
+    const monthly = period.length === 7;
+    const [y, m] = period.split('-').map(Number);
+    const step = (n) => {
+      if (!monthly) return String(y + n);
+      const t = new Date(Date.UTC(y, m - 1 + n, 1));
+      return `${t.getUTCFullYear()}-${String(t.getUTCMonth() + 1).padStart(2, '0')}`;
+    };
+    const prev = step(-1), next = step(1);
+    const firstP = monthly ? first.slice(0, 7) : first.slice(0, 4), lastP = monthly ? latest.slice(0, 7) : latest.slice(0, 4);
+    const back = monthly ? `#month/${period}` : `#year/${y}`;
+    const file = monthly ? monthFile(y, m) : yearFile(y);
+    head({
+      label: 'NOAA report', title: monthly ? `${monthName(m)} ${y}` : String(y),
+      prev: prev >= firstP ? `#noaa/${prev}` : null, next: next <= lastP ? `#noaa/${next}` : null,
+      // The Android app's WebView can't save downloads; it copies the text instead.
+      controls: `<a class="pill" href="${back}">${monthly ? 'Month' : 'Year'}</a><button type="button" class="pill" id="noaa-save">${window.VortexAndroid ? 'Copy' : 'Download'}</button>`,
+      note: `Climatological summary in the classic NOAA text layout · ${file}`,
+    });
+    const c = state.config || {};
+    const o = { days: d.days || {}, units: f().system, tz: d.timezone || c.timezone || undefined, name: c.stationName, location: c.tagline, latitude: c.latitude, longitude: c.longitude };
+    const text = monthly ? noaaMonth({ ...o, year: y, month: m }) : noaaYear({ ...o, year: y });
+    const esc = text.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    return {
+      html: `<section class="card noaa-card"><pre class="noaa-text">${esc}</pre></section>`,
+      after: () => $('noaa-save')?.addEventListener('click', async (e) => {
+        if (window.VortexAndroid) {
+          const ta = Object.assign(document.createElement('textarea'), { value: text });
+          try { await navigator.clipboard.writeText(text); } catch { document.body.append(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+          e.target.textContent = 'Copied';
+          return;
+        }
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
+        a.download = file;
+        document.body.append(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 10e3);
+      }),
+    };
+  }
+
   // ---------------------------------------------------------------- table
   function table(headers, rows, foot) {
     const cell = (c, tag = 'td') => (Array.isArray(c) ? `<${tag} class="${c[1]}">${c[0]}</${tag}>` : `<${tag}>${c}</${tag}>`);
@@ -253,7 +301,7 @@ export function createRecordsView({ getJSON, state, $ }) {
   }
 
   // ---------------------------------------------------------------- show
-  const VIEWS = { month, year, records: recordsView, trends };
+  const VIEWS = { month, year, records: recordsView, trends, noaa };
 
   async function show(view, arg) {
     const body = $('rec-body');
@@ -265,7 +313,7 @@ export function createRecordsView({ getJSON, state, $ }) {
     }
     if (state.view !== view) return; // moved on while loading
     if (!d || !d.list.length) {
-      head({ label: { month: 'Month', year: 'Year', records: 'Records', trends: 'Trends' }[view], title: 'No daily records yet' });
+      head({ label: { month: 'Month', year: 'Year', records: 'Records', trends: 'Trends', noaa: 'NOAA report' }[view], title: 'No daily records yet' });
       body.innerHTML = `<section class="card rec-empty"><p>${d ? 'Vortex saves a summary of every day. The first one appears after the station has reported for a while; with Ambient Weather, past days are filled in from its archive in the background.' : 'Daily records come from your own station: they’re kept by the Vortex server, the desktop app, and the Android app’s “My station” mode.'}</p></section>`;
       return;
     }

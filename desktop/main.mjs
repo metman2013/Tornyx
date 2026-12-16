@@ -199,6 +199,7 @@ function buildMenus(settings) {
     { label: 'Full screen', accelerator: 'F11', click: () => { showMain(); mainWindow.setFullScreen(!mainWindow.isFullScreen()); } },
     { label: 'Reload', accelerator: 'CmdOrCtrl+R', click: () => mainWindow?.reload() },
     { label: 'Open data folder', click: () => shell.openPath(USER) },
+    { label: 'Open NOAA reports folder', click: openReports },
     { label: `Check for updates… (version ${app.getVersion()})`, click: () => checkForUpdates(true) },
     { type: 'separator' },
     { label: 'Quit Vortex', accelerator: 'CmdOrCtrl+Q', click: () => { quitting = true; app.quit(); } },
@@ -322,6 +323,13 @@ ipcMain.handle('cumulus:import', async (e, units) => {
   const imported = await server.importDays(days);
   return { ...summaryOf(days), imported, dayfile: Boolean(dayfile), usedDayfile: df.used };
 });
+// NOAA-style monthly/yearly reports the server writes (NOAAMO1226.txt, NOAAYR2026.txt), as Cumulus does.
+async function openReports() {
+  const dir = path.join(USER, 'data', 'reports');
+  await fs.promises.mkdir(dir, { recursive: true }).catch(() => {});
+  shell.openPath(dir);
+}
+ipcMain.handle('open-reports-folder', openReports);
 ipcMain.handle('open-data-folder', () => shell.openPath(path.join(USER, 'data', 'backgrounds')));
 
 // ------------------------------------------------------------- lifecycle

@@ -109,6 +109,15 @@ with `Cumulus.ini` and `data` in it). Check the four units it shows (read from
 files aren't changed, and you can import again later (days Vortex recorded
 fully itself are kept).
 
+### NOAA reports
+
+Like Cumulus, Vortex keeps a NOAA-style text summary for every month and year
+it has records for: `NOAAMO1226.txt` (December 2026), `NOAAYR2026.txt`, in the
+same layout. They're rewritten every 10 minutes, so the current month stays up
+to date. Tray menu → **Open NOAA reports folder** (or the button under *Import
+Cumulus history* in Settings). The dashboard shows them too: **Month** or
+**Year** → **NOAA**, with a *Download* button.
+
 ## 4. Let your station upload to the PC (optional, no cloud)
 
 1. Settings → tick **Accept uploads straight from my station on this network**.
