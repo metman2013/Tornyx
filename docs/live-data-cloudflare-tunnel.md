@@ -259,7 +259,10 @@ Click **Save** (or *Complete setup*). Then check:
 minutes while DNS catches up.
 
 Requests that don't match the path get **404** from Cloudflare. That's what
-keeps the dashboard and the server's other endpoints private.
+keeps the dashboard and the server's other endpoints private. The server's
+settings page (`/admin/`) is protected twice: it isn't under `/api/`, and
+Vortex itself refuses any request that came through Cloudflare. Open it from
+home at `http://<server-ip>:<port>/admin/`.
 
 ## Part 4: test it from outside
 

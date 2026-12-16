@@ -26,6 +26,7 @@ Run it however suits you. **Step-by-step guides are in [`docs/`](docs/README.md)
 - **Sun & Moon**: dawn, sunrise, sunset, dusk, day length and daylight (and how it changed since yesterday), the sun's place on its arc, moonrise, moonset, phase, illumination, next full and new moon
 - **Today and Yesterday** views: highs and lows with their times, averages, wind, rain and sun for each day
 - **Daily records**: a summary of every day, kept for good (`DATA_DIR/daily.json`), with **Month**, **Year**, **Records** (all time, per year, per calendar month) and **Trends** views. With Ambient Weather, past days are filled in from its archive in the background, as far back as it goes (`DAILY_BACKFILL=false` turns that off)
+- **Settings page on the server** (`/admin/`): change the station, keys, display, camera and more from a browser, then it restarts itself to apply them. Home network only (never through the tunnel); password optional
 - **Live camera** (optional, off by default): a YouTube live stream on the dashboard (`CAMERA_ENABLED`, `CAMERA_URL`)
 - **NWS alerts banner and forecast** (US locations)
 - **Weather background**: an animated sky matching what's happening now (sun and moon at

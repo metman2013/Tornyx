@@ -3,6 +3,7 @@
 // polls a cloud weather provider and/or accepts uploads straight from the
 // station on your LAN. No npm dependencies.
 
+import './lib/overrides.js'; // settings saved on the settings page: first, before anything reads process.env
 import http from 'node:http';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -12,6 +13,7 @@ import { normalizeRecord } from './lib/normalize.js';
 import { Store } from './lib/store.js';
 import { DailyStore } from './lib/daily.js';
 import { demoDays } from './lib/demo.js';
+import { createAdmin } from './lib/admin.js';
 import { findBackgrounds, lookupTimezone } from './lib/site.js';
 import { PROVIDERS, resolveSource } from './providers/index.js';
 import { demoDataset, demoConfig } from '../scripts/demo-data.js';
@@ -138,6 +140,25 @@ setInterval(async () => {
   if (!isDemo) daily.save().catch((e) => log('[daily] save failed:', e.message));
 }, 60_000).unref();
 
+// ---------------------------------------------------------------- settings page
+const admin = createAdmin({
+  dataDir: cfg.dataDir, log, version: VERSION,
+  status: () => {
+    const days = Object.keys(daily.days).sort();
+    return {
+      source: isDemo ? 'Demo data' : (provider?.def.label || (acceptsLocal ? 'Local station uploads' : 'Not set')),
+      lastReading: store.current?.dateutc || null, lastError,
+      daily: { days: days.length, oldest: days[0] || null, done: daily.backfill.done, running: daily.running },
+    };
+  },
+  // Docker / systemd start the server again after it exits with an error code.
+  restart: async () => {
+    await store.save().catch(() => {});
+    if (!isDemo) await daily.save().catch(() => {});
+    process.exit(75);
+  },
+});
+
 // ------------------------------------------------------------ local ingest
 function ingest(params) {
   const pass = params.PASSKEY || params.passkey || params.ID || '';
@@ -202,6 +223,7 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   const p = url.pathname;
   try {
+    if (await admin.handle(req, res, url)) return;
     if (req.method === 'OPTIONS') {
       return send(res, 204, undefined, {
         'access-control-allow-origin': cfg.corsOrigin,
@@ -267,6 +289,7 @@ export const ready = new Promise((resolve, reject) => {
     const port = server.address().port;
     log(`Vortex ${VERSION} listening on ${host || '*'}:${port} (source: ${sourceLabel || 'none'})`);
     if (acceptsLocal) log(`Station upload endpoint: http://<this-host>:${port}/data/report/`);
+    admin.announce(port);
     resolve(port);
   });
 });

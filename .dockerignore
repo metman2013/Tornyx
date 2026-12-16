@@ -8,5 +8,7 @@ web/api
 deploy
 test
 .env
-desktop
+desktop/*
+!desktop/settings.css
+!desktop/settings-providers.js
 android

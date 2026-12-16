@@ -104,6 +104,26 @@ docker run -d --name vortex --restart unless-stopped \
   ghcr.io/metman2013/vortex:latest
 ```
 
+## The settings page
+
+Once the container is running, open **http://&lt;docker-host-ip&gt;:&lt;port&gt;/admin/**
+from a computer or phone at home. You can change the station, its keys, the
+display, the camera and the other settings there: **Save &amp; restart** stores
+them in the data volume (`settings.json`) and restarts the container to apply
+them. Docker starts it again by itself (`restart: unless-stopped`).
+
+- **Home network only.** The page refuses anything that came through
+  Cloudflare (your tunnel) or from a public address, and only answers to
+  local addresses: an IP, a single-word name like `nas`, or a `.local`,
+  `.lan`, `.home`, `.home.arpa` or `.internal` name. If you reach the server
+  by another name at home, add it with `ADMIN_HOSTS`.
+- **Password: optional.** Set one at the bottom of the page if other people
+  use your network, or with `ADMIN_PASSWORD` in the container's settings.
+- **What wins:** a setting saved on the page takes the place of the
+  container's (Portainer / `.env`) value, and is marked *saved here*.
+  **Use the container's settings** forgets everything saved on the page.
+- `ADMIN_ENABLED=false` turns the page off.
+
 ## Choosing your station settings
 
 Set `DATA_SOURCE` and the keys for your brand. The
