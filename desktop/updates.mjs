@@ -64,8 +64,11 @@ export async function checkForUpdates(interactive = false) {
   try {
     if (updater) {
       const r = await updater.checkForUpdates();
-      if (interactive && !(r?.updateInfo && newer(r.updateInfo.version, app.getVersion()))) {
-        dialog.showMessageBox({ message: `Vortex ${app.getVersion()} is the latest version.` });
+      if (interactive) {
+        const v = r?.updateInfo?.version;
+        dialog.showMessageBox(v && newer(v, app.getVersion())
+          ? { message: `Downloading Vortex ${v}…`, detail: 'Vortex will offer to restart when it’s ready.' }
+          : { message: `Vortex ${app.getVersion()} is the latest version.` });
       }
       return;
     }

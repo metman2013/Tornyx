@@ -147,11 +147,14 @@ uninstalled once.
 ### Updates
 
 From 1.3.1, when a new version is out, Vortex shows **Vortex 1.x is
-available** at the bottom of the dashboard (it checks at most once a day).
+available** at the bottom of the dashboard. From 1.5.1 it checks every time
+the app opens or comes back to the screen, and every 3 hours while it stays
+open (1.3.1 to 1.5.0 checked once a day). You can also check any time in
+Settings → **App** → **Check for updates**.
 Tap **Update**: Vortex downloads it and Android asks you to confirm. The first
 time, Android asks you to allow Vortex to install apps: allow it, go back,
 and tap **Update** again. Your settings are kept. **Later** hides the notice
-for three days.
+until you next open the app.
 
 If it says the update was signed with a different key, the installed app
 came from a build without your signing key: uninstall it and install the new

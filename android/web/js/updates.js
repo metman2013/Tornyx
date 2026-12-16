@@ -1,15 +1,15 @@
 // Vortex for Android: tells you when a new version is out, and installs it.
-// Checks GitHub Releases at most once a day while the dashboard is open. The
-// Update button has the app download the APK and hand it to Android's
-// installer, which asks you to confirm (and, the first time, to allow
-// Vortex to install apps).
+// The dashboard checks GitHub Releases every time the app opens or comes back
+// to the screen and every 3 hours while it stays
+// open; Settings has a "Check for updates" button. Update has the app
+// download the APK and hand it to Android's installer, which asks you to
+// confirm (and, the first time, to allow Vortex to install apps).
 
 import { bridge, settings } from './native.js';
 
 const API = 'https://api.github.com/repos/metman2013/Vortex/releases/latest';
-const CHECKED = 'vortex.update.checked';
-const LATER = 'vortex.update.later';
-const DAY = 24 * 3600e3;
+const MIN_GAP = 60e3; // GitHub allows 60 checks an hour per address
+const EVERY = 3 * 3600e3;
 
 export function newer(a, b) { // is version a newer than b?
   const pa = String(a).split('.').map(Number), pb = String(b).split('.').map(Number);
@@ -29,9 +29,27 @@ const STYLE = `
 #update-banner button.go { background: #5eead4; color: #04111d; border: 0; }
 #update-banner button:disabled { opacity: .6; }`;
 
+/** The latest release, and whether it's newer than this app. */
+export async function latestRelease() {
+  const res = await fetch(API, { headers: { accept: 'application/vnd.github+json' }, signal: AbortSignal.timeout(15_000) });
+  if (!res.ok) throw new Error(res.status === 403 || res.status === 429 ? 'GitHub is busy; try again in a few minutes' : `GitHub ${res.status}`);
+  const rel = await res.json();
+  const version = String(rel.tag_name || '').replace(/^v/, '');
+  return { release: rel, version, newer: newer(version, settings.version), apk: (rel.assets || []).find((a) => /\.apk$/i.test(a.name)) };
+}
+
+/** Downloads and installs a release; onState(state, message) gets downloading | permission | installing | error. */
+export function install(rel, onState) {
+  const apk = (rel.assets || []).find((a) => /\.apk$/i.test(a.name));
+  if (!apk || !bridge?.installUpdate) { location.href = rel.html_url; return; } // opens in the browser
+  window.__vortexUpdate = onState;
+  bridge.installUpdate(apk.browser_download_url);
+}
+
+export const canCheck = () => Boolean(bridge) && /^\d+\.\d+\.\d+$/.test(settings.version); // dev builds don't update
+
 function banner(release) {
   const version = release.tag_name.replace(/^v/, '');
-  const apk = (release.assets || []).find((a) => /\.apk$/i.test(a.name));
   document.head.insertAdjacentHTML('beforeend', `<style>${STYLE}</style>`);
   const el = document.createElement('div');
   el.id = 'update-banner';
@@ -41,44 +59,41 @@ function banner(release) {
   const small = el.querySelector('small');
   small.textContent = `You have ${settings.version}.`;
   const go = el.querySelector('.go');
-  el.querySelector('.later').addEventListener('click', () => { localStorage.setItem(LATER, `${version}|${Date.now()}`); el.remove(); });
+  el.querySelector('.later').addEventListener('click', () => { dismissed = version; el.remove(); }); // until the app is opened again
   go.addEventListener('click', () => {
-    if (!apk || !bridge.installUpdate) { location.href = release.html_url; return; } // opens in the browser
     go.disabled = true;
     small.textContent = 'Downloading…';
-    bridge.installUpdate(apk.browser_download_url);
+    install(release, (state, message) => {
+      if (state === 'downloading') small.textContent = message || 'Downloading…';
+      else if (state === 'installing') small.textContent = 'Confirm the update on the next screen.';
+      else {
+        go.disabled = false;
+        small.textContent = state === 'permission'
+          ? 'Allow Vortex to install apps on the screen that opened, then come back and tap Update again.'
+          : `The update didn’t install: ${message || 'unknown error'}. Tap Update to try again.`;
+      }
+    });
   });
-  // Progress from the app: downloading | permission | installing | error
-  window.__vortexUpdate = (state, message) => {
-    if (state === 'downloading') small.textContent = message || 'Downloading…';
-    else if (state === 'installing') small.textContent = 'Confirm the update on the next screen.';
-    else {
-      go.disabled = false;
-      small.textContent = state === 'permission'
-        ? 'Allow Vortex to install apps on the screen that opened, then come back and tap Update again.'
-        : `The update didn’t install: ${message || 'unknown error'}. Tap Update to try again.`;
-    }
-  };
   document.body.append(el);
 }
 
+let lastCheck = 0;
+let dismissed = null;
 async function check() {
-  if (!bridge || !/^\d+\.\d+\.\d+$/.test(settings.version)) return; // dev builds don't update
-  if (Date.now() - Number(localStorage.getItem(CHECKED) || 0) < DAY && !localStorage.getItem('vortex.update.pending')) return;
+  if (!canCheck() || Date.now() - lastCheck < MIN_GAP) return;
+  lastCheck = Date.now();
   try {
-    const res = await fetch(API, { headers: { accept: 'application/vnd.github+json' }, signal: AbortSignal.timeout(15_000) });
-    if (!res.ok) throw new Error(`GitHub ${res.status}`);
-    const rel = await res.json();
-    localStorage.setItem(CHECKED, String(Date.now()));
-    const version = String(rel.tag_name || '').replace(/^v/, '');
-    if (!newer(version, settings.version)) { localStorage.removeItem('vortex.update.pending'); return; }
-    localStorage.setItem('vortex.update.pending', version); // keep showing it until installed
-    const [laterVersion, laterAt] = (localStorage.getItem(LATER) || '').split('|');
-    if (laterVersion === version && Date.now() - Number(laterAt) < 3 * DAY) return;
-    banner(rel);
+    const { release, version, newer: isNewer } = await latestRelease();
+    if (!isNewer || dismissed === version || document.getElementById('update-banner')) return;
+    banner(release);
   } catch (e) {
     console.info('Update check failed:', e.message);
   }
 }
 
-setTimeout(check, 4000);
+/** Dashboard: check now, whenever the app comes back to the screen, and every few hours. */
+export function startAutoCheck() {
+  setTimeout(check, 3000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
+  setInterval(() => { if (document.visibilityState === 'visible') check(); }, EVERY);
+}
