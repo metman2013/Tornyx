@@ -107,7 +107,9 @@ docker run -d --name vortex --restart unless-stopped \
 ## The settings page
 
 Once the container is running, open **http://&lt;docker-host-ip&gt;:&lt;port&gt;/admin/**
-from a computer or phone at home. You can change the station, its keys, the
+from a computer or phone at home, or click the ⚙ button at the top of the
+dashboard. The button only appears when you open the dashboard from your home
+network; the website and anything reached through the tunnel never show it. You can change the station, its keys, the
 display, the camera and the other settings there: **Save &amp; restart** stores
 them in the data volume (`settings.json`) and restarts the container to apply
 them. Docker starts it again by itself (`restart: unless-stopped`).

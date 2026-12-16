@@ -244,7 +244,10 @@ const server = http.createServer(async (req, res) => {
       const age = store.current ? Date.now() - store.current.dateutc : null;
       return json(res, { ok: true, version: VERSION, source: sourceLabel, lastReadingFrom: store.source, dataAgeSeconds: age && Math.round(age / 1000), lastError });
     }
-    if (p === '/api/config.json') return json(res, await siteConfig());
+    if (p === '/api/config.json') {
+      // The gear button to the settings page: only for requests from the home network.
+      return json(res, { ...(await siteConfig()), ...(admin.offerTo(req) ? { settingsUrl: '/admin/' } : {}) });
+    }
     if (p === '/api/current.json') {
       return json(res, { data: store.current, updated: store.lastUpdate, source: store.source, error: store.current ? null : lastError });
     }

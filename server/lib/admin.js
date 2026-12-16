@@ -309,5 +309,8 @@ export function createAdmin({ dataDir, env = process.env, log = console.log, sta
     }
   }
 
-  return { handle, announce, enabled };
+  /** Whether to offer the settings page to this request (the dashboard's gear button). */
+  const offerTo = (req) => enabled && !notLocal(req);
+
+  return { handle, announce, enabled, offerTo };
 }

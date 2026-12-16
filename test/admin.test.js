@@ -78,3 +78,14 @@ test('sameValue: unchanged defaults are not saved', () => {
   assert.ok(!sameValue('CAMERA_ENABLED', 'true', ''));
   assert.ok(!sameValue('CAMERA_URL', 'x', ''));
 });
+
+test('gear button: offered to the home network only', async () => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'vortex-admin-'));
+  const a = createAdmin({ dataDir: dir, log: () => {}, env: {} });
+  const req = (headers = {}, ip = '192.168.1.5') => ({ headers: { host: '192.168.1.10:8082', ...headers }, socket: { remoteAddress: ip } });
+  assert.equal(a.offerTo(req()), true);
+  assert.equal(a.offerTo(req({ 'cf-connecting-ip': '203.0.113.9' }, '172.18.0.3')), false, 'tunnel');
+  assert.equal(a.offerTo(req({}, '203.0.113.9')), false, 'public');
+  assert.equal(createAdmin({ dataDir: dir, log: () => {}, env: { ADMIN_ENABLED: 'false' } }).offerTo(req()), false);
+  await fs.rm(dir, { recursive: true });
+});
