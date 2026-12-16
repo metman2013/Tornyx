@@ -12,7 +12,7 @@ import { Tunnel } from './tunnel.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = app.isPackaged ? path.join(process.resourcesPath, 'vortex') : path.join(__dirname, '..');
-// The app was called "Vortex Weather" before 1.7: keep its settings, records
+// The app was called "Vortex Weather" before 1.6.4: keep its settings, records
 // and reports by moving that folder to the new name the first time.
 function adoptOldUserData() {
   const cur = app.getPath('userData');

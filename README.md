@@ -1,6 +1,6 @@
 # Tornyx Weather Dashboard
 
-> **Tornyx was called Vortex until version 1.7.** Upgrading keeps everything:
+> **Tornyx was called Vortex before version 1.6.4.** Upgrading keeps everything:
 > the desktop and Android apps update themselves and keep their settings and
 > records. Docker: change the image to `ghcr.io/metman2013/tornyx` (the old
 > `ghcr.io/metman2013/vortex` name still gets updates for now) and leave the
