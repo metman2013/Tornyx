@@ -1,6 +1,6 @@
 # Install with Docker (and Portainer)
 
-Runs Vortex as a container on any Docker host: a home server, a NAS
+Runs Tornyx as a container on any Docker host: a home server, a NAS
 (Synology, Unraid, TrueNAS), a Raspberry Pi 4/5, or a VM. The image (Node.js on Alpine Linux) works on `amd64` and `arm64`.
 
 **You'll end up with:** the dashboard at `http://<docker-host>:8080`,
@@ -12,12 +12,12 @@ restarting automatically, with history kept in a Docker volume.
 
 ## About the image
 
-The Docker workflow publishes `ghcr.io/metman2013/vortex` with these tags:
+The Docker workflow publishes `ghcr.io/metman2013/tornyx` with these tags:
 
 | Tag | Is |
 | --- | --- |
 | `latest` | the newest **release** (what the compose files use) |
-| `1.2.3`, `1.2` | a specific release, if you want to pin one (`VORTEX_TAG=1.2.3` in Portainer) |
+| `1.2.3`, `1.2` | a specific release, if you want to pin one (`TORNYX_TAG=1.2.3` in Portainer) |
 | `edge` | the newest commit on `main`, for testing; may be unfinished |
 
 So `docker compose pull` only picks up something new after a release. While the repository is **private**, that image is private too,
@@ -26,7 +26,7 @@ so you have three choices:
 1. **Build it yourself** from a clone (Option A does this automatically). Nothing else is needed.
 2. **Log in to GitHub's registry** on the Docker host:
    `docker login ghcr.io` with your GitHub username and a classic token with the `read:packages` scope.
-3. **Make the image public**: GitHub → your profile → *Packages* → `vortex` →
+3. **Make the image public**: GitHub → your profile → *Packages* → `tornyx` →
    *Package settings* → *Change visibility* → Public. Anyone can then pull it, and
    none of your keys are in the image.
 
@@ -44,7 +44,7 @@ Open `http://<docker-host>:8080`.
 
 Want to see it before setting up your station? Put `DATA_SOURCE=demo` in `.env`.
 
-| Task | Command (in the `Vortex` folder) |
+| Task | Command (in the `Tornyx` folder) |
 | --- | --- |
 | Logs | `docker compose logs -f` |
 | Change settings | edit `.env`, then `docker compose up -d` |
@@ -53,7 +53,7 @@ Want to see it before setting up your station? Put `DATA_SOURCE=demo` in `.env`.
 
 Prefer a guided install? On a Debian/Ubuntu/Fedora host,
 `sudo bash deploy/install.sh --docker` from the clone installs Docker if
-needed, creates `/opt/vortex/.env` and starts the container.
+needed, creates `/opt/tornyx/.env` and starts the container.
 
 ## Option B: Portainer
 
@@ -64,7 +64,7 @@ in from Portainer's screen.
 1. If the image is still private, add the registry first: **Registries → Add
    registry → Custom registry**, URL `ghcr.io`, your GitHub username, and a
    token with `read:packages` as the password.
-2. **Stacks → Add stack**, name it `vortex`.
+2. **Stacks → Add stack**, name it `tornyx`.
 3. Choose how Portainer gets the file:
    - **Web editor:** paste the contents of `deploy/portainer-stack.yml`, or
    - **Repository:** URL `https://github.com/metman2013/Vortex`, reference
@@ -79,7 +79,7 @@ in from Portainer's screen.
    AMBIENT_API_KEY=your-api-key
    AMBIENT_APPLICATION_KEY=your-application-key
    STATION_NAME=KD2YFY Weather
-   VORTEX_PORT=8080
+   TORNYX_PORT=8080
    ```
 
 5. Click **Deploy the stack**, then open `http://<docker-host>:8080`.
@@ -88,20 +88,20 @@ To update: open the stack and click **Pull and redeploy** (tick *Re-pull image*)
 To change a setting: edit the variable, then **Update the stack**.
 
 **Custom background photos with Portainer:** create a folder on the Docker
-host (for example `/opt/vortex/backgrounds`), put your photos in it
+host (for example `/opt/tornyx/backgrounds`), put your photos in it
 ([naming](../web/backgrounds/README.md)), and uncomment the matching
 `volumes:` line in the stack.
 
 ## Option C: plain `docker run`
 
 ```bash
-docker run -d --name vortex --restart unless-stopped \
+docker run -d --name tornyx --restart unless-stopped \
   -p 8080:8080 -v vortex-data:/data \
   -e DATA_SOURCE=ambient \
   -e AMBIENT_API_KEY=your-api-key \
   -e AMBIENT_APPLICATION_KEY=your-application-key \
   -e STATION_NAME="KD2YFY Weather" \
-  ghcr.io/metman2013/vortex:latest
+  ghcr.io/metman2013/tornyx:latest
 ```
 
 ## The settings page

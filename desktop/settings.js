@@ -55,7 +55,7 @@ function renderLan() {
     s.textContent = `Server ${ip}  ·  Port ${port}  ·  Path /data/report/`;
     div.append(s); el.append(div);
   }
-  if (state.platform === 'win32') el.append('Windows will ask to allow Vortex through the firewall: allow it on private networks. ');
+  if (state.platform === 'win32') el.append('Windows will ask to allow Tornyx through the firewall: allow it on private networks. ');
   el.append('Other devices on your network can open the dashboard at http://' + addrs[0] + ':' + port);
 }
 
@@ -223,8 +223,8 @@ async function save(data) {
   $('#open-reports').addEventListener('click', () => window.vortex.openReports());
   $('#cu-import').addEventListener('click', importCumulus);
   window.vortex.onCumulusProgress?.(cuProgress);
-  // Importing needs Vortex's own server running here, with the saved settings.
-  if (!state.port) { $('#cu-pick').disabled = true; cuProgress('Save your settings first; importing works once Vortex is running with them.'); }
+  // Importing needs Tornyx's own server running here, with the saved settings.
+  if (!state.port) { $('#cu-pick').disabled = true; cuProgress('Save your settings first; importing works once Tornyx is running with them.'); }
   document.querySelectorAll('a[data-link]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); window.vortex.openExternal(a.dataset.link); }));
   $('#lan').addEventListener('change', renderLan);
   form.PORT.addEventListener('input', renderLan);

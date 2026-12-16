@@ -1,4 +1,4 @@
-// Unit conversions into Vortex's canonical (imperial, Ambient-style) units.
+// Unit conversions into Tornyx's canonical (imperial, Ambient-style) units.
 const ok = (v) => v !== undefined && v !== null && v !== '' && isFinite(Number(v));
 const r = (v, d = 2) => Math.round(v * 10 ** d) / 10 ** d;
 

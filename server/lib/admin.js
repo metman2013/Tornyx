@@ -237,7 +237,7 @@ export function createAdmin({ dataDir, env = process.env, log = console.log, sta
     if (why) {
       log(`[settings] refused ${req.method} ${p}: ${why}`);
       res.writeHead(403, { ...HEADERS, 'content-type': 'text/plain; charset=utf-8' });
-      res.end(`The Vortex settings page only opens from your home network, and this request wasn’t allowed: ${why}.\nOpen it at http://<server-ip>:<port>/admin/ from a device at home.`);
+      res.end(`The Tornyx settings page only opens from your home network, and this request wasn’t allowed: ${why}.\nOpen it at http://<server-ip>:<port>/admin/ from a device at home.`);
       return true;
     }
     if (p === '/admin') { res.writeHead(301, { location: '/admin/' }); res.end(); return true; }

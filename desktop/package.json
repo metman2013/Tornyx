@@ -1,8 +1,8 @@
 {
-  "name": "vortex-desktop",
-  "productName": "Vortex Weather",
+  "name": "tornyx-desktop",
+  "productName": "Tornyx",
   "version": "1.0.0",
-  "description": "Vortex weather dashboard as a desktop app (Windows, macOS, Linux)",
+  "description": "Tornyx Weather Dashboard for Windows, macOS and Linux",
   "main": "main.mjs",
   "private": true,
   "license": "MIT",
@@ -23,8 +23,8 @@
   },
   "build": {
     "appId": "io.github.metman2013.vortex",
-    "productName": "Vortex Weather",
-    "artifactName": "Vortex-Weather-${version}-${os}-${arch}.${ext}",
+    "productName": "Tornyx",
+    "artifactName": "Tornyx-${version}-${os}-${arch}.${ext}",
     "directories": {
       "output": "dist",
       "buildResources": "build"
@@ -76,10 +76,10 @@
       "perMachine": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
-      "shortcutName": "Vortex Weather"
+      "shortcutName": "Tornyx"
     },
     "portable": {
-      "artifactName": "Vortex-Weather-${version}-portable.exe"
+      "artifactName": "Tornyx-${version}-portable.exe"
     },
     "mac": {
       "target": [
@@ -99,7 +99,7 @@
       {
         "provider": "github",
         "owner": "metman2013",
-        "repo": "Vortex",
+        "repo": "Tornyx",
         "releaseType": "release"
       }
     ],

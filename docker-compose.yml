@@ -3,18 +3,19 @@
 #   docker compose up -d
 #   open http://<host>:8080
 services:
-  vortex:
-    image: ghcr.io/metman2013/vortex:latest
+  tornyx:
+    image: ghcr.io/metman2013/tornyx:latest
     build: .
-    container_name: vortex
+    container_name: tornyx
     restart: unless-stopped
     env_file: .env
     ports:
-      - "${VORTEX_PORT:-8080}:8080"
+      - "${TORNYX_PORT:-8080}:8080"
     volumes:
       - vortex-data:/data
       # Optional custom background photos (rain.jpg, clear-night.jpg, ...):
       # - ./backgrounds:/data/backgrounds:ro
 
 volumes:
+  # Named from before the rename (Vortex): keep it, it holds your records.
   vortex-data:

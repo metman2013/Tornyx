@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Vortex Weather",
-  "short_name": "Vortex",
+  "name": "Tornyx Weather Dashboard",
+  "short_name": "Tornyx",
   "description": "Live conditions from a personal weather station, with radar and forecast.",
   "start_url": "./",
   "scope": "./",

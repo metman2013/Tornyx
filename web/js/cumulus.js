@@ -1,4 +1,4 @@
-// Import history from Cumulus (Cumulus 1 and Cumulus MX) into Vortex's daily
+// Import history from Cumulus (Cumulus 1 and Cumulus MX) into Tornyx's daily
 // records. Pure functions: the desktop app, the server and the settings page
 // in a browser all use them.
 //
@@ -85,7 +85,7 @@ export function localClock(tz) {
 }
 const hhmm = (s) => { const m = /^(\d{1,2})[:.](\d{2})/.exec(String(s || '')); return m ? [Number(m[1]), Number(m[2])] : null; };
 
-/** Readings (Vortex field names, imperial) from one monthly log file. */
+/** Readings (Tornyx field names, imperial) from one monthly log file. */
 export function parseMonthlyLog(text, units, tz, clock = localClock(tz)) {
   const T = TO_F[units.temp], W = TO_MPH[units.wind], P = TO_INHG[units.pressure], R = TO_IN[units.rain];
   const out = [];
@@ -111,7 +111,7 @@ export function parseMonthlyLog(text, units, tz, clock = localClock(tz)) {
     if (Object.keys(r).length > 2) out.push(r);
   }
   out.sort((a, b) => a.dateutc - b.dateutc);
-  // Rain: Cumulus's daily total may reset at 9 am; make Vortex's own, reset at local midnight.
+  // Rain: Cumulus's daily total may reset at 9 am; make Tornyx's own, reset at local midnight.
   let day = '', total = 0, prev = null;
   for (const r of out) {
     const k = dayKey(r.dateutc, tz);

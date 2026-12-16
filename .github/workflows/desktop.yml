@@ -1,4 +1,4 @@
-# Builds the Vortex desktop app.
+# Builds the Tornyx desktop app.
 #   Windows: installer (.exe, NSIS) + portable .exe
 #   macOS:   .dmg (unsigned)
 #   Linux:   AppImage

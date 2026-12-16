@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:">
-  <title>Vortex Settings</title>
+  <title>Tornyx Settings</title>
   <link rel="stylesheet" href="settings.css">
 </head>
 <body>
   <header>
     <img src="build/icon.png" alt="" width="44" height="44">
     <div>
-      <h1>Vortex settings</h1>
+      <h1>Tornyx settings</h1>
       <p class="muted" id="version"></p>
     </div>
   </header>
@@ -27,14 +27,14 @@
       <label>What this app shows
         <select name="desktop.mode" id="mode">
           <option value="local">My station, run by this computer (settings below)</option>
-          <option value="remote">My Vortex server or website</option>
+          <option value="remote">My Tornyx server or website</option>
         </select>
       </label>
       <fieldset id="remote-fields" hidden>
         <label>Server or website address
           <input name="desktop.remoteUrl" id="remote-url" autocomplete="off" spellcheck="false" placeholder="https://vortex.kd2yfy.net">
         </label>
-        <p class="help">Your Vortex server, like <code>http://192.168.1.20:8080</code> (on your home network), or a Vortex
+        <p class="help">Your Tornyx server, like <code>http://192.168.1.20:8080</code> (on your home network), or a Tornyx
           website, like <code>https://vortex.kd2yfy.net</code> (anywhere; it shows its live data, or its last saved report
           while the live server is down). This computer then doesn’t poll your station or need its keys.</p>
       </fieldset>
@@ -62,7 +62,7 @@
     <section class="local-only" id="cumulus">
       <h2>Import Cumulus history</h2>
       <p class="help">Coming from Cumulus (1 or MX)? Bring its records over: every day it logged, with its highs, lows and rain,
-        for the Month, Year, Records and Trends views. Days Vortex recorded itself are kept. Cumulus’s files aren’t changed.</p>
+        for the Month, Year, Records and Trends views. Days Tornyx recorded itself are kept. Cumulus’s files aren’t changed.</p>
       <p><button type="button" id="cu-pick" class="secondary">Choose Cumulus folder…</button></p>
       <div id="cu-found" hidden>
         <p id="cu-summary"></p>
@@ -72,7 +72,7 @@
       </div>
       <p class="help" id="cu-progress" hidden></p>
       <h3>NOAA reports</h3>
-      <p class="help">Like Cumulus, Vortex writes a NOAA-style text summary for every month and year it has records for
+      <p class="help">Like Cumulus, Tornyx writes a NOAA-style text summary for every month and year it has records for
         (<code>NOAAMO1226.txt</code>, <code>NOAAYR2026.txt</code>), updated every 10 minutes. They’re also on the dashboard:
         Month or Year, then <b>NOAA</b>.</p>
       <p><button type="button" id="open-reports" class="secondary">Open NOAA reports folder</button></p>
@@ -83,7 +83,7 @@
       <label>Let people see this dashboard from anywhere
         <select name="desktop.tunnel" id="tunnel">
           <option value="off">Off: only this computer and my network</option>
-          <option value="quick">Quick link: free, no account (the link changes each time Vortex starts)</option>
+          <option value="quick">Quick link: free, no account (the link changes each time Tornyx starts)</option>
           <option value="token">My own web address: a Cloudflare Tunnel on my domain</option>
         </select>
       </label>
@@ -93,15 +93,15 @@
         <ol class="help steps">
           <li>Add your domain to a free Cloudflare account (<a href="#" data-link="https://dash.cloudflare.com/">dash.cloudflare.com</a>).</li>
           <li>Open <strong>Zero Trust → Networks → Tunnels</strong> (or <strong>Networks → Tunnels</strong>) and <strong>Create a tunnel</strong>, type <em>Cloudflared</em>, any name.</li>
-          <li>On the install page pick Windows, then copy the long code after <code>--token</code> in the command shown and paste it above. Don't run the command: Vortex runs the tunnel itself.</li>
+          <li>On the install page pick Windows, then copy the long code after <code>--token</code> in the command shown and paste it above. Don't run the command: Tornyx runs the tunnel itself.</li>
           <li>Add a <strong>public hostname</strong>: subdomain <code>weather</code>, your domain, service type <code>HTTP</code>, URL <code class="upload" id="tunnel-service">localhost:8080</code></li>
-          <li>Save here and Vortex connects. Your dashboard is at that address.</li>
+          <li>Save here and Tornyx connects. Your dashboard is at that address.</li>
         </ol>
       </fieldset>
       <div id="tunnel-status" class="note" hidden></div>
-      <p class="help">Vortex downloads Cloudflare’s <code>cloudflared</code> program the first time (about 40 MB). Visitors only see the
+      <p class="help">Tornyx downloads Cloudflare’s <code>cloudflared</code> program the first time (about 40 MB). Visitors only see the
         dashboard: settings stay in this app and station uploads aren’t accepted through the tunnel. The dashboard is online while
-        this computer is on and Vortex is running (turn on <em>Start Vortex when I sign in</em> and keep the PC from sleeping).</p>
+        this computer is on and Tornyx is running (turn on <em>Start Tornyx when I sign in</em> and keep the PC from sleeping).</p>
     </section>
 
     <section class="local-only">
@@ -149,7 +149,7 @@
       <div class="grid2">
         <label class="local-only">Port <input name="PORT" inputmode="numeric" placeholder="8080"></label>
       </div>
-      <label class="check" id="login-row"><input type="checkbox" name="desktop.startWithSystem"> Start Vortex when I sign in</label>
+      <label class="check" id="login-row"><input type="checkbox" name="desktop.startWithSystem"> Start Tornyx when I sign in</label>
       <label class="check"><input type="checkbox" name="desktop.startHidden"> Start minimised to the tray</label>
       <label class="check"><input type="checkbox" name="desktop.kiosk"> Open full screen (wall display / kiosk)</label>
       <label class="check"><input type="checkbox" name="desktop.autoUpdate" data-default="true"> Check for updates and install them automatically (Windows installer, Linux; the Mac and portable versions show a download link)</label>

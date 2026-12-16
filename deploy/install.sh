@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Vortex installer for Linux hosts, VMs and LXC containers.
+# Tornyx installer for Linux hosts, VMs and LXC containers.
 #
 #   curl -fsSL https://raw.githubusercontent.com/metman2013/Vortex/main/deploy/install.sh | sudo bash
 #   curl -fsSL .../install.sh | sudo bash -s -- --docker      # run in Docker instead
@@ -8,12 +8,12 @@
 #   sudo bash deploy/install.sh [options]
 #
 # Options:
-#   --native     (default) install Node.js + a systemd service in /opt/vortex
+#   --native     (default) install Node.js + a systemd service in /opt/tornyx
 #   --docker     install Docker if needed and run the container with compose
 #   --demo       start with demo data (switch to your station later in the env file)
 #   --port N     port to listen on (default 8080)
 #   --ref REF    git branch/tag to install (default: the latest release, or main if none)
-#   --uninstall  remove the native install (keeps /etc/vortex and /var/lib/vortex)
+#   --uninstall  remove the native install (keeps /etc/tornyx and /var/lib/tornyx)
 set -euo pipefail
 
 MODE=native PORT=8080 REF= DEMO=0 REPO="${VORTEX_REPO:-https://github.com/metman2013/Vortex}"
@@ -64,7 +64,7 @@ fetch_source() {
     REF="$(git ls-remote --tags --refs "$REPO" 'v*' 2>/dev/null | sed 's#.*refs/tags/##' | grep -E '^v[0-9]+(\.[0-9]+)*$' | sort -V | tail -n1 || true)"
     REF="${REF:-main}"
   fi
-  say "Fetching Vortex ($REF)"
+  say "Fetching Tornyx ($REF)"
   if [ -d "$dest/.git" ]; then
     git -C "$dest" fetch -q --depth 1 origin "$REF" && git -C "$dest" reset -q --hard FETCH_HEAD
   else
@@ -76,7 +76,7 @@ write_env() {
   local file="$1" src="$2"
   if [ ! -f "$file" ]; then
     install -m 600 "$src" "$file"
-    sed -i "s/^VORTEX_PORT=.*/VORTEX_PORT=$PORT/" "$file"
+    sed -i "s/^TORNYX_PORT=.*/TORNYX_PORT=$PORT/" "$file"
     grep -q '^PORT=' "$file" || echo "PORT=$PORT" >> "$file"
     [ "$DEMO" = 1 ] && sed -i 's/^DATA_SOURCE=.*/DATA_SOURCE=demo/' "$file"
     say "Created $file: add your station type, keys and location there"
@@ -94,18 +94,18 @@ case "$MODE" in
       pkg_install nodejs
       [ "$(node -p 'process.versions.node.split(".")[0]')" -ge 18 ] || die "Node.js 18+ required; install it from https://nodejs.org and re-run"
     fi
-    fetch_source /opt/vortex
-    id vortex >/dev/null 2>&1 || useradd --system --home /var/lib/vortex --shell /usr/sbin/nologin vortex
-    install -d -o vortex -g vortex /var/lib/vortex
-    install -d -m 755 /etc/vortex
-    write_env /etc/vortex/vortex.env /opt/vortex/.env.example
-    chown root:vortex /etc/vortex/vortex.env; chmod 640 /etc/vortex/vortex.env
-    install -m 644 /opt/vortex/deploy/vortex.service /etc/systemd/system/vortex.service
+    fetch_source /opt/tornyx
+    id tornyx >/dev/null 2>&1 || useradd --system --home /var/lib/tornyx --shell /usr/sbin/nologin tornyx
+    install -d -o tornyx -g tornyx /var/lib/tornyx
+    install -d -m 755 /etc/tornyx
+    write_env /etc/tornyx/tornyx.env /opt/tornyx/.env.example
+    chown root:tornyx /etc/tornyx/tornyx.env; chmod 640 /etc/tornyx/tornyx.env
+    install -m 644 /opt/tornyx/deploy/tornyx.service /etc/systemd/system/tornyx.service
     systemctl daemon-reload
-    systemctl enable --now vortex
-    systemctl restart vortex
-    say "Vortex is running: http://$(ip_addr):$PORT"
-    say "Edit /etc/vortex/vortex.env, then: sudo systemctl restart vortex"
+    systemctl enable --now tornyx
+    systemctl restart tornyx
+    say "Tornyx is running: http://$(ip_addr):$PORT"
+    say "Edit /etc/tornyx/tornyx.env, then: sudo systemctl restart tornyx"
     say "Station upload URL (local mode): http://$(ip_addr):$PORT/data/report/"
     ;;
   docker)
@@ -115,18 +115,18 @@ case "$MODE" in
       else pkg_install docker docker-compose; fi
       systemctl enable --now docker
     fi
-    fetch_source /opt/vortex
-    write_env /opt/vortex/.env /opt/vortex/.env.example
-    cd /opt/vortex
+    fetch_source /opt/tornyx
+    write_env /opt/tornyx/.env /opt/tornyx/.env.example
+    cd /opt/tornyx
     # Use the published image if it can be pulled; otherwise build it here.
     if docker compose pull -q 2>/dev/null; then docker compose up -d; else say "Building the image locally"; docker compose up -d --build; fi
-    say "Vortex is running: http://$(ip_addr):$PORT"
-    say "Edit /opt/vortex/.env, then: cd /opt/vortex && sudo docker compose up -d"
+    say "Tornyx is running: http://$(ip_addr):$PORT"
+    say "Edit /opt/tornyx/.env, then: cd /opt/tornyx && sudo docker compose up -d"
     ;;
   uninstall)
-    systemctl disable --now vortex 2>/dev/null || true
-    rm -f /etc/systemd/system/vortex.service; systemctl daemon-reload
-    rm -rf /opt/vortex
-    say "Removed. Config (/etc/vortex) and history (/var/lib/vortex) were kept."
+    systemctl disable --now tornyx 2>/dev/null || true
+    rm -f /etc/systemd/system/tornyx.service; systemctl daemon-reload
+    rm -rf /opt/tornyx
+    say "Removed. Config (/etc/tornyx) and history (/var/lib/tornyx) were kept."
     ;;
 esac

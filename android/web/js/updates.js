@@ -1,9 +1,9 @@
-// Vortex for Android: tells you when a new version is out, and installs it.
+// Tornyx for Android: tells you when a new version is out, and installs it.
 // The dashboard checks GitHub Releases every time the app opens or comes back
 // to the screen and every 3 hours while it stays
 // open; Settings has a "Check for updates" button. Update has the app
 // download the APK and hand it to Android's installer, which asks you to
-// confirm (and, the first time, to allow Vortex to install apps).
+// confirm (and, the first time, to allow Tornyx to install apps).
 
 import { bridge, settings } from './native.js';
 
@@ -55,7 +55,7 @@ function banner(release) {
   el.id = 'update-banner';
   el.setAttribute('role', 'status');
   el.innerHTML = '<div class="msg"><strong></strong><small></small></div><button class="later">Later</button><button class="go">Update</button>';
-  el.querySelector('strong').textContent = `Vortex ${version} is available`;
+  el.querySelector('strong').textContent = `Tornyx ${version} is available`;
   const small = el.querySelector('small');
   small.textContent = `You have ${settings.version}.`;
   const go = el.querySelector('.go');
@@ -69,7 +69,7 @@ function banner(release) {
       else {
         go.disabled = false;
         small.textContent = state === 'permission'
-          ? 'Allow Vortex to install apps on the screen that opened, then come back and tap Update again.'
+          ? 'Allow Tornyx to install apps on the screen that opened, then come back and tap Update again.'
           : `The update didn’t install: ${message || 'unknown error'}. Tap Update to try again.`;
       }
     });

@@ -45,7 +45,7 @@ function dominantDir(recs) {
 
 /**
  * Summary of [start, end). `complete` is false when the readings don't
- * reach back to the start of the day (e.g. Vortex was started mid-day).
+ * reach back to the start of the day (e.g. Tornyx was started mid-day).
  */
 export function summarize(history, start, end) {
   const recs = slice(history, start, end);

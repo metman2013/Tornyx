@@ -1,11 +1,11 @@
 # Live data for the website with a Cloudflare Tunnel
 
 **Goal:** the GitHub Pages site (`https://vortex.kd2yfy.net`) shows **Live**
-data, refreshed every 30 seconds, from a Vortex server at home. Today it shows
+data, refreshed every 30 seconds, from a Tornyx server at home. Today it shows
 **Station report · N hours ago**, because GitHub only runs the snapshot job
 every several hours.
 
-**How:** Vortex runs in Docker at home and polls Ambient Weather. A second
+**How:** Tornyx runs in Docker at home and polls Ambient Weather. A second
 container, `cloudflared`, opens an *outgoing* connection to Cloudflare.
 Cloudflare publishes `https://vortex-api.kd2yfy.net/api/…` and passes those
 requests down that connection. The website reads its data from there.
@@ -16,7 +16,7 @@ requests down that connection. The website reads its data from there.
         └──────────▶ vortex-api.kd2yfy.net/api/…  (Cloudflare)
                               │  tunnel (outgoing from home)
                               ▼
-               home Docker host: cloudflared ─▶ vortex:8080 ─▶ Ambient Weather
+               home Docker host: cloudflared ─▶ tornyx:8080 ─▶ Ambient Weather
 ```
 
 Why this is safe:
@@ -54,7 +54,7 @@ A Cloudflare Tunnel can only publish names in a domain whose DNS Cloudflare runs
      1. Cloudflare copies your existing DNS records. Check the list carefully
         against your current DNS provider, and add any that are missing,
         especially email (MX, TXT) records.
-     2. Find the record for the website, `vortex` (CNAME →
+     2. Find the record for the website, `tornyx` (CNAME →
         `metman2013.github.io`). Set it to **DNS only** (grey cloud), not
         proxied. GitHub Pages needs it that way for its HTTPS certificate.
      3. Cloudflare shows two **nameservers**. At your domain registrar
@@ -71,7 +71,7 @@ A Cloudflare Tunnel can only publish names in a domain whose DNS Cloudflare runs
 2. Go to **Networks → Tunnels** (older menus: *Access → Tunnels*) and click
    **Create a tunnel**.
 3. Choose **Cloudflared** and click **Next**.
-4. Name it `vortex` and click **Save tunnel**.
+4. Name it `tornyx` and click **Save tunnel**.
 5. On *Install and run connectors*, choose **Docker**. Cloudflare shows a
    command like:
 
@@ -81,7 +81,7 @@ A Cloudflare Tunnel can only publish names in a domain whose DNS Cloudflare runs
 
    Copy **only the long token** after `--token` (it starts with `eyJ`) into a
    password manager or a note you'll delete later. Don't run the command:
-   the Vortex stack in Part 2 runs cloudflared for you.
+   the Tornyx stack in Part 2 runs cloudflared for you.
 6. **Leave this page open.** Cloudflare won't let you click **Next** until a
    connector has connected, which happens once the stack in Part 2 is running.
    (Closing it is fine too: Part 3 says how to get back.)
@@ -90,12 +90,12 @@ A Cloudflare Tunnel can only publish names in a domain whose DNS Cloudflare runs
 > If it ever leaks, open the tunnel in the dashboard and use **Refresh token**
 > (or *Rotate token*), then update `TUNNEL_TOKEN` in Part 2.
 
-## Part 2: run Vortex and cloudflared at home
+## Part 2: run Tornyx and cloudflared at home
 
 Use the stack file
 [`deploy/docker-compose.tunnel.yml`](../deploy/docker-compose.tunnel.yml).
 It runs both containers on a private Docker network, so cloudflared reaches
-Vortex by the name `vortex`.
+Tornyx by the name `tornyx`.
 
 Settings it needs:
 
@@ -115,8 +115,8 @@ Settings it needs:
   package, which starts out private, so the download fails with
   `unauthorized` or `denied`. Sign in to GitHub **as `metman2013`** (a
   different account, such as KD2YFY, won't see the package), open
-  <https://github.com/users/metman2013/packages/container/vortex/settings>
-  (or the repository page → **Packages** in the right sidebar → `vortex` →
+  <https://github.com/users/metman2013/packages/container/tornyx/settings>
+  (or the repository page → **Packages** in the right sidebar → `tornyx` →
   **Package settings**), and under **Danger Zone** click **Change
   visibility** → **Public**. The image contains no keys.
 - **Is port 8080 free on the Docker host?** If something else uses it, the
@@ -129,11 +129,11 @@ Settings it needs:
   ```
 
   The right-hand `8080` is the port inside the container: keep it. The
-  Cloudflare route in Part 3 still uses `vortex:8080`, because cloudflared
+  Cloudflare route in Part 3 still uses `tornyx:8080`, because cloudflared
   talks to the container directly. Only your home-network address changes, to
   `http://<docker-host>:8082`.
-- **Already running Vortex in Docker?** Stop and remove that container or
-  stack first, because both use the name `vortex`. Its history is in its own
+- **Already running Tornyx in Docker?** Stop and remove that container or
+  stack first, because both use the name `tornyx`. Its history is in its own
   volume; the new stack starts a fresh one and fills it from Ambient's recent
   history when it starts.
 - **`CORS_ORIGIN`:** if **Enforce HTTPS** isn't on for the website yet
@@ -142,7 +142,7 @@ Settings it needs:
 
 ### Option A: Portainer
 
-1. **Stacks → Add stack**. Name it `vortex`.
+1. **Stacks → Add stack**. Name it `tornyx`.
 2. **Web editor:** paste the whole of `deploy/docker-compose.tunnel.yml`.
    You can also choose **Repository** with URL
    `https://github.com/metman2013/Vortex` and compose path
@@ -163,7 +163,7 @@ Settings it needs:
 ### Option B: `docker compose` over SSH
 
 ```bash
-mkdir -p ~/vortex && cd ~/vortex
+mkdir -p ~/tornyx && cd ~/tornyx
 ```
 
 ```bash
@@ -186,30 +186,30 @@ docker compose -f docker-compose.tunnel.yml up -d
 
 ### Check it's running
 
-- **Portainer:** the stack shows two running containers, `vortex` and `vortex-tunnel`.
+- **Portainer:** the stack shows two running containers, `tornyx` and `tornyx-tunnel`.
 - **Command line:**
 
   ```bash
   docker compose -f docker-compose.tunnel.yml ps
   ```
 
-- **The Vortex log** should say `polling every 60s` and `backfilled … records`:
+- **The Tornyx log** should say `polling every 60s` and `backfilled … records`:
 
   ```bash
-  docker logs vortex --tail 20
+  docker logs tornyx --tail 20
   ```
 
 - **The tunnel's log** should say `Registered tunnel connection` (four times):
 
   ```bash
-  docker logs vortex-tunnel --tail 20
+  docker logs tornyx-tunnel --tail 20
   ```
 
 - **On your home network**, open `http://<docker-host>:8080` (or the port you
   chose, e.g. `:8082`). It should show Warrensburg as **Live**.
 - **In Cloudflare**, the page you left open in Part 1 now lists your connector
   as **Connected** under *Connectors*, and under Networks → Tunnels the
-  `vortex` tunnel shows **Healthy**.
+  `tornyx` tunnel shows **Healthy**.
 
 If the image won't download (`denied` or `unauthorized`), the package is still
 private: see *Make the image public* above.
@@ -223,7 +223,7 @@ Back in Cloudflare, with the connector showing **Connected**:
 - **Newer dashboard** (the tunnel page has **Overview** and **Routes** tabs):
   clicking **Next** in Part 1 just finishes creating the tunnel and takes you
   back to its page; it does **not** add a route. Open the tunnel (Zero Trust →
-  **Networks → Tunnels** → `vortex`) → **Routes** tab → **+ Add route** →
+  **Networks → Tunnels** → `tornyx`) → **Routes** tab → **+ Add route** →
   **Published application**.
 - **Older dashboard:** on the Part 1 page click **Next**, or open the tunnel →
   **Edit** (or *Configure*) → **Public Hostname** tab → **Add a public
@@ -237,11 +237,11 @@ Fill in the route:
 | Domain | `kd2yfy.net` |
 | Path | `^/api/` |
 | Service type | `HTTP` |
-| URL | `vortex:8080` |
+| URL | `tornyx:8080` |
 
-**Service type must be `HTTP`, not `HTTPS`.** Vortex speaks plain HTTP inside
+**Service type must be `HTTP`, not `HTTPS`.** Tornyx speaks plain HTTP inside
 the Docker network; Cloudflare adds HTTPS on the outside. With `HTTPS` here
-you get **502 Bad Gateway**, and `docker logs vortex-tunnel` shows
+you get **502 Bad Gateway**, and `docker logs tornyx-tunnel` shows
 `tls: first record does not look like a TLS handshake`.
 
 Click **Save** (or *Complete setup*). Then check:
@@ -261,7 +261,7 @@ minutes while DNS catches up.
 Requests that don't match the path get **404** from Cloudflare. That's what
 keeps the dashboard and the server's other endpoints private. The server's
 settings page (`/admin/`) is protected twice: it isn't under `/api/`, and
-Vortex itself refuses any request that came through Cloudflare. Open it from
+Tornyx itself refuses any request that came through Cloudflare. Open it from
 home at `http://<server-ip>:<port>/admin/`.
 
 ## Part 4: test it from outside
@@ -282,13 +282,13 @@ Whichever form works, check that `/` still gives 404.
 
 ## Part 5: point the website at it
 
-1. **Turn on HTTPS for the site.** GitHub → the Vortex repository →
+1. **Turn on HTTPS for the site.** GitHub → the Tornyx repository →
    **Settings → Pages** → tick **Enforce HTTPS**. The site and `CORS_ORIGIN`
    must both use `https://`.
 
    If it says *Unavailable for your site because your domain is not properly
    configured to support HTTPS*:
-   1. In Cloudflare → `kd2yfy.net` → **DNS → Records**, edit the `vortex`
+   1. In Cloudflare → `kd2yfy.net` → **DNS → Records**, edit the `tornyx`
       record (CNAME → `metman2013.github.io`) and set it to **DNS only**
       (grey cloud). GitHub can't get its certificate through Cloudflare's
       proxy. (Only `vortex-api` stays orange.)
@@ -327,18 +327,18 @@ themselves.
 
 | What you see | Likely cause → fix |
 | --- | --- |
-| Site says **Live data offline · report N hr ago** | The site can't reach the home server, so it's showing the last saved snapshot. Check Part 4's first test, then `docker logs vortex` and `docker logs vortex-tunnel`. It switches back to Live by itself |
+| Site says **Live data offline · report N hr ago** | The site can't reach the home server, so it's showing the last saved snapshot. Check Part 4's first test, then `docker logs tornyx` and `docker logs tornyx-tunnel`. It switches back to Live by itself |
 | Stack deploy fails: `…manifests/latest": unauthorized` | The image package is private. Make it public (Part 2, *Before you deploy*), signed in as `metman2013` |
 | Stack deploy fails: `port is already allocated` | Another program uses 8080 on the host. Use e.g. `"8082:8080"` (change only the left number) |
 | Site still says **Station report** | `REMOTE_API_URL` isn't set or Pages wasn't rerun (Part 5), or the browser cached the old page: use a private tab |
-| `vortex-api…/api/current.json` shows **502 Bad Gateway** | cloudflared is up but can't reach Vortex. If `docker logs vortex-tunnel` says `first record does not look like a TLS handshake`, the route's service type is `HTTPS`: change it to `HTTP`. Otherwise: is the `vortex` container running, and is the URL exactly `vortex:8080` (even if you changed the host port)? |
+| `vortex-api…/api/current.json` shows **502 Bad Gateway** | cloudflared is up but can't reach Tornyx. If `docker logs tornyx-tunnel` says `first record does not look like a TLS handshake`, the route's service type is `HTTPS`: change it to `HTTP`. Otherwise: is the `tornyx` container running, and is the URL exactly `tornyx:8080` (even if you changed the host port)? |
 | Tunnel says **Healthy** but `vortex-api.kd2yfy.net` gives "address not found" | The route wasn't saved (Routes: 0) or the DNS record is missing. See the checks at the end of Part 3 |
-| **Enforce HTTPS** is unavailable | The `vortex` DNS record is proxied (orange). Set it to DNS only and re-enter the custom domain (Part 5, step 1) |
-| **1033** error page | The tunnel isn't connected: `vortex-tunnel` isn't running, or `TUNNEL_TOKEN` is wrong |
-| Cloudflare's **Next** button stays greyed out after creating the tunnel | No connector has connected yet. Finish Part 2 and check `docker logs vortex-tunnel` for `Registered tunnel connection`; if it shows an auth error, recopy the token |
+| **Enforce HTTPS** is unavailable | The `tornyx` DNS record is proxied (orange). Set it to DNS only and re-enter the custom domain (Part 5, step 1) |
+| **1033** error page | The tunnel isn't connected: `tornyx-tunnel` isn't running, or `TUNNEL_TOKEN` is wrong |
+| Cloudflare's **Next** button stays greyed out after creating the tunnel | No connector has connected yet. Finish Part 2 and check `docker logs tornyx-tunnel` for `Registered tunnel connection`; if it shows an auth error, recopy the token |
 | Page loads but the data never arrives; the browser console mentions **CORS** | `CORS_ORIGIN` doesn't match the site exactly: `https://vortex.kd2yfy.net`, no trailing slash. Also check that **Enforce HTTPS** is on |
 | `current.json` shows `"data":null` with an `error` | Wrong Ambient keys or MAC. The error text says which; fix the variable and redeploy the stack |
-| Occasional *rate limited (429)* in the Vortex log | The same Ambient keys are polled from several places (home server, Android app, Pages snapshots). It recovers on the next poll. If constant, create a second API key in Ambient for the Android app |
+| Occasional *rate limited (429)* in the Tornyx log | The same Ambient keys are polled from several places (home server, Android app, Pages snapshots). It recovers on the next poll. If constant, create a second API key in Ambient for the Android app |
 | The `vortex-api` DNS record is grey or missing | Tunnel records must be **Proxied** (orange). Delete it and save the route again in Part 3 to recreate it |
 
 ## Undo

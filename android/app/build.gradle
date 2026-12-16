@@ -1,4 +1,4 @@
-// Vortex for Android: the dashboard bundled in an app with its own settings,
+// Tornyx for Android: the dashboard bundled in an app with its own settings,
 // like the desktop app. No server needed: the page polls your station's
 // cloud API itself (android/web/js/local-backend.js, using server/providers).
 //

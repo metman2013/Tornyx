@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Vortex Weather</title>
+  <title>Tornyx Weather Dashboard</title>
   <meta name="description" content="Live conditions from a personal weather station, with radar and forecast.">
   <meta name="theme-color" content="#0a1020">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -12,7 +12,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Vortex">
+  <meta name="apple-mobile-web-app-title" content="Tornyx">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="css/vortex.css">
   <script src="env.js"></script>
@@ -25,9 +25,9 @@
 
   <header class="topbar">
     <div class="brand">
-      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><use href="#i-vortex"/></svg>
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><use href="#i-logo"/></svg>
       <div>
-        <h1 id="station-name">Vortex Weather</h1>
+        <h1 id="station-name">Tornyx</h1>
         <p id="station-tagline" class="muted"></p>
       </div>
     </div>
@@ -289,17 +289,17 @@
   </main>
 
   <footer class="foot muted">
-    <span>Powered by <a href="https://github.com/metman2013/Vortex">Vortex</a></span>
+    <span>Powered by <a href="https://github.com/metman2013/Vortex">Tornyx</a></span>
     <span id="foot-links"></span>
     <span id="sky-credit" hidden>Sky data <a href="https://open-meteo.com/">Open-Meteo</a></span>
     <span>Radar <a id="radar-credit" href="https://www.rainviewer.com/">RainViewer</a> · Map © <a href="https://www.esri.com/">Esri</a>, <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors</span>
   </footer>
 
   <svg width="0" height="0" style="position:absolute">
-    <symbol id="i-vortex" viewBox="0 0 32 32">
-      <path d="M16 3a13 13 0 1 0 13 13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
-      <path d="M16 8a8 8 0 1 0 8 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" opacity=".75"/>
-      <path d="M16 13a3 3 0 1 0 3 3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" opacity=".5"/>
+    <symbol id="i-logo" viewBox="0 0 32 32">
+      <circle cx="16" cy="16" r="13" fill="none" stroke="#22d3ee" stroke-width="2.6"/>
+      <circle cx="16" cy="16" r="7.5" fill="none" stroke="#7dd3fc" stroke-width="1.6"/>
+      <circle cx="16" cy="16" r="2.1" fill="currentColor"/>
     </symbol>
   </svg>
 

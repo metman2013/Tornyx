@@ -1,7 +1,7 @@
-// Vortex for Android: answers the dashboard's api/*.json requests from inside
+// Tornyx for Android: answers the dashboard's api/*.json requests from inside
 // the app. Which data depends on Settings and on the dashboard's 📍 button:
 //   My station: this phone polls the station's cloud service (device-backend.js)
-//               or reads the user's Vortex server or website (remote-backend.js);
+//               or reads the user's Tornyx server or website (remote-backend.js);
 //   Here:       the National Weather Service for the phone's location or a
 //               chosen place (nws-backend.js).
 

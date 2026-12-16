@@ -1,6 +1,6 @@
 # Install on a Linux VM or server
 
-This runs Vortex as a normal Linux service (no Docker needed). It suits a
+This runs Tornyx as a normal Linux service (no Docker needed). It suits a
 Proxmox / Hyper-V / VirtualBox / VMware VM, an LXC container, a Raspberry Pi,
 or any always-on Linux box.
 
@@ -9,7 +9,7 @@ automatically on boot, ready to receive uploads straight from your station.
 
 ## 1. Make the VM
 
-Any of these works; Vortex is tiny (1 CPU, 512 MB RAM, 2 GB disk is plenty).
+Any of these works; Tornyx is tiny (1 CPU, 512 MB RAM, 2 GB disk is plenty).
 
 | Distribution | Notes |
 | --- | --- |
@@ -30,13 +30,13 @@ manual steps below: boot an Ubuntu 24.04 or Debian 12 *cloud image* with
 Fill in your settings in that file first. Multipass example:
 
 ```bash
-multipass launch 24.04 --name vortex --cloud-init deploy/cloud-init.yaml
+multipass launch 24.04 --name tornyx --cloud-init deploy/cloud-init.yaml
 ```
 
-> While the Vortex repository is **private**, cloud-init can't download the
+> While the Tornyx repository is **private**, cloud-init can't download the
 > installer. Use the manual install below until the repository is public.
 
-## 2. Install Vortex
+## 2. Install Tornyx
 
 SSH into the VM, then choose **A** or **B**.
 
@@ -50,7 +50,7 @@ curl -fsSL https://raw.githubusercontent.com/metman2013/Vortex/main/deploy/insta
 
 You need a way to sign in to GitHub from the VM. The simplest is a personal
 access token: GitHub → Settings → Developer settings → Personal access tokens →
-*Fine-grained*, with read access to the Vortex repository's **Contents**.
+*Fine-grained*, with read access to the Tornyx repository's **Contents**.
 
 ```bash
 sudo apt-get install -y git            # or: sudo dnf install -y git
@@ -63,9 +63,9 @@ sudo bash deploy/install.sh
 Either way, the installer:
 
 - installs Node.js if needed,
-- copies Vortex to `/opt/vortex`,
-- creates a `vortex` system user and a hardened `vortex` systemd service,
-- writes your settings file to `/etc/vortex/vortex.env`,
+- copies Tornyx to `/opt/tornyx`,
+- creates a `tornyx` system user and a hardened `tornyx` systemd service,
+- writes your settings file to `/etc/tornyx/tornyx.env`,
 - starts it, and prints the address to open.
 
 Installer options (add after `bash` / `install.sh`):
@@ -81,7 +81,7 @@ Installer options (add after `bash` / `install.sh`):
 ## 3. Connect your station
 
 ```bash
-sudo nano /etc/vortex/vortex.env
+sudo nano /etc/tornyx/tornyx.env
 ```
 
 Set `DATA_SOURCE` and the matching keys. The settings file explains every
@@ -99,7 +99,7 @@ UNITS=imperial
 Then restart:
 
 ```bash
-sudo systemctl restart vortex
+sudo systemctl restart tornyx
 ```
 
 ### Station uploads straight to the VM (no cloud)
@@ -119,16 +119,16 @@ If the VM has a firewall, allow the port: `sudo ufw allow 8080/tcp`.
 
 | Task | Command |
 | --- | --- |
-| Status | `systemctl status vortex` |
-| Live log | `journalctl -u vortex -f` |
+| Status | `systemctl status tornyx` |
+| Live log | `journalctl -u tornyx -f` |
 | Health check | `curl -s localhost:8080/healthz` |
-| Change settings | open `http://<vm-ip>:8080/admin/` from home ([settings page](install-docker.md#the-settings-page)), or edit `/etc/vortex/vortex.env`, then `sudo systemctl restart vortex` |
+| Change settings | open `http://<vm-ip>:8080/admin/` from home ([settings page](install-docker.md#the-settings-page)), or edit `/etc/tornyx/tornyx.env`, then `sudo systemctl restart tornyx` |
 | Update (public repo) | run the same one-line install again (moves to the latest release) |
 | Update (private repo) | `cd ~/Vortex && git pull && sudo bash deploy/install.sh` |
-| Custom background photos | copy them to `/var/lib/vortex/backgrounds/` ([naming](../web/backgrounds/README.md)) |
+| Custom background photos | copy them to `/var/lib/tornyx/backgrounds/` ([naming](../web/backgrounds/README.md)) |
 | Uninstall | `sudo bash deploy/install.sh --uninstall` |
 
-History is kept in `/var/lib/vortex`; settings in `/etc/vortex`. Both survive
+History is kept in `/var/lib/tornyx`; settings in `/etc/tornyx`. Both survive
 updates and uninstalling.
 
 ## 5. Optional: reach it from outside your home

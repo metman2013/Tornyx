@@ -1,5 +1,5 @@
 # Builds the container for amd64 + arm64 (Raspberry Pi) and publishes it to
-# GitHub Container Registry as ghcr.io/<owner>/vortex.
+# GitHub Container Registry as ghcr.io/<owner>/tornyx.
 #   :latest / :1.2.3 / :1.2  published releases (v1.2.3 tags)
 #   :edge                    the newest commit on main
 name: Docker
@@ -45,7 +45,11 @@ jobs:
       - id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ghcr.io/${{ github.repository_owner }}/vortex
+          # Also published under the old name (vortex) so installs from before
+          # the rename keep getting updates; move them to tornyx in your stack.
+          images: |
+            ghcr.io/${{ github.repository_owner }}/tornyx
+            ghcr.io/${{ github.repository_owner }}/vortex
           tags: |
             # :latest and :X.Y.Z only move when a release (vX.Y.Z tag) is published;
             # every push to main is published as :edge for testing.

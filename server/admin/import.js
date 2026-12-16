@@ -67,7 +67,7 @@ async function run() {
       imported += (await api('import-days', { days: Object.fromEntries(keys.slice(k, k + 400).map((x) => [x, days[x]])) })).imported;
     }
     const s = summaryOf(days);
-    progress(`Done: ${s.days} days from ${s.first} to ${s.last}; ${imported} added or filled in (days Vortex recorded fully itself were kept).`
+    progress(`Done: ${s.days} days from ${s.first} to ${s.last}; ${imported} added or filled in (days Tornyx recorded fully itself were kept).`
       + (found.dayfile && !df.used ? ' dayfile.txt didn’t match the logs’ layout, so only the logs were used.' : ''));
   } catch (e) {
     progress(`Import failed: ${e.message}`);

@@ -9,7 +9,7 @@
 // 3 = barometer, 4 = inside temperature/humidity. Values are °F, mph and
 // inHg; rain is in bucket tips ("counts") and rain_size gives their size.
 // The WLL updates these every 10 seconds or so; it keeps no history, so the
-// dashboard's history builds up from what Vortex records.
+// dashboard's history builds up from what Tornyx records.
 import { getJSON } from '../lib/http.js';
 import { normalizeRecord } from '../lib/normalize.js';
 import { clean } from '../lib/convert.js';
@@ -68,7 +68,7 @@ export default {
   configured: (env) => Boolean(env.WLL_HOST),
   create(env) {
     const url = `${wllBase(env.WLL_HOST)}/v1/current_conditions`;
-    const info = {}; // the WLL knows nothing of names or places: set them in Vortex
+    const info = {}; // the WLL knows nothing of names or places: set them in Tornyx
     return {
       async current() {
         const j = await getJSON(url, { label: 'WeatherLink Live' });

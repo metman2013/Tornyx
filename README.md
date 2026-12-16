@@ -1,11 +1,17 @@
-# Vortex
+# Tornyx Weather Dashboard
+
+> **Tornyx was called Vortex until version 1.7.** Upgrading keeps everything:
+> the desktop and Android apps update themselves and keep their settings and
+> records. Docker: change the image to `ghcr.io/metman2013/tornyx` (the old
+> `ghcr.io/metman2013/vortex` name still gets updates for now) and leave the
+> rest of your stack as it is, including the `vortex-data` volume.
 
 An ambient, wall-display-friendly weather dashboard for your personal
 weather station (Ambient Weather, Ecowitt, Davis, Tempest, or anything that
 reports to Weather Underground, or no station at all), with a live animated
 sky that matches the weather, free radar, and NWS alerts and forecast.
 
-Run it however suits you. New to Vortex? Start with **[First-time setup](#first-time-setup)**
+Run it however suits you. New to Tornyx? Start with **[First-time setup](#first-time-setup)**
 (moving from Cumulus? see **[Coming from Cumulus](#coming-from-cumulus)**).
 **Step-by-step guides are in [`docs/`](docs/README.md):**
 
@@ -22,7 +28,7 @@ Run it however suits you. New to Vortex? Start with **[First-time setup](#first-
 The short version: **install it, open the settings page from home, pick your
 station, Save &amp; restart.** In detail:
 
-1. **Install Vortex** one of these ways (full guides in [`docs/`](docs/README.md)):
+1. **Install Tornyx** one of these ways (full guides in [`docs/`](docs/README.md)):
 
    - **Docker:**
      ```bash
@@ -32,7 +38,7 @@ station, Save &amp; restart.** In detail:
      ```
    - **Portainer:** *Stacks → Add stack*, paste [`deploy/portainer-stack.yml`](deploy/portainer-stack.yml)
      and deploy it ([guide](docs/install-docker.md#option-b-portainer)). If port 8080 is
-     taken on the host, add the variable `VORTEX_PORT` (e.g. `8082`) and use that port below.
+     taken on the host, add the variable `TORNYX_PORT` (e.g. `8082`) and use that port below.
    - **Linux VM / server** (Ubuntu 24.04, Debian 12, Fedora):
      ```bash
      curl -fsSL https://raw.githubusercontent.com/metman2013/Vortex/main/deploy/install.sh | sudo bash
@@ -45,11 +51,11 @@ station, Save &amp; restart.** In detail:
 
 2. **Open the dashboard** at `http://<server-ip>:8080` from a computer or phone on
    your home network (`<server-ip>` is the Docker host, VM or Pi; the port is
-   `VORTEX_PORT` if you changed it). Not sure it started? The log
-   (`docker logs vortex`, Portainer's *Logs*, or `journalctl -u vortex`) shows:
+   `TORNYX_PORT` if you changed it). Not sure it started? The log
+   (`docker logs tornyx`, Portainer's *Logs*, or `journalctl -u tornyx`) shows:
 
    ```
-   Vortex 1.x listening on *:8080 (source: local)
+   Tornyx 1.x listening on *:8080 (source: local)
    [settings] Settings page (home network only): http://<this-host>:8080/admin/  ·  no password set
    ```
 
@@ -93,17 +99,17 @@ Next steps, if you want them:
   for a free site, made live from your home server with a
   [Cloudflare Tunnel](docs/live-data-cloudflare-tunnel.md).
 - **Wall display:** `?kiosk` and the [kiosk notes](deploy/kiosk.md).
-- **Phone:** install the Android app and choose *From my Vortex server or website* to use this server.
+- **Phone:** install the Android app and choose *From my Tornyx server or website* to use this server.
 
 **Prefer config files?** Everything on the settings page can also be set as
-environment variables (`.env`, the Portainer stack, or `/etc/vortex/vortex.env`
+environment variables (`.env`, the Portainer stack, or `/etc/tornyx/tornyx.env`
 on a VM); [`.env.example`](.env.example) explains each one. A value saved on the
 settings page wins over the same variable, and *Use the container's settings*
 forgets what was saved there.
 
 **Something wrong?** The dashboard's status line and the log say why
 (`poll failed: … access denied (401) - check your keys`, `missing settings: …`).
-For a WeatherLink Live, `network error` means Vortex can't reach its IP.
+For a WeatherLink Live, `network error` means Tornyx can't reach its IP.
 
 ## Coming from Cumulus
 
@@ -113,42 +119,42 @@ dashboard, and can **publish it on the internet by itself** through a
 Cloudflare Tunnel (Settings → *Share on the internet*): no web host, no FTP
 uploads, no port forwarding. See [the desktop guide](docs/install-desktop.md#5-put-your-dashboard-on-the-internet-optional).
 
-1. Install `Vortex-Weather-…-win-x64.exe` from the latest
+1. Install `Tornyx-…-win-x64.exe` from the latest
    [Release](https://github.com/metman2013/Vortex/releases/latest). It opens
    with demo data and its Settings window.
 2. Choose how it gets your station's data (below), and set the station name,
    latitude and longitude.
 3. *Share on the internet* → *Quick link* to try it at once, or *My own web
    address* for a permanent `https://weather.yourdomain` (steps in Settings).
-4. Tick *Start Vortex when I sign in*, like Cumulus running on the station PC.
+4. Tick *Start Tornyx when I sign in*, like Cumulus running on the station PC.
 
 5. **Bring your history over:** Settings → *Import Cumulus history* → choose
-   the Cumulus folder (the one with `Cumulus.ini` and `data` in it). Vortex
+   the Cumulus folder (the one with `Cumulus.ini` and `data` in it). Tornyx
    reads the monthly logs and `dayfile.txt`, takes the units from
    `Cumulus.ini`, and fills the Month, Year, Records and Trends views with
    every day Cumulus recorded. Cumulus's files aren't changed. (Docker or VM
    server instead? The same import is on its [settings page](#first-time-setup).)
-6. **NOAA reports** carry on too: Vortex writes the same monthly and yearly
+6. **NOAA reports** carry on too: Tornyx writes the same monthly and yearly
    text summaries Cumulus does (`NOAAMO1226.txt`, `NOAAYR2026.txt`), for every
    month and year it has records for, imported ones included. Tray menu →
    *Open NOAA reports folder*, or on the dashboard: *Month* or *Year* → **NOAA**.
 
-You can run Vortex next to Cumulus while you try it, except that **only one
+You can run Tornyx next to Cumulus while you try it, except that **only one
 program can talk to a Davis data logger at a time**: close Cumulus before
-Vortex reads the logger.
+Tornyx reads the logger.
 
-| Your station | In Vortex |
+| Your station | In Tornyx |
 | --- | --- |
 | **Davis Vantage Pro2 / Vue with a data logger on the PC** (USB or serial, as Cumulus uses it) | *Davis Vantage console with a data logger*, port `COM3` or whichever the Settings window finds ([details](#davis-vantage-pro2-and-vantage-vue)) |
 | Davis Vantage Pro2 / Vue with a **WeatherLink Live** | *Davis WeatherLink Live on my network*, its IP address ([details](#davis-vantage-pro2-and-vantage-vue)) |
 | Davis with a WeatherLink Console, or a logger uploading to weatherlink.com | *Davis WeatherLink.com cloud* |
 | Ecowitt, Ambient, Froggit and other Wi-Fi consoles and gateways | their cloud, or *Local uploads* straight to the PC |
 | Anything uploading to Weather Underground | *Weather Underground* |
-| Older USB consoles (Fine Offset / WH1080 and similar) | Not read directly. Let software that can send the Weather Underground protocol to a server you choose (WeeWX, Meteobridge) read it and upload to Vortex ([local uploads](#local-uploads-no-cloud)) |
+| Older USB consoles (Fine Offset / WH1080 and similar) | Not read directly. Let software that can send the Weather Underground protocol to a server you choose (WeeWX, Meteobridge) read it and upload to Tornyx ([local uploads](#local-uploads-no-cloud)) |
 
 ## What's on the screen
 
-- **Forecast line** at the top: a short outlook for the next 12 hours or so, worked out from your station's own pressure trend, wind and humidity (like a Davis console's: *Mostly cloudy and cooler. Precipitation likely. Windy with possible wind shift to the W, NW, or N.*). It appears once Vortex has 3 hours of pressure readings
+- **Forecast line** at the top: a short outlook for the next 12 hours or so, worked out from your station's own pressure trend, wind and humidity (like a Davis console's: *Mostly cloudy and cooler. Precipitation likely. Windy with possible wind shift to the W, NW, or N.*). It appears once Tornyx has 3 hours of pressure readings
 - **Big current temperature**, feels-like, today's high/low, 24 h sparkline, 1 h change
 - **Wind compass** with an animated arrow, 10-minute average, gusts, max gust, Beaufort scale
 - **Animated radar**: [RainViewer](https://www.rainviewer.com/) (worldwide) or NOAA NEXRAD via [IEM](https://mesonet.agron.iastate.edu/) (US)
@@ -190,15 +196,15 @@ Set `DATA_SOURCE` (or just fill in one provider's keys and it's picked automatic
 
 ### Davis Vantage Pro2 and Vantage Vue
 
-A Vantage Pro2 (or Vue) console doesn't go online by itself; how Vortex reads
+A Vantage Pro2 (or Vue) console doesn't go online by itself; how Tornyx reads
 it depends on what's attached to it. Pick the first row that matches:
 
 | You have | Use | Updates | Notes |
 | --- | --- | --- | --- |
 | **A data logger** in the console: USB (6510USB) or serial (6510SER), the way Cumulus and WeeWX read it, or a **WeatherLink IP** logger (6555) | `DATA_SOURCE=vantage`, `VANTAGE_PORT=COM3` / `/dev/ttyUSB0` / the IP logger's address | every 10 s | No cloud. Fills in the last day from the logger's memory on start. Windows: the desktop app. Linux, Raspberry Pi or Docker: the server (see below). One program at a time can use the logger. |
-| **WeatherLink Live** (6100, the small white box) | `DATA_SOURCE=wll`, `WLL_HOST=<its IP>` | every 15 s (30 s in the Android app) | Best option. Read straight off your network: no account, no keys, keeps working when the internet doesn't. Vortex must run on the same network (server, VM, Docker, desktop app, or the Android app on your home Wi-Fi), so not GitHub Pages on its own. |
+| **WeatherLink Live** (6100, the small white box) | `DATA_SOURCE=wll`, `WLL_HOST=<its IP>` | every 15 s (30 s in the Android app) | Best option. Read straight off your network: no account, no keys, keeps working when the internet doesn't. Tornyx must run on the same network (server, VM, Docker, desktop app, or the Android app on your home Wi-Fi), so not GitHub Pages on its own. |
 | WeatherLink Console (6313), WeatherLink Live, or a WeatherLink IP / USB logger feeding weatherlink.com | `DATA_SOURCE=weatherlink` + v2 key and secret | ~15 min on the free plan, faster with Pro / Pro+ | Works anywhere, GitHub Pages included. History on start-up needs Pro. |
-| A console with a USB/serial logger on a PC or Pi running **WeeWX, Meteobridge or other software that can send the Weather Underground protocol to a server you choose** | [local uploads](#local-uploads-no-cloud) (`DATA_SOURCE=local`) with that software's Weather Underground upload pointed at Vortex | as often as the software sends (16–60 s) | No cloud. In WeeWX use the `[StdRESTful] [[Wunderground]]` section with `server_url = http://<vortex-host>:8080/weatherstation/updateweatherstation.php`. |
+| A console with a USB/serial logger on a PC or Pi running **WeeWX, Meteobridge or other software that can send the Weather Underground protocol to a server you choose** | [local uploads](#local-uploads-no-cloud) (`DATA_SOURCE=local`) with that software's Weather Underground upload pointed at Tornyx | as often as the software sends (16–60 s) | No cloud. In WeeWX use the `[StdRESTful] [[Wunderground]]` section with `server_url = http://<tornyx-host>:8080/weatherstation/updateweatherstation.php`. |
 | Any of the above that already uploads to Weather Underground | `DATA_SOURCE=wunderground` | ~1–5 min | Needs a free WU API key. |
 
 **Setting up a WeatherLink Live:**
@@ -208,7 +214,7 @@ it depends on what's attached to it. Pick the first row that matches:
 2. In your router, give that address a **DHCP reservation** so it never changes.
 3. Check it answers: open `http://<its IP>/v1/current_conditions` in a browser
    at home. You should see JSON with `"conditions"`.
-4. On the Vortex [settings page](#first-time-setup) choose **Davis WeatherLink
+4. On the Tornyx [settings page](#first-time-setup) choose **Davis WeatherLink
    Live on my network**, enter the IP and **Save &amp; restart** (or set
    `DATA_SOURCE=wll` and `WLL_HOST` in your `.env` / Portainer stack).
 5. Set the **station name**, **latitude** and **longitude** on the same page:
@@ -219,15 +225,15 @@ it depends on what's attached to it. Pick the first row that matches:
 
 - **Windows (desktop app):** install the logger's USB driver if Windows didn't
   (it's a Silicon Labs CP210x USB-to-serial chip), close Cumulus or WeatherLink,
-  then in Settings choose **Davis Vantage console with a data logger**. Vortex
+  then in Settings choose **Davis Vantage console with a data logger**. Tornyx
   lists the COM ports it finds; pick the Davis one (Device Manager → *Ports*
   shows it too) and Save &amp; restart.
 - **Linux / Raspberry Pi** (server installed with `install.sh`): set
   `DATA_SOURCE=vantage` and `VANTAGE_PORT=/dev/ttyUSB0` (or the steadier
   `/dev/serial/by-id/usb-Silicon_Labs_…` name), and let the service use the
-  port: `sudo usermod -aG dialout vortex && sudo systemctl restart vortex`.
+  port: `sudo usermod -aG dialout tornyx && sudo systemctl restart tornyx`.
 - **Docker:** pass the device in and give the container the device's group,
-  in the stack under `vortex:`
+  in the stack under `tornyx:`
 
   ```yaml
       devices:
@@ -240,7 +246,7 @@ it depends on what's attached to it. Pick the first row that matches:
 - **WeatherLink IP logger:** `VANTAGE_PORT=<its IP address>` (port 22222 is
   assumed; add `:port` if you changed it). Give it a fixed address in your router.
 
-Vortex reads the console every 10 seconds (temperature, humidity, dew point,
+Tornyx reads the console every 10 seconds (temperature, humidity, dew point,
 wind with 2-minute average and 10-minute gust, rain rate and day/storm/month/year
 rain for any rain collector, barometer, solar and UV if fitted, inside
 temperature and humidity, transmitter battery, and the console's own wind
@@ -253,22 +259,22 @@ temperature, humidity, dew point, wind (1-minute average, 10-minute average
 direction and 2-minute gust), rain rate, daily/storm/month/year rain (any
 rain collector size), barometer, solar radiation and UV (if fitted), inside
 temperature and humidity, and the transmitter battery. If you have several
-transmitters paired, Vortex uses the one with the wind and rain sensors.
+transmitters paired, Tornyx uses the one with the wind and rain sensors.
 The WeatherLink Live keeps no history, so charts and daily records fill in
-from the moment Vortex starts.
+from the moment Tornyx starts.
 
 ### Local uploads (no cloud)
 
-Many consoles and gateways can send readings straight to Vortex on your LAN.
+Many consoles and gateways can send readings straight to Tornyx on your LAN.
 Use `DATA_SOURCE=local`, or `LOCAL_INGEST=true` to combine with a cloud provider.
 
 | Station / software | Setting | Value |
 | --- | --- | --- |
 | Ambient Weather (awnet app → *Customized*) | Protocol Ambient Weather, Path | `/data/report/?` |
 | Ecowitt / Fine Offset (WS View Plus → *Customized*) | Protocol Ecowitt, Path | `/data/report/` |
-| Anything that speaks the Weather Underground upload protocol (WeeWX, Cumulus, Meteobridge, many consoles) | Upload URL | `http://<vortex-host>:8080/weatherstation/updateweatherstation.php` |
+| Anything that speaks the Weather Underground upload protocol (WeeWX, Cumulus, Meteobridge, many consoles) | Upload URL | `http://<tornyx-host>:8080/weatherstation/updateweatherstation.php` |
 
-Server/IP is the machine running Vortex, port `8080`, interval 16–60 s.
+Server/IP is the machine running Tornyx, port `8080`, interval 16–60 s.
 Set `INGEST_PASSKEY` to only accept uploads with that PASSKEY / station ID.
 
 Adding another provider is one file in [`server/providers/`](server/providers/):
@@ -305,15 +311,15 @@ curl -fsSL https://raw.githubusercontent.com/metman2013/Vortex/main/deploy/insta
 
 **GitHub Pages** ([guide](docs/install-github-pages.md)): Settings → Pages → Source
 *GitHub Actions*, add your station's keys as Actions secrets, run the **Pages**
-workflow, then point a `CNAME` (e.g. `vortex` → `<user>.github.io`) at it.
+workflow, then point a `CNAME` (e.g. `tornyx` → `<user>.github.io`) at it.
 The site runs your latest GitHub **Release**; the data refreshes every ~10 minutes.
 
 **Desktop app** ([guide](docs/install-desktop.md)): run the **Desktop app**
-workflow (or download a Release) and install `Vortex-Weather-…-win-x64.exe`.
+workflow (or download a Release) and install `Tornyx-…-win-x64.exe`.
 
 **Phone** ([guide](docs/install-android.md)): the dashboard fits phone screens and
 can be added to the home screen from the browser. Or install the Android app,
-`Vortex-Weather-…-android.apk` from a Release: enter your station's keys in its
+`Tornyx-…-android.apk` from a Release: enter your station's keys in its
 settings and it works on its own, like the desktop app.
 
 ## Development

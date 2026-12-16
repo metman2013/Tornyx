@@ -45,8 +45,8 @@ export function startUpdates({ enabled, getWindow, statusChanged }) {
       notified = info.version;
       const { response } = await dialog.showMessageBox(getWindow?.() || undefined, {
         type: 'info', buttons: ['Restart now', 'Later'], defaultId: 0, cancelId: 1,
-        message: `Vortex ${info.version} is ready to install`,
-        detail: 'Restart Vortex now to finish updating, or it installs the next time Vortex quits.',
+        message: `Tornyx ${info.version} is ready to install`,
+        detail: 'Restart Tornyx now to finish updating, or it installs the next time Tornyx quits.',
       });
       if (response === 0) setImmediate(() => updater.quitAndInstall());
     });
@@ -55,7 +55,7 @@ export function startUpdates({ enabled, getWindow, statusChanged }) {
   setInterval(checkForUpdates, EVERY_MS);
 }
 
-/** Check now. With interactive, also says when Vortex is up to date or the check failed. */
+/** Check now. With interactive, also says when Tornyx is up to date or the check failed. */
 export async function checkForUpdates(interactive = false) {
   if (!app.isPackaged) {
     if (interactive) dialog.showMessageBox({ message: 'Updates are only checked in the installed app.' });
@@ -67,8 +67,8 @@ export async function checkForUpdates(interactive = false) {
       if (interactive) {
         const v = r?.updateInfo?.version;
         dialog.showMessageBox(v && newer(v, app.getVersion())
-          ? { message: `Downloading Vortex ${v}…`, detail: 'Vortex will offer to restart when it’s ready.' }
-          : { message: `Vortex ${app.getVersion()} is the latest version.` });
+          ? { message: `Downloading Tornyx ${v}…`, detail: 'Tornyx will offer to restart when it’s ready.' }
+          : { message: `Tornyx ${app.getVersion()} is the latest version.` });
       }
       return;
     }
@@ -78,24 +78,24 @@ export async function checkForUpdates(interactive = false) {
     const latest = String(rel.tag_name || '').replace(/^v/, '');
     if (!newer(latest, app.getVersion())) {
       setStatus('');
-      if (interactive) dialog.showMessageBox({ message: `Vortex ${app.getVersion()} is the latest version.` });
+      if (interactive) dialog.showMessageBox({ message: `Tornyx ${app.getVersion()} is the latest version.` });
       return;
     }
     setStatus(`Version ${latest} is available`);
     if (notified === latest && !interactive) return;
     notified = latest;
     const how = process.platform === 'darwin'
-      ? 'Download the .dmg, open it and drag Vortex Weather to Applications, replacing the old one.'
+      ? 'Download the .dmg, open it and drag Tornyx to Applications, replacing the old one.'
       : 'Download the new portable .exe and use it in place of this one. Your settings are kept.';
     if (!interactive && Notification.isSupported()) {
-      const n = new Notification({ title: `Vortex ${latest} is available`, body: 'Click to open the download page.' });
+      const n = new Notification({ title: `Tornyx ${latest} is available`, body: 'Click to open the download page.' });
       n.on('click', () => shell.openExternal(rel.html_url || RELEASES));
       n.show();
       return;
     }
     const { response } = await dialog.showMessageBox({
       type: 'info', buttons: ['Open download page', 'Later'], defaultId: 0, cancelId: 1,
-      message: `Vortex ${latest} is available`, detail: `You have ${app.getVersion()}. ${how}`,
+      message: `Tornyx ${latest} is available`, detail: `You have ${app.getVersion()}. ${how}`,
     });
     if (response === 0) shell.openExternal(rel.html_url || RELEASES);
   } catch (e) {

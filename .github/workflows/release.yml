@@ -2,7 +2,7 @@
 #
 # Creates the vX.Y.Z tag on main and publishes a GitHub Release with
 # generated notes, then starts everything a release ships:
-#   Docker      ghcr.io/<owner>/vortex :latest, :X.Y.Z, :X.Y
+#   Docker      ghcr.io/<owner>/tornyx :latest, :X.Y.Z, :X.Y
 #   Desktop app installers attached to the release
 #   Android app .apk attached to the release
 #   Pages       the site switches to the release's code
@@ -57,7 +57,7 @@ jobs:
           sha=$(gh api "repos/$REPO/commits/$DEFAULT_BRANCH" --jq .sha)
           echo "Releasing $TAG at $DEFAULT_BRANCH ($sha)"
           gh release create "$TAG" --repo "$REPO" --target "$sha" \
-            --title "Vortex ${TAG#v}" --generate-notes $PRE
+            --title "Tornyx ${TAG#v}" --generate-notes $PRE
         env:
           TAG: ${{ steps.v.outputs.tag }}
           PRE: ${{ steps.v.outputs.pre }}

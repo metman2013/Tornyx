@@ -1,4 +1,4 @@
-// Vortex for Android: the link to the app around the page (MainActivity's
+// Tornyx for Android: the link to the app around the page (MainActivity's
 // VortexAndroid bridge): settings, CORS-free HTTP and the phone's location.
 
 export const bridge = window.VortexAndroid;
@@ -12,7 +12,7 @@ const NATIVE_HOSTS = new Set([
   'rt.ambientweather.net', 'api.ecowitt.net', 'api.weather.com', 'api.weatherlink.com',
   'swd.weatherflow.com', 'api.open-meteo.com', 'api.weather.gov', 'api.github.com',
 ]);
-/** Also send requests for this host (and port) through the app, e.g. the user's own Vortex server. */
+/** Also send requests for this host (and port) through the app, e.g. the user's own Tornyx server. */
 export const allowNative = (host) => NATIVE_HOSTS.add(host);
 
 const pending = new Map();

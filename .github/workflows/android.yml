@@ -1,4 +1,4 @@
-# Builds the Vortex Android app (an .apk you install directly; not on Google Play).
+# Builds the Tornyx Android app (an .apk you install directly; not on Google Play).
 # Like the desktop app it is self-contained: the dashboard is bundled in the app,
 # you enter your station's keys in its Settings, and it fetches the data itself.
 #
@@ -56,7 +56,7 @@ jobs:
           IFS=.- read -r ma mi pa _ <<< "$version"
           code=$(( ${ma:-0} * 10000 + ${mi:-0} * 100 + ${pa:-0} ))
           [ "$code" -gt 0 ] || code=1
-          echo "Building Vortex $version (code $code)"
+          echo "Building Tornyx $version (code $code)"
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "code=$code" >> "$GITHUB_OUTPUT"
 
@@ -86,7 +86,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p ../out
-          cp app/build/outputs/apk/release/app-release.apk "../out/Vortex-Weather-${VERSION}-android.apk"
+          cp app/build/outputs/apk/release/app-release.apk "../out/Tornyx-${VERSION}-android.apk"
           ls -la ../out
         env:
           VERSION: ${{ steps.cfg.outputs.version }}

@@ -1,7 +1,7 @@
 {
-  "name": "vortex-weather",
+  "name": "tornyx",
   "version": "1.0.0",
-  "description": "Ambient weather dashboard for Ambient Weather stations: Docker, Linux VM or GitHub Pages",
+  "description": "Tornyx Weather Dashboard: a personal weather station dashboard (Docker, Linux VM, GitHub Pages, desktop, Android)",
   "type": "module",
   "private": true,
   "license": "MIT",

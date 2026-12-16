@@ -1,0 +1,25 @@
+[Unit]
+Description=Tornyx weather dashboard
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=tornyx
+Group=tornyx
+WorkingDirectory=/opt/tornyx
+EnvironmentFile=/etc/tornyx/tornyx.env
+Environment=DATA_DIR=/var/lib/tornyx
+ExecStart=/usr/bin/env node /opt/tornyx/server/index.js
+Restart=on-failure
+RestartSec=5
+# Hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/tornyx
+StateDirectory=tornyx
+
+[Install]
+WantedBy=multi-user.target

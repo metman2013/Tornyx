@@ -1,4 +1,4 @@
-// Vortex server settings page (served by the server at /admin/).
+// Tornyx server settings page (served by the server at /admin/).
 const PROVIDERS = window.VORTEX_PROVIDERS;
 const $ = (s) => document.querySelector(s);
 const form = $('#form');
@@ -70,7 +70,7 @@ function validate(env) {
 // ---------------------------------------------------------------- restart
 async function afterSave(r, what) {
   if (!r.restarting) {
-    notice(`${what} Restart Vortex to apply them (for example: sudo systemctl restart vortex).`);
+    notice(`${what} Restart Tornyx to apply them (for example: sudo systemctl restart tornyx).`);
     return;
   }
   $('#main').hidden = true;
@@ -80,7 +80,7 @@ async function afterSave(r, what) {
     try { const res = await fetch('/healthz', { cache: 'no-store' }); if (res.ok) { location.reload(); return; } } catch { /* still starting */ }
     await new Promise((ok) => setTimeout(ok, 1500));
   }
-  $('#restart-msg').textContent = 'Vortex hasn’t come back yet. Check the container or service (docker logs vortex), then reload this page.';
+  $('#restart-msg').textContent = 'Tornyx hasn’t come back yet. Check the container or service (docker logs tornyx), then reload this page.';
 }
 
 // ---------------------------------------------------------------- status
