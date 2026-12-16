@@ -95,9 +95,46 @@ function validate({ env, desktop }) {
   if (!env.DATA_SOURCE) return 'Choose where your weather data comes from.';
   if (env.DATA_SOURCE === 'openmeteo' && (!env.LATITUDE || !env.LONGITUDE)) return 'Enter your latitude and longitude for model data.';
   for (const k of ['LATITUDE', 'LONGITUDE']) if (env[k] && !isFinite(Number(env[k]))) return `${k.toLowerCase()} must be a number.`;
+  if (desktop.tunnel === 'token' && desktop.publicUrl) {
+    try { new URL(/^https?:\/\//i.test(desktop.publicUrl) ? desktop.publicUrl : `https://${desktop.publicUrl}`); } catch { return 'The tunnel’s web address doesn’t look right. Example: https://weather.example.com'; }
+  }
   if (env.PORT && !(Number(env.PORT) > 0 && Number(env.PORT) < 65536)) return 'Port must be between 1 and 65535.';
   if (env.TIMEZONE) { try { new Intl.DateTimeFormat('en', { timeZone: env.TIMEZONE }); } catch { return 'Unknown time zone. Use a name like America/New_York, or leave it blank.'; } }
   return null;
+}
+
+function renderTunnel() {
+  const mode = $('#tunnel').value;
+  const tok = $('#tunnel-token');
+  tok.hidden = mode !== 'token';
+  tok.querySelectorAll('input').forEach((i) => { i.disabled = mode !== 'token' || $('#mode').value === 'remote'; });
+  form.TUNNEL_TOKEN.required = mode === 'token';
+  $('#tunnel-service').textContent = `localhost:${form.PORT.value || state.port || 8080}`;
+  renderTunnelStatus(state.tunnel);
+}
+
+function renderTunnelStatus(s) {
+  const box = $('#tunnel-status');
+  const saved = state.desktop.tunnel || 'off';
+  box.replaceChildren();
+  if ($('#tunnel').value !== saved) { box.hidden = $('#tunnel').value === 'off' && saved === 'off'; box.className = 'note'; box.textContent = 'Save & restart to apply.'; return; }
+  if (!s || s.state === 'off') { box.hidden = true; return; }
+  box.hidden = false;
+  box.className = `note${s.state === 'error' ? ' error' : ''}`;
+  box.append(s.state === 'error' ? 'Not online: ' : '', s.message || '');
+  const url = s.url || (saved === 'token' && state.desktop.publicUrl ? (/^https?:/i.test(state.desktop.publicUrl) ? state.desktop.publicUrl : `https://${state.desktop.publicUrl}`) : '');
+  if (url && s.state === 'connected') {
+    const row = document.createElement('div'); row.className = 'row';
+    const code = document.createElement('span'); code.className = 'upload'; code.textContent = url;
+    const copy = document.createElement('button'); copy.type = 'button'; copy.className = 'secondary small'; copy.textContent = 'Copy';
+    copy.addEventListener('click', () => { window.vortex.copyText(url); copy.textContent = 'Copied'; });
+    const open = document.createElement('button'); open.type = 'button'; open.className = 'secondary small'; open.textContent = 'Open';
+    open.addEventListener('click', () => window.vortex.openExternal(url));
+    row.append(code, copy, open); box.append(row);
+  }
+  if (saved === 'token' && state.env.PORT && state.port && String(state.port) !== String(state.env.PORT)) {
+    box.append(` Port ${state.env.PORT} was busy, so the dashboard is on port ${state.port}: change the tunnel’s service URL to localhost:${state.port} or free that port.`);
+  }
 }
 
 function showError(msg) { const e = $('#error'); e.textContent = msg || ''; e.hidden = !msg; if (msg) e.scrollIntoView({ behavior: 'smooth' }); }
@@ -129,7 +166,13 @@ async function save(data) {
   renderMode();
 
   sel.addEventListener('change', () => { renderSource(sel.value); renderMode(); });
-  $('#mode').addEventListener('change', renderMode);
+  $('#mode').addEventListener('change', () => { renderMode(); renderTunnel(); });
+  $('#tunnel').value = state.desktop.tunnel || 'off';
+  renderTunnel();
+  $('#tunnel').addEventListener('change', renderTunnel);
+  form.PORT.addEventListener('input', renderTunnel);
+  window.vortex.onTunnelStatus((s) => { state.tunnel = s; renderTunnelStatus(s); });
+  document.querySelectorAll('a[data-link]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); window.vortex.openExternal(a.dataset.link); }));
   $('#lan').addEventListener('change', renderLan);
   form.PORT.addEventListener('input', renderLan);
   $('#open-bg').addEventListener('click', (e) => { e.preventDefault(); window.vortex.openBackgrounds(); });

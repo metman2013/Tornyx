@@ -32,6 +32,7 @@
     "files": [
       "main.mjs",
       "updates.mjs",
+      "tunnel.mjs",
       "preload.cjs",
       "settings.html",
       "settings.js",

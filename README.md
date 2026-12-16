@@ -5,7 +5,8 @@ weather station (Ambient Weather, Ecowitt, Davis, Tempest, or anything that
 reports to Weather Underground, or no station at all), with a live animated
 sky that matches the weather, free radar, and NWS alerts and forecast.
 
-Run it however suits you. New to Vortex? Start with **[First-time setup](#first-time-setup)**.
+Run it however suits you. New to Vortex? Start with **[First-time setup](#first-time-setup)**
+(moving from Cumulus? see **[Coming from Cumulus](#coming-from-cumulus)**).
 **Step-by-step guides are in [`docs/`](docs/README.md):**
 
 | Option | Best for | Data freshness | Guide |
@@ -103,6 +104,40 @@ forgets what was saved there.
 (`poll failed: … access denied (401) - check your keys`, `missing settings: …`).
 For a WeatherLink Live, `network error` means Vortex can't reach its IP.
 
+## Coming from Cumulus
+
+Like Cumulus, the **Windows app is the whole thing in one program**: it
+collects your station's readings, keeps the history and records, shows the
+dashboard, and can **publish it on the internet by itself** through a
+Cloudflare Tunnel (Settings → *Share on the internet*): no web host, no FTP
+uploads, no port forwarding. See [the desktop guide](docs/install-desktop.md#5-put-your-dashboard-on-the-internet-optional).
+
+1. Install `Vortex-Weather-…-win-x64.exe` from the latest
+   [Release](https://github.com/metman2013/Vortex/releases/latest). It opens
+   with demo data and its Settings window.
+2. Choose how it gets your station's data (below), and set the station name,
+   latitude and longitude.
+3. *Share on the internet* → *Quick link* to try it at once, or *My own web
+   address* for a permanent `https://weather.yourdomain` (steps in Settings).
+4. Tick *Start Vortex when I sign in*, like Cumulus running on the station PC.
+
+You can run Vortex next to Cumulus while you try it: they don't interfere.
+
+**The one real difference:** Cumulus talks to the console over its USB or
+serial cable. Vortex reads the station over the network instead:
+
+| Your station | In Vortex |
+| --- | --- |
+| Davis Vantage Pro2 / Vue with a **WeatherLink Live** | *Davis WeatherLink Live on my network*, its IP address ([details](#davis-vantage-pro2-and-vantage-vue)) |
+| Davis with a WeatherLink Console, or a logger uploading to weatherlink.com | *Davis WeatherLink.com cloud* |
+| Ecowitt, Ambient, Froggit and other Wi-Fi consoles and gateways | their cloud, or *Local uploads* straight to the PC |
+| Anything uploading to Weather Underground | *Weather Underground* |
+| A console that only has a USB or serial cable (Davis data logger on the PC, older Fine Offset/WH1080 USB consoles) | Not read directly yet. Let software that can send the Weather Underground protocol to a server you choose (WeeWX, Meteobridge) read it and upload to Vortex ([local uploads](#local-uploads-no-cloud)), or add a network gateway such as a WeatherLink Live |
+
+Your Cumulus history (`data\dayfile.txt`, the monthly logs) isn't imported
+yet: Vortex's own records start the day you start it, plus whatever your
+station's cloud still has (Ambient's archive is fetched automatically).
+
 ## What's on the screen
 
 - **Forecast line** at the top: a short outlook for the next 12 hours or so, worked out from your station's own pressure trend, wind and humidity (like a Davis console's: *Mostly cloudy and cooler. Precipitation likely. Windy with possible wind shift to the W, NW, or N.*). It appears once Vortex has 3 hours of pressure readings
@@ -116,6 +151,7 @@ For a WeatherLink Live, `network error` means Vortex can't reach its IP.
 - **Today and Yesterday** views: highs and lows with their times, averages, wind, rain and sun for each day
 - **Daily records**: a summary of every day, kept for good (`DATA_DIR/daily.json`), with **Month**, **Year**, **Records** (all time, per year, per calendar month) and **Trends** views. With Ambient Weather, past days are filled in from its archive in the background, as far back as it goes (`DAILY_BACKFILL=false` turns that off)
 - **Settings page on the server** (`/admin/`): change the station, keys, display, camera and more from a browser, then it restarts itself to apply them. Home network only (never through the tunnel); password optional
+- **Share it on the internet from the desktop app**: a built-in Cloudflare Tunnel gives a free quick link, or your own address with a free Cloudflare account. No web host or port forwarding
 - **Live camera** (optional, off by default): a YouTube live stream on the dashboard (`CAMERA_ENABLED`, `CAMERA_URL`)
 - **NWS alerts banner and forecast** (US locations)
 - **Weather background**: an animated sky matching what's happening now (sun and moon at

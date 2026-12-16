@@ -60,6 +60,32 @@
     </section>
 
     <section class="local-only">
+      <h2>Share on the internet</h2>
+      <label>Let people see this dashboard from anywhere
+        <select name="desktop.tunnel" id="tunnel">
+          <option value="off">Off: only this computer and my network</option>
+          <option value="quick">Quick link: free, no account (the link changes each time Vortex starts)</option>
+          <option value="token">My own web address: a Cloudflare Tunnel on my domain</option>
+        </select>
+      </label>
+      <fieldset id="tunnel-token" hidden>
+        <label>Tunnel token <input name="TUNNEL_TOKEN" type="password" autocomplete="off" spellcheck="false" placeholder="eyJhIjoi…"></label>
+        <label>Its web address <input name="desktop.publicUrl" autocomplete="off" spellcheck="false" placeholder="https://weather.example.com"></label>
+        <ol class="help steps">
+          <li>Add your domain to a free Cloudflare account (<a href="#" data-link="https://dash.cloudflare.com/">dash.cloudflare.com</a>).</li>
+          <li>Open <strong>Zero Trust → Networks → Tunnels</strong> (or <strong>Networks → Tunnels</strong>) and <strong>Create a tunnel</strong>, type <em>Cloudflared</em>, any name.</li>
+          <li>On the install page pick Windows, then copy the long code after <code>--token</code> in the command shown and paste it above. Don't run the command: Vortex runs the tunnel itself.</li>
+          <li>Add a <strong>public hostname</strong>: subdomain <code>weather</code>, your domain, service type <code>HTTP</code>, URL <code class="upload" id="tunnel-service">localhost:8080</code></li>
+          <li>Save here and Vortex connects. Your dashboard is at that address.</li>
+        </ol>
+      </fieldset>
+      <div id="tunnel-status" class="note" hidden></div>
+      <p class="help">Vortex downloads Cloudflare’s <code>cloudflared</code> program the first time (about 40 MB). Visitors only see the
+        dashboard: settings stay in this app and station uploads aren’t accepted through the tunnel. The dashboard is online while
+        this computer is on and Vortex is running (turn on <em>Start Vortex when I sign in</em> and keep the PC from sleeping).</p>
+    </section>
+
+    <section class="local-only">
       <h2>Location &amp; display</h2>
       <div class="grid2">
         <label>Station name <input name="STATION_NAME" placeholder="From your station account"></label>
