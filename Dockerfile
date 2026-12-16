@@ -1,4 +1,4 @@
-# Vortex weather dashboard: tiny Node image, no npm dependencies.
+# Tornyx weather dashboard: tiny Node image, no npm dependencies.
 FROM node:22-alpine
 
 ARG VORTEX_VERSION=dev

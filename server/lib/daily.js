@@ -96,7 +96,7 @@ export class DailyStore {
       }
     };
     try {
-      // Catch up on days missed while Vortex was off, back to the days we already have.
+      // Catch up on days missed while Tornyx was off, back to the days we already have.
       if (this.backfill.cursor) {
         const n = await walkBack({ days: this.days, tz, fetchPage: page, state: {}, until: 'known', pause, log });
         if (n) log(`backfill: caught up ${n} day(s)`);

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Vortex</string>
+    <string name="app_name">Tornyx</string>
     <string name="shortcut_settings_short">Settings</string>
-    <string name="shortcut_settings_long">Vortex settings</string>
+    <string name="shortcut_settings_long">Tornyx settings</string>
 </resources>

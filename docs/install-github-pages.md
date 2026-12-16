@@ -9,7 +9,7 @@ ever get the weather readings.
 **Good to know first**
 
 - **Free GitHub accounts can only use Pages on public repositories.** A
-  private repository needs GitHub Pro, Team or Enterprise. Making Vortex public
+  private repository needs GitHub Pro, Team or Enterprise. Making Tornyx public
   is safe: no keys are stored in the code.
 - **Actions minutes:** public repositories get unlimited free minutes. On a
   private one, every run is billed (about 2 minutes per refresh), so a 10-minute
@@ -28,7 +28,7 @@ ever get the weather readings.
 In the repository on GitHub: **Settings → Pages → Build and deployment →
 Source: GitHub Actions**.
 
-(Using Vortex for your own station? **Fork** the repository first and do all
+(Using Tornyx for your own station? **Fork** the repository first and do all
 of this in your fork.)
 
 ## 2. Add your station's keys as secrets
@@ -104,7 +104,7 @@ scheduled refresh switches back to the latest release.
 
    | Type | Name / Host | Value / Target |
    | --- | --- | --- |
-   | `CNAME` | `vortex` | `metman2013.github.io` |
+   | `CNAME` | `tornyx` | `metman2013.github.io` |
 
    If the domain is on Cloudflare, set the record to **DNS only** (grey cloud)
    so GitHub can issue the HTTPS certificate.
@@ -138,7 +138,7 @@ no commits; re-enable it from the Actions tab if that happens.
 
 ## Live data from your own server
 
-If Vortex also runs at home ([Docker](install-docker.md) or
+If Tornyx also runs at home ([Docker](install-docker.md) or
 [VM](install-vm.md)), the Pages site can read live data from it instead of
 snapshots. **Step-by-step with a Cloudflare Tunnel (no router changes):
 [live-data-cloudflare-tunnel.md](live-data-cloudflare-tunnel.md)**, using

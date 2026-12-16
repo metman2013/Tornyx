@@ -40,5 +40,5 @@ window.VORTEX_PROVIDERS = {
   },
   openmeteo: { label: 'No station: forecast-model data for my location', help: 'Free, no account. Enter your latitude and longitude below.' },
   local: { label: 'Local uploads only (no cloud)', help: 'Your station sends readings straight to this computer. Turn on the network option below.' },
-  demo: { label: 'Demo data', help: 'Generated data, for trying Vortex out.' },
+  demo: { label: 'Demo data', help: 'Generated data, for trying Tornyx out.' },
 };

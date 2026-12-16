@@ -1,6 +1,6 @@
 // NOAA-style climatological summaries: the plain-text monthly and yearly
 // reports that Cumulus, WeeWX and Davis WeatherLink write (NOAAMO1226.txt,
-// NOAAYR2026.txt). Built from Vortex's daily records (see daily.js for the
+// NOAAYR2026.txt). Built from Tornyx's daily records (see daily.js for the
 // format). Pure functions only: the server writes them to DATA_DIR/reports,
 // the dashboard shows them in the Month and Year views.
 //
@@ -56,7 +56,7 @@ function dms(v, pos, neg) {
 
 function header(title, { name, location, latitude, longitude, elevation }) {
   const lines = [`${' '.repeat(Math.max(0, Math.floor((80 - title.length) / 2)))}${title}`, '', ''];
-  lines.push(`NAME: ${name || 'Vortex Weather'}${location ? `   CITY: ${location}` : ''}`);
+  lines.push(`NAME: ${name || 'Tornyx'}${location ? `   CITY: ${location}` : ''}`);
   const elev = elevation ? `ELEV: ${elevation}    ` : '';
   lines.push(`${elev}LAT: ${dms(latitude, 'N', 'S')}    LONG: ${dms(longitude, 'E', 'W')}`, '', '');
   return lines;

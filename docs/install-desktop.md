@@ -1,9 +1,9 @@
 # Install the desktop app (Windows, macOS, Linux)
 
-The desktop app is Vortex in a normal app window. The whole server runs
+The desktop app is Tornyx in a normal app window. The whole server runs
 inside it, so there is nothing else to install: no Docker, no Node.js.
 
-**You'll end up with:** a *Vortex Weather* app in the Start menu, a tray icon
+**You'll end up with:** a *Tornyx* app in the Start menu, a tray icon
 showing the current temperature, and (if you want) your PC receiving uploads
 straight from your station.
 
@@ -20,9 +20,9 @@ under **Artifacts** (a zip):
 
 | Artifact | Contains |
 | --- | --- |
-| `vortex-Windows` | `Vortex-Weather-<version>-win-x64.exe` (installer) and `Vortex-Weather-<version>-portable.exe` (runs without installing) |
-| `vortex-macOS` | `Vortex-Weather-<version>-mac-arm64.dmg` (Apple Silicon) |
-| `vortex-Linux` | `Vortex-Weather-<version>-linux-x86_64.AppImage` |
+| `tornyx-Windows` | `Tornyx-<version>-win-x64.exe` (installer) and `Tornyx-<version>-portable.exe` (runs without installing) |
+| `tornyx-macOS` | `Tornyx-<version>-mac-arm64.dmg` (Apple Silicon) |
+| `tornyx-Linux` | `Tornyx-<version>-linux-x86_64.AppImage` |
 
 While the repository is private, you need to be signed in to GitHub with
 access to it to download these.
@@ -35,34 +35,34 @@ a bare tag builds the installers but doesn't update the Pages site.)
 
 ### Windows
 
-1. Run `Vortex-Weather-…-win-x64.exe`.
+1. Run `Tornyx-…-win-x64.exe`.
 2. Windows SmartScreen says **"Windows protected your PC"** because the app
    isn't code-signed. Click **More info → Run anyway**.
 3. Choose where to install (per-user, no admin needed) and finish. A desktop
    shortcut and Start-menu entry are created.
 
-Prefer not to install? Run `Vortex-Weather-…-portable.exe` from anywhere,
+Prefer not to install? Run `Tornyx-…-portable.exe` from anywhere,
 including a USB stick. Settings are still saved for your Windows user.
 
 ### macOS
 
-Open the `.dmg` and drag **Vortex Weather** to Applications. The first time,
+Open the `.dmg` and drag **Tornyx** to Applications. The first time,
 **right-click the app → Open → Open** (it isn't notarised). If macOS still
 blocks it: System Settings → Privacy & Security → **Open Anyway**.
 
 ### Linux
 
 ```bash
-chmod +x Vortex-Weather-*.AppImage
-./Vortex-Weather-*.AppImage
+chmod +x Tornyx-*.AppImage
+./Tornyx-*.AppImage
 ```
 
 ## 3. First run
 
 The dashboard opens with **demo data**, and the **Settings** window opens next to it.
 
-**Already have Vortex running elsewhere?** Under **Dashboard → What this app
-shows**, choose **My Vortex server or website** and enter its address:
+**Already have Tornyx running elsewhere?** Under **Dashboard → What this app
+shows**, choose **My Tornyx server or website** and enter its address:
 `https://vortex.kd2yfy.net` (works anywhere; it falls back to the site's last
 saved report, marked *Live data offline*, while your home server is down) or
 `http://192.168.1.20:8080` (your Docker server, on your home network). Click
@@ -87,17 +87,17 @@ API keys are stored encrypted with your operating system's key store
 ### A Davis Vantage console on this PC (USB or serial logger)
 
 If your Vantage Pro2 / Vue / Pro has a data logger plugged into this PC (the
-way Cumulus or WeatherLink reads it), Vortex can read it directly:
+way Cumulus or WeatherLink reads it), Tornyx can read it directly:
 
 1. Close Cumulus, WeatherLink or anything else using the logger: only one
    program at a time can.
 2. Settings → *Where your data comes from* → **Davis Vantage console with a
-   data logger**. Vortex lists the serial ports it finds; the Davis USB logger
+   data logger**. Tornyx lists the serial ports it finds; the Davis USB logger
    shows as a *Silicon Labs* COM port (if none appears, install the CP210x USB
    driver and plug it in again). A WeatherLink IP logger: type its IP address.
 3. Set the station name, latitude and longitude, then Save & restart.
 
-The dashboard updates every 10 seconds, and on start Vortex downloads
+The dashboard updates every 10 seconds, and on start Tornyx downloads
 yesterday's and today's records from the logger's memory.
 
 ### Coming from Cumulus: import its history
@@ -106,12 +106,12 @@ Settings → **Import Cumulus history** → *Choose Cumulus folder…* (the fold
 with `Cumulus.ini` and `data` in it). Check the four units it shows (read from
 `Cumulus.ini`), then **Import**. Every day in Cumulus's monthly logs and
 `dayfile.txt` appears in the Month, Year, Records and Trends views. Cumulus's
-files aren't changed, and you can import again later (days Vortex recorded
+files aren't changed, and you can import again later (days Tornyx recorded
 fully itself are kept).
 
 ### NOAA reports
 
-Like Cumulus, Vortex keeps a NOAA-style text summary for every month and year
+Like Cumulus, Tornyx keeps a NOAA-style text summary for every month and year
 it has records for: `NOAAMO1226.txt` (December 2026), `NOAAYR2026.txt`, in the
 same layout. They're rewritten every 10 minutes, so the current month stays up
 to date. Tray menu → **Open NOAA reports folder** (or the button under *Import
@@ -123,7 +123,7 @@ Cumulus history* in Settings). The dashboard shows them too: **Month** or
 1. Settings → tick **Accept uploads straight from my station on this network**.
    Choose *Local uploads only* as the data source, or keep a cloud provider and
    tick *Also accept uploads while using a cloud provider*.
-2. Save & restart. **Windows asks to allow Vortex through the firewall:**
+2. Save & restart. **Windows asks to allow Tornyx through the firewall:**
    allow it on **private networks**.
 3. The Settings window shows the exact address to enter. In your station's
    app (awnet, WS View Plus…) choose *Customized* upload:
@@ -145,7 +145,7 @@ no FTP, no port forwarding on the router. Settings → **Share on the internet**
 restart. After a few seconds Settings shows an address like
 `https://brave-otter-sky-lake.trycloudflare.com`, with **Copy** and **Open**
 buttons; the tray menu has *Copy public link* too. The address is new every
-time Vortex starts, so it's for trying things out or a quick share.
+time Tornyx starts, so it's for trying things out or a quick share.
 
 **Your own address** (e.g. `https://weather.example.com`, stays the same):
 
@@ -155,13 +155,13 @@ time Vortex starts, so it's for trying things out or a quick share.
    a few hours to go through).
 2. In the Cloudflare dashboard open **Zero Trust → Networks → Tunnels** (newer
    accounts: **Networks → Tunnels**) → **Create a tunnel** → *Cloudflared* →
-   any name, e.g. `vortex`.
+   any name, e.g. `tornyx`.
 3. On the next page choose **Windows**. The command shown ends in
    `--token eyJhIjoi…`: copy just that long code. **Don't run the command**;
-   Vortex runs the tunnel itself. (The page waits for a connection before it
-   lets you go on: save the token in Vortex first, step 4, and the page sees it
+   Tornyx runs the tunnel itself. (The page waits for a connection before it
+   lets you go on: save the token in Tornyx first, step 4, and the page sees it
    connect.)
-4. In Vortex: Settings → *Share on the internet* → **My own web address**, paste
+4. In Tornyx: Settings → *Share on the internet* → **My own web address**, paste
    the token, type the address you'll use (`https://weather.example.com`),
    Save & restart. The status turns to *Online through your tunnel*.
 5. Back in Cloudflare, **Next** → add a **public hostname**: subdomain
@@ -170,61 +170,61 @@ time Vortex starts, so it's for trying things out or a quick share.
 
 Good to know:
 
-- The first time, Vortex downloads Cloudflare's `cloudflared` program (about
+- The first time, Tornyx downloads Cloudflare's `cloudflared` program (about
   40 MB, checked against Cloudflare's published checksum) into its data folder.
   If you already installed it (`winget install --id Cloudflare.cloudflared`),
   that copy is used.
 - Visitors see the dashboard only. Settings stay in the app, and station
   uploads aren't accepted through the tunnel (unless you set an
   `INGEST_PASSKEY`).
-- It's online while the PC is on, awake and running Vortex: tick *Start Vortex
+- It's online while the PC is on, awake and running Tornyx: tick *Start Tornyx
   when I sign in* and set Windows *Sleep* to *Never* on mains power.
 - Want a site that stays up when the PC is off? Use [GitHub Pages](install-github-pages.md):
   it shows the PC's live data when it's on and the last saved report when it isn't.
 
 ## 6. Everyday use
 
-- **Closing the window** keeps Vortex running in the tray, so uploads keep
-  arriving. **Right-click the tray icon → Quit Vortex** to stop it.
+- **Closing the window** keeps Tornyx running in the tray, so uploads keep
+  arriving. **Right-click the tray icon → Quit Tornyx** to stop it.
 - Tray menu: open the dashboard, open it in your browser, copy or open the
   public link (when sharing is on), Settings, full screen, reload, open the
   data folder, quit.
 - **F11:** full screen. For a wall display, tick *Open full screen* and
-  *Start Vortex when I sign in* in Settings.
+  *Start Tornyx when I sign in* in Settings.
 - **Custom background photos:** Settings → *open the backgrounds folder*, then
   add photos named `rain.jpg`, `clear-night.jpg`, … ([naming](../web/backgrounds/README.md)).
 
 ## 7. Update or uninstall
 
-- **Updates (from 1.3.1):** Vortex checks GitHub for a new version when it
+- **Updates (from 1.3.1):** Tornyx checks GitHub for a new version when it
   starts and every 6 hours, or when you choose **Check for updates…** in the
   tray menu or **Check for updates** in Settings → **App**.
   - **Windows installer, Linux AppImage:** the update downloads in the
-    background. Vortex asks to restart, or installs it the next time it quits.
+    background. Tornyx asks to restart, or installs it the next time it quits.
   - **macOS and the Windows portable .exe:** you get a notice with a link to
     the download page. Install the new version over the old one.
   - Turn this off in Settings → **App** → *Check for updates…*.
 - **Updating by hand** (and from versions before 1.3.1): install the newer
   version over the old one. Settings and history are kept.
-- **Uninstall (Windows):** Settings → Apps → *Vortex Weather* → Uninstall.
+- **Uninstall (Windows):** Settings → Apps → *Tornyx* → Uninstall.
 - Settings and history live in a separate folder, which uninstalling doesn't
   remove. Delete it to start completely fresh:
 
   | System | Folder |
   | --- | --- |
-  | Windows | `%APPDATA%\Vortex Weather` |
-  | macOS | `~/Library/Application Support/Vortex Weather` |
-  | Linux | `~/.config/Vortex Weather` |
+  | Windows | `%APPDATA%\Tornyx` |
+  | macOS | `~/Library/Application Support/Tornyx` |
+  | Linux | `~/.config/Tornyx` |
 
 ## Troubleshooting
 
 | Symptom | Fix |
 | --- | --- |
-| "Vortex could not start" | Another program is using the port: change *Port* in Settings |
+| "Tornyx could not start" | Another program is using the port: change *Port* in Settings |
 | Dashboard says "Demo data" after setup | Check the data source and keys in Settings, then restart |
 | Station uploads don't arrive | Check the firewall prompt was allowed (Windows Security → Firewall → *Allow an app*), the IP and port in the station app, and that the PC is awake |
-| Share on the internet says *Not online* | Read the message under the setting. *Refused the tunnel token*: copy it again from Cloudflare. A download error: install cloudflared with `winget install --id Cloudflare.cloudflared` and restart Vortex |
-| Own address shows a Cloudflare 502 / 1033 error | The public hostname's URL must be `localhost:<port>` with the port Settings shows, type HTTP; and Vortex must be running |
+| Share on the internet says *Not online* | Read the message under the setting. *Refused the tunnel token*: copy it again from Cloudflare. A download error: install cloudflared with `winget install --id Cloudflare.cloudflared` and restart Tornyx |
+| Own address shows a Cloudflare 502 / 1033 error | The public hostname's URL must be `localhost:<port>` with the port Settings shows, type HTTP; and Tornyx must be running |
 | Map or radar blank | They load from the internet; check the PC's connection |
 
 ## Run from source (developers)

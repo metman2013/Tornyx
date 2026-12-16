@@ -70,11 +70,11 @@ export class Tunnel {
   async download(dest) {
     const name = assetName();
     this.set({ state: 'starting', message: 'Downloading Cloudflare’s cloudflared (about 40 MB, once)…' });
-    const rel = await (await fetch(RELEASES, { headers: { accept: 'application/vnd.github+json', 'user-agent': 'Vortex-Weather' } })).json();
+    const rel = await (await fetch(RELEASES, { headers: { accept: 'application/vnd.github+json', 'user-agent': 'Tornyx' } })).json();
     const asset = rel.assets?.find((a) => a.name === name);
     if (!asset) throw new Error(`cloudflared has no download for this computer (${name})`);
     const want = checksumFrom(rel.body, name);
-    if (!want) throw new Error('could not check the cloudflared download. Install cloudflared yourself (on Windows: winget install --id Cloudflare.cloudflared), then restart Vortex');
+    if (!want) throw new Error('could not check the cloudflared download. Install cloudflared yourself (on Windows: winget install --id Cloudflare.cloudflared), then restart Tornyx');
     const res = await fetch(asset.browser_download_url);
     if (!res.ok) throw new Error(`cloudflared download failed (HTTP ${res.status})`);
     const buf = Buffer.from(await res.arrayBuffer());
@@ -122,7 +122,7 @@ export class Tunnel {
         if (url && mode === 'quick') this.set({ url });
         if (/(^|\s)Registered tunnel connection/.test(line)) {
           this.retry = 0;
-          this.set({ state: 'connected', message: mode === 'quick' ? 'Online. This link changes each time Vortex starts.' : 'Online through your tunnel.' });
+          this.set({ state: 'connected', message: mode === 'quick' ? 'Online. This link changes each time Tornyx starts.' : 'Online through your tunnel.' });
         }
         if (/Unauthorized|invalid token|Provided Tunnel token is not valid/i.test(line)) this.set({ state: 'error', message: 'Cloudflare refused the tunnel token. Copy it again from the Cloudflare dashboard.' });
       }

@@ -1,4 +1,4 @@
-// Vortex for Android, "this phone" mode: does the server's job inside the
+// Tornyx for Android, "this phone" mode: does the server's job inside the
 // app. It polls the station's cloud API with the keys from the app's settings,
 // keeps a rolling history on the phone, and answers the dashboard's
 // api/*.json requests. The provider code is the same as the server's.
@@ -191,7 +191,7 @@ async function lookupTimezone(lat, lon) {
 
 async function siteConfig() {
   const pub = publicConfig(cfg, store.station || {}, { backgrounds: {} });
-  if (isDemo) for (const [k, v] of Object.entries(demoConfig)) if (pub[k] === undefined || pub[k] === '' || pub[k] === 'Vortex Weather') pub[k] = v;
+  if (isDemo) for (const [k, v] of Object.entries(demoConfig)) if (pub[k] === undefined || pub[k] === '' || pub[k] === 'Tornyx') pub[k] = v;
   if (!pub.timezone && isFinite(pub.latitude)) {
     lookedUpTz ??= await lookupTimezone(pub.latitude, pub.longitude);
     pub.timezone = lookedUpTz;

@@ -54,7 +54,7 @@ const rain = (v, tip) => (v === undefined || v === 0xffff ? undefined : Math.rou
 // Whole-degree temperatures in LOOP2 use 255 in the low byte for "no reading".
 const deg = (b, o) => { const v = b.readInt16LE(o); return (v & 0xff) === 0xff ? undefined : v; };
 
-/** One LOOP (type 0) or LOOP2 (type 1) packet -> Vortex fields. */
+/** One LOOP (type 0) or LOOP2 (type 1) packet -> Tornyx fields. */
 export function parseLoop(b, tip = 0.01) {
   if (b.length < 99 || b.toString('latin1', 0, 3) !== 'LOO' || crc16(b.subarray(0, 99)) !== 0) return null;
   const common = {
@@ -82,7 +82,7 @@ export function parseLoop(b, tip = 0.01) {
   return null;
 }
 
-/** One 52-byte archive record (rev B) -> Vortex fields, or null if unused / old format. */
+/** One 52-byte archive record (rev B) -> Tornyx fields, or null if unused / old format. */
 export function parseArchive(b, tip, clock) {
   if (b.length < 52 || b[42] !== 0x00) return null;
   const ds = b.readUInt16LE(0), ts = b.readUInt16LE(2);
@@ -131,11 +131,11 @@ async function openSerial(path) {
     return { on: (fn) => port.on('data', fn), onClose: (fn) => { port.on('close', fn); port.on('error', fn); }, write: (b) => port.write(b), close: () => port.close(() => {}) };
   }
   if (process.platform === 'win32' || process.platform === 'darwin') {
-    throw new Error('reading a serial port needs the Vortex desktop app on this computer');
+    throw new Error('reading a serial port needs the Tornyx desktop app on this computer');
   }
   // Linux (Raspberry Pi, VM, Docker with the device passed in): set the line up with stty.
   const r = spawnSync('stty', ['-F', path, '19200', 'raw', '-echo']); // raw: 8 bits, no parity, no flow control
-  if (r.error || r.status !== 0) throw new Error(`can't set up ${path}: ${(r.stderr || '').toString().trim() || r.error?.message || 'stty failed'} (is the device passed to the container, and may Vortex use it? See the Davis section of the README)`);
+  if (r.error || r.status !== 0) throw new Error(`can't set up ${path}: ${(r.stderr || '').toString().trim() || r.error?.message || 'stty failed'} (is the device passed to the container, and may Tornyx use it? See the Davis section of the README)`);
   for (const opt of ['clocal', '-cstopb', '-crtscts']) spawnSync('stty', ['-F', path, opt]); // not every stty knows all of these
   const fd = fs.openSync(path, fs.constants.O_RDWR | (fs.constants.O_NOCTTY || 0));
   const rs = new tty.ReadStream(fd);

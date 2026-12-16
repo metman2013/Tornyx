@@ -1,4 +1,4 @@
-# Vortex on your phone (Android and iPhone)
+# Tornyx on your phone (Android and iPhone)
 
 The dashboard adapts to phone screens. There are two ways to keep it on your
 home screen:
@@ -6,28 +6,28 @@ home screen:
 | | Home-screen web app | Android app (.apk) |
 | --- | --- | --- |
 | Phones | Android and iPhone | Android 7 or newer |
-| Shows | your Vortex site | your station, directly (its own settings, like the desktop app) |
-| Needs | a Vortex site (Pages, Docker, VM…) | your station's API keys |
+| Shows | your Tornyx site | your station, directly (its own settings, like the desktop app) |
+| Needs | a Tornyx site (Pages, Docker, VM…) | your station's API keys |
 | Install from | the browser | the repository's **Releases** page |
 | Updates | automatic (it's your site) | install each release's new `.apk` |
 
 ## Option 1: add the site to your home screen
 
-1. Open your Vortex site (e.g. `https://vortex.example.com`) in the phone's browser.
+1. Open your Tornyx site (e.g. `https://tornyx.example.com`) in the phone's browser.
 2. **Android (Chrome):** menu **⋮** → **Add to Home screen** → **Install**.
    **iPhone (Safari):** Share button → **Add to Home Screen** → **Add**.
-3. Open **Vortex** from the home screen. It runs full screen, without the
+3. Open **Tornyx** from the home screen. It runs full screen, without the
    browser's address bar.
 
 ## Option 2: the Android app
 
-Each release attaches `Vortex-Weather-<version>-android.apk` to the GitHub
+Each release attaches `Tornyx-<version>-android.apk` to the GitHub
 Release. Like the desktop app it is **self-contained**: the dashboard is built
 into the app, and it can get your station's data three ways:
 
 - **On this phone:** enter your station's keys and the phone fetches the data
   straight from your station's cloud service. No server or website needed.
-- **From your Vortex server or website:** enter its address, such as
+- **From your Tornyx server or website:** enter its address, such as
   `https://vortex.kd2yfy.net` or `http://192.168.1.20:8080`. No keys on the
   phone.
 - **No station:** just the weather where you are (below).
@@ -38,7 +38,7 @@ National Weather Service (US only).
 ### Install
 
 1. On the phone, open the repository's **Releases** page and tap
-   `Vortex-Weather-…-android.apk` under **Assets**.
+   `Tornyx-…-android.apk` under **Assets**.
 2. Open the download. Android asks you to allow installs from your browser
    (or file manager) the first time: allow it, go back, tap **Install**.
 3. Google Play Protect may warn that it doesn't recognise the app, because it
@@ -46,9 +46,9 @@ National Weather Service (US only).
 
 ### Set it up
 
-The first time you open Vortex it shows **Vortex settings**:
+The first time you open Tornyx it shows **Tornyx settings**:
 
-1. **Get my station's data:** *On this phone* (steps 2–3), *From my Vortex
+1. **Get my station's data:** *On this phone* (steps 2–3), *From my Tornyx
    server or website* (enter its address; skip to step 5), or *No station*.
    - A website address, like `https://vortex.kd2yfy.net`, works anywhere. It
      shows the live data from your home server, or the site's last saved
@@ -68,17 +68,17 @@ The first time you open Vortex it shows **Vortex settings**:
 6. Tap **Save**. The dashboard opens with your station's data.
 
 Change settings later with the **⚙** button at the top of the dashboard, or
-long-press the Vortex icon → **Settings**. **Use demo data** shows generated
+long-press the Tornyx icon → **Settings**. **Use demo data** shows generated
 data for trying it out.
 
 Good to know:
 
-- Your keys are kept only on the phone, in Vortex's private app storage.
-- Vortex fetches new readings while it's open (every minute or so, depending
+- Your keys are kept only on the phone, in Tornyx's private app storage.
+- Tornyx fetches new readings while it's open (every minute or so, depending
   on the service) and keeps the last 48 hours of history on the phone, so the
   charts fill in over time. It also loads the service's recent history
   when it starts, where the service offers it.
-- *Local uploads only* (your station sending straight to Vortex on your
+- *Local uploads only* (your station sending straight to Tornyx on your
   network) needs the server or desktop app, so it isn't offered here.
 - **Keep the screen on** in settings turns a spare phone or tablet into a
   wall display.
@@ -86,7 +86,7 @@ Good to know:
 ### Weather where you are
 
 Tap **📍** at the top of the dashboard to switch between **My station** and
-**Here**; Vortex remembers your choice. *Here* shows:
+**Here**; Tornyx remembers your choice. *Here* shows:
 
 - current conditions from the nearest National Weather Service station, with
   its name and distance under the place name;
@@ -112,7 +112,7 @@ Make a key once, on a computer with Java (for example the JDK from
 [adoptium.net](https://adoptium.net/), or the one bundled with Android Studio):
 
 ```bash
-keytool -genkeypair -v -keystore vortex-release.jks -alias vortex -keyalg RSA -keysize 4096 -validity 36500 -storetype PKCS12
+keytool -genkeypair -v -keystore vortex-release.jks -alias tornyx -keyalg RSA -keysize 4096 -validity 36500 -storetype PKCS12
 ```
 
 It asks for a password (use a long one) and for names, which can be anything.
@@ -132,7 +132,7 @@ New repository secret**, and add:
 | --- | --- |
 | `ANDROID_KEYSTORE_BASE64` | the contents of `vortex-release.txt` |
 | `ANDROID_KEYSTORE_PASSWORD` | the password you chose |
-| `ANDROID_KEY_ALIAS` | `vortex` |
+| `ANDROID_KEY_ALIAS` | `tornyx` |
 
 (`ANDROID_KEY_PASSWORD` too, if the key's password differs from the
 keystore's.)
@@ -146,13 +146,13 @@ uninstalled once.
 
 ### Updates
 
-From 1.3.1, when a new version is out, Vortex shows **Vortex 1.x is
+From 1.3.1, when a new version is out, Tornyx shows **Tornyx 1.x is
 available** at the bottom of the dashboard. From 1.5.1 it checks every time
 the app opens or comes back to the screen, and every 3 hours while it stays
 open (1.3.1 to 1.5.0 checked once a day). You can also check any time in
 Settings → **App** → **Check for updates**.
-Tap **Update**: Vortex downloads it and Android asks you to confirm. The first
-time, Android asks you to allow Vortex to install apps: allow it, go back,
+Tap **Update**: Tornyx downloads it and Android asks you to confirm. The first
+time, Android asks you to allow Tornyx to install apps: allow it, go back,
 and tap **Update** again. Your settings are kept. **Later** hides the notice
 until you next open the app.
 
@@ -184,11 +184,11 @@ The APK is written to `android/app/build/outputs/apk/release/`.
 
 | Problem | Fix |
 | --- | --- |
-| "App not installed" when updating | The new APK has a different signing key. Uninstall Vortex, then install it again, and set up a signing key (above) so it doesn't happen again |
+| "App not installed" when updating | The new APK has a different signing key. Uninstall Tornyx, then install it again, and set up a signing key (above) so it doesn't happen again |
 | Dashboard says it can't reach the data, or "access denied" | Open **⚙ Settings** and check the keys. The error is shown under the station name |
 | Shows the wrong Ambient station | Settings → **Station MAC**, copied from ambientweather.net |
-| Charts are short | History builds up while Vortex is open, plus what your service provides when it starts |
+| Charts are short | History builds up while Tornyx is open, plus what your service provides when it starts |
 | Server address: **Cannot load data** | Check the address in Settings. A home address (`http://192.168…`) works only on your home Wi-Fi |
-| **Here** says the location is unavailable | Turn on Location in Android's quick settings, and allow it for Vortex (Android Settings → Apps → Vortex → Permissions), or choose a place in Vortex settings |
+| **Here** says the location is unavailable | Turn on Location in Android's quick settings, and allow it for Tornyx (Android Settings → Apps → Tornyx → Permissions), or choose a place in Tornyx settings |
 | **Here** says NWS only covers the US | The National Weather Service has no data for that spot |
 | Blank radar or map | Those load from the internet; check the connection. In the US, try Radar → *NOAA NEXRAD* |

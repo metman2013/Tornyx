@@ -1,7 +1,7 @@
-// Vortex service worker: lets the dashboard be installed as an app and shows
+// Tornyx service worker: lets the dashboard be installed as an app and shows
 // the last data it saw when the phone is offline. Always network first, so
 // it never serves stale weather while online.
-const CACHE = 'vortex-v1';
+const CACHE = 'tornyx-v1';
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(

@@ -35,7 +35,7 @@ async function main() {
     else console.log('No weather provider configured; publishing demo data');
     const { current, history } = demoDataset(now);
     const pub = publicConfig(cfg, {}, { backgrounds });
-    for (const [k, v] of Object.entries(demoConfig)) if (pub[k] === undefined || pub[k] === '' || pub[k] === 'Vortex Weather') pub[k] = v;
+    for (const [k, v] of Object.entries(demoConfig)) if (pub[k] === undefined || pub[k] === '' || pub[k] === 'Tornyx') pub[k] = v;
     await write('config.json', { ...pub, mode: 'demo', source: 'demo', generated: now });
     await write('current.json', { data: current, updated: now, source: 'demo' });
     await write('history.json', { data: history.map(slimForHistory) });

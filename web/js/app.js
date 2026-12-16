@@ -1,4 +1,4 @@
-// Vortex dashboard
+// Tornyx dashboard
 
 import { stationForecast, meanDirection } from './forecast.js';
 import { makeFormatter, compassDir, beaufort, uvInfo, pm25ToAqi, aqiInfo, comfort } from './units.js';
@@ -329,7 +329,7 @@ function renderCurrent() {
   set('strikes', fin(d.lightning_day) ? d.lightning_day : '--');
   set('strike-dist', d.lightning_day > 0 ? `Last strike ${f.fDist(d.lightning_distance)} away` : 'No strikes nearby');
 
-  document.title = `${f.fTemp(d.tempf)}${f.u.temp} · ${state.config.stationName || 'Vortex Weather'}`;
+  document.title = `${f.fTemp(d.tempf)}${f.u.temp} · ${state.config.stationName || 'Tornyx'}`;
 }
 
 function renderSun() {
@@ -421,7 +421,7 @@ function renderDay() {
   set('day-title', new Date(start + 12 * 3600e3).toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: state.tz }));
   let note = isToday ? `Midnight to ${timeStr(new Date(now))}` : 'Midnight to midnight';
   if (!s) note = 'No readings for this day yet.';
-  else if (!s.complete) note += ` · readings from ${timeStr(new Date(s.from))} only (Vortex keeps the last 48 hours of readings)`;
+  else if (!s.complete) note += ` · readings from ${timeStr(new Date(s.from))} only (Tornyx keeps the last 48 hours of readings)`;
   set('day-note', note);
 
   const box = $('day-cards');
@@ -505,7 +505,7 @@ function renderStatus() {
     // Live source down: say so, and show how old the snapshot is.
     dot.className = 'dot stale';
     set('updated', `Live data offline · report ${ago(age)}`);
-    status.title = 'The live data server can’t be reached, so this is the latest saved report. Vortex keeps retrying and switches back to live data by itself.';
+    status.title = 'The live data server can’t be reached, so this is the latest saved report. Tornyx keeps retrying and switches back to live data by itself.';
     return;
   }
   status.title = '';
@@ -652,7 +652,7 @@ async function boot() {
   const c = state.config;
   state.tz = c.timezone || undefined;
   try { if (state.tz) new Intl.DateTimeFormat([], { timeZone: state.tz }); } catch { state.tz = undefined; }
-  set('station-name', c.stationName || 'Vortex Weather');
+  set('station-name', c.stationName || 'Tornyx');
   set('station-tagline', c.tagline || '');
   if (Array.isArray(c.links) && c.links.length) {
     const fl = $('foot-links');

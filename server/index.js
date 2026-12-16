@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Vortex weather server: serves the dashboard, exposes a small JSON API,
+// Tornyx weather server: serves the dashboard, exposes a small JSON API,
 // polls a cloud weather provider and/or accepts uploads straight from the
 // station on your LAN. No npm dependencies.
 
@@ -56,7 +56,7 @@ async function stationTz() {
 
 async function siteConfig() {
   let pub = publicConfig(cfg, store.station, { backgrounds });
-  if (isDemo) for (const [k, v] of Object.entries(demoConfig)) if (pub[k] === undefined || pub[k] === '' || pub[k] === 'Vortex Weather') pub[k] = v;
+  if (isDemo) for (const [k, v] of Object.entries(demoConfig)) if (pub[k] === undefined || pub[k] === '' || pub[k] === 'Tornyx') pub[k] = v;
   if (!pub.timezone && isFinite(pub.latitude)) {
     resolvedTz ??= (await lookupTimezone(pub.latitude, pub.longitude)) || '';
     pub.timezone = resolvedTz;
@@ -331,7 +331,7 @@ export const ready = new Promise((resolve, reject) => {
   });
   server.listen(cfg.port, host, () => {
     const port = server.address().port;
-    log(`Vortex ${VERSION} listening on ${host || '*'}:${port} (source: ${sourceLabel || 'none'})`);
+    log(`Tornyx ${VERSION} listening on ${host || '*'}:${port} (source: ${sourceLabel || 'none'})`);
     if (acceptsLocal) log(`Station upload endpoint: http://<this-host>:${port}/data/report/`);
     admin.announce(port);
     resolve(port);

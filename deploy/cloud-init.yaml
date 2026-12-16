@@ -1,17 +1,17 @@
 #cloud-config
-# Vortex appliance VM. Works with Proxmox, libvirt/virt-manager, Multipass,
+# Tornyx appliance VM. Works with Proxmox, libvirt/virt-manager, Multipass,
 # LXD, or any cloud that accepts cloud-init user-data on Ubuntu/Debian.
 #
-#   multipass launch --name vortex --cloud-init deploy/cloud-init.yaml
+#   multipass launch --name tornyx --cloud-init deploy/cloud-init.yaml
 #
 # Fill in the values under write_files before booting (or edit
-# /etc/vortex/vortex.env on the VM afterwards and run: systemctl restart vortex).
+# /etc/tornyx/tornyx.env on the VM afterwards and run: systemctl restart tornyx).
 
 package_update: true
 packages: [git, nodejs, curl]
 
 write_files:
-  - path: /etc/vortex/vortex.env
+  - path: /etc/tornyx/tornyx.env
     permissions: "0640"
     content: |
       # ambient | ecowitt | wunderground | wll | vantage | weatherlink | tempest | openmeteo | local | demo
@@ -28,5 +28,5 @@ write_files:
       PORT=8080
 
 runcmd:
-  - curl -fsSL https://raw.githubusercontent.com/metman2013/Vortex/main/deploy/install.sh -o /root/vortex-install.sh
-  - bash /root/vortex-install.sh --native
+  - curl -fsSL https://raw.githubusercontent.com/metman2013/Vortex/main/deploy/install.sh -o /root/tornyx-install.sh
+  - bash /root/tornyx-install.sh --native

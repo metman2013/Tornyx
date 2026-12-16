@@ -1,4 +1,4 @@
-/* Vortex — ambient weather dashboard */
+/* Tornyx — ambient weather dashboard */
 :root {
   --hue: 190;                      /* driven by temperature in app.js */
   --night: 0;                      /* 0 = day, 1 = night */

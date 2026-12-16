@@ -1,4 +1,4 @@
-// Vortex desktop app: runs the Vortex server inside the app and shows the
+// Tornyx desktop app: runs the Tornyx server inside the app and shows the
 // dashboard in its own window, with a tray icon, a settings window and
 // optional start-with-Windows. Works on Windows, macOS and Linux.
 
@@ -12,6 +12,20 @@ import { Tunnel } from './tunnel.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = app.isPackaged ? path.join(process.resourcesPath, 'vortex') : path.join(__dirname, '..');
+// The app was called "Vortex Weather" before 1.7: keep its settings, records
+// and reports by moving that folder to the new name the first time.
+function adoptOldUserData() {
+  const cur = app.getPath('userData');
+  const old = path.join(app.getPath('appData'), 'Vortex Weather');
+  if (old === cur || !fs.existsSync(path.join(old, 'settings.json')) || fs.existsSync(path.join(cur, 'settings.json'))) return;
+  try {
+    if (fs.existsSync(cur)) fs.rmSync(cur, { recursive: true, force: true }); // only what Chromium made before this ran
+    fs.renameSync(old, cur);
+  } catch {
+    app.setPath('userData', old); // couldn't move it: keep using it where it is
+  }
+}
+adoptOldUserData();
 const USER = app.getPath('userData');
 const SETTINGS_FILE = path.join(USER, 'settings.json');
 const SECRET = /(_KEY|_SECRET|_TOKEN)$/;
@@ -20,7 +34,7 @@ const TRAY_ICON = path.join(__dirname, 'build', process.platform === 'darwin' ? 
 
 let mainWindow = null, settingsWindow = null, tray = null, port = null, quitting = false;
 let serverError = null;
-let server = null; // the Vortex server module, running in this process
+let server = null; // the Tornyx server module, running in this process
 
 // Sharing the dashboard on the internet (Cloudflare Tunnel), see tunnel.mjs.
 const tunnel = new Tunnel({
@@ -46,9 +60,9 @@ if (!app.requestSingleInstanceLock()) {
 
 // ------------------------------------------------------------- settings
 const DEFAULT_DESKTOP = { startWithSystem: false, startHidden: false, lanUploads: false, kiosk: false, mode: 'local', remoteUrl: '', autoUpdate: true, tunnel: 'off', publicUrl: '' };
-let remote = null; // URL of the Vortex server or website shown instead of running one here
+let remote = null; // URL of the Tornyx server or website shown instead of running one here
 
-/** The site root for "my Vortex server or website" (e.g. https://vortex.kd2yfy.net/), or null. */
+/** The site root for "my Tornyx server or website" (e.g. https://vortex.kd2yfy.net/), or null. */
 function remoteRoot(desktop) {
   if (desktop.mode !== 'remote' || !desktop.remoteUrl) return null;
   try {
@@ -135,7 +149,7 @@ function guardNavigation(win) {
 function createMain(settings) {
   mainWindow = new BrowserWindow({
     width: 1440, height: 920, minWidth: 420, minHeight: 500,
-    backgroundColor: '#0a1020', title: 'Vortex Weather', icon: ICON,
+    backgroundColor: '#0a1020', title: 'Tornyx Weather Dashboard', icon: ICON,
     autoHideMenuBar: true, show: false,
     fullscreen: settings.desktop.kiosk,
     webPreferences: { contextIsolation: true, sandbox: true },
@@ -154,13 +168,13 @@ function createMain(settings) {
   mainWindow.once('ready-to-show', () => {
     if (!(settings.desktop.startHidden || process.argv.includes('--hidden'))) mainWindow.show();
   });
-  // Closing the window keeps Vortex running in the tray (so station uploads keep arriving).
+  // Closing the window keeps Tornyx running in the tray (so station uploads keep arriving).
   mainWindow.on('close', (e) => {
     if (quitting) return;
     e.preventDefault();
     mainWindow.hide();
     if (!app.trayHintShown && tray && process.platform === 'win32') {
-      tray.displayBalloon({ title: 'Vortex is still running', content: 'Vortex keeps running in the system tray. Right-click the icon to quit.', iconType: 'info' });
+      tray.displayBalloon({ title: 'Tornyx is still running', content: 'Tornyx keeps running in the system tray. Right-click the icon to quit.', iconType: 'info' });
       app.trayHintShown = true;
     }
   });
@@ -176,7 +190,7 @@ function showMain() {
 function openSettings() {
   if (settingsWindow) { settingsWindow.focus(); return; }
   settingsWindow = new BrowserWindow({
-    width: 760, height: 860, minWidth: 560, title: 'Vortex Settings', icon: ICON,
+    width: 760, height: 860, minWidth: 560, title: 'Tornyx Settings', icon: ICON,
     backgroundColor: '#0a1020', autoHideMenuBar: true, parent: mainWindow?.isVisible() ? mainWindow : undefined,
     webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, sandbox: true },
   });
@@ -202,19 +216,19 @@ function buildMenus(settings) {
     { label: 'Open NOAA reports folder', click: openReports },
     { label: `Check for updates… (version ${app.getVersion()})`, click: () => checkForUpdates(true) },
     { type: 'separator' },
-    { label: 'Quit Vortex', accelerator: 'CmdOrCtrl+Q', click: () => { quitting = true; app.quit(); } },
+    { label: 'Quit Tornyx', accelerator: 'CmdOrCtrl+Q', click: () => { quitting = true; app.quit(); } },
   ];
-  Menu.setApplicationMenu(Menu.buildFromTemplate([{ label: 'Vortex', submenu: items }]));
+  Menu.setApplicationMenu(Menu.buildFromTemplate([{ label: 'Tornyx', submenu: items }]));
   if (tray) { tray.setContextMenu(Menu.buildFromTemplate(items)); return; } // rebuilt when the public link changes
   const img = nativeImage.createFromPath(TRAY_ICON).resize({ width: 16, height: 16 });
   tray = new Tray(img);
-  tray.setToolTip('Vortex Weather');
+  tray.setToolTip('Tornyx');
   tray.setContextMenu(Menu.buildFromTemplate(items));
   tray.on('click', showMain);
-  if (settings.desktop.lanUploads && !remote) tray.setToolTip(`Vortex Weather · station uploads on port ${port}`);
+  if (settings.desktop.lanUploads && !remote) tray.setToolTip(`Tornyx · station uploads on port ${port}`);
 }
 
-// Where the data is: the local server, a Vortex server, or a website's live
+// Where the data is: the local server, a Tornyx server, or a website's live
 // server (named in its env.js) with its own snapshot as the fallback.
 let remoteApis = null;
 async function apiBases() {
@@ -240,7 +254,7 @@ async function updateTray() {
     const t = j?.data?.tempf;
     if (tray && Number.isFinite(t)) {
       const metric = (loadSettings().env.UNITS || 'imperial') === 'metric';
-      tray.setToolTip(`Vortex Weather · ${metric ? Math.round((t - 32) * 5 / 9) + '°C' : Math.round(t) + '°F'}`);
+      tray.setToolTip(`Tornyx · ${metric ? Math.round((t - 32) * 5 / 9) + '°C' : Math.round(t) + '°F'}`);
     }
   } catch { /* server not ready yet */ }
 }
@@ -255,7 +269,7 @@ ipcMain.handle('settings:save', async (_e, data) => {
   applyLoginItem(data.desktop || {});
   const { response } = await dialog.showMessageBox(settingsWindow, {
     type: 'info', buttons: ['Restart now', 'Later'], defaultId: 0,
-    message: 'Settings saved', detail: 'Vortex needs to restart to use the new settings.',
+    message: 'Settings saved', detail: 'Tornyx needs to restart to use the new settings.',
   });
   if (response === 0) { quitting = true; app.relaunch({ args: process.argv.slice(1).filter((a) => a !== '--hidden') }); app.exit(0); }
   return true;
@@ -341,7 +355,7 @@ app.whenReady().then(async () => {
     if (!remote) port = await startServer(settings);
   } catch (e) {
     serverError = e.message;
-    dialog.showErrorBox('Vortex could not start', `${e.message}\n\nCheck the port and station settings.`);
+    dialog.showErrorBox('Tornyx could not start', `${e.message}\n\nCheck the port and station settings.`);
     openSettings();
     return;
   }

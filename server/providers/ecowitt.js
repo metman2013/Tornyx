@@ -6,7 +6,7 @@ import { normalizeRecord } from '../lib/normalize.js';
 import { kmToMi, clean } from '../lib/convert.js';
 
 const BASE = 'https://api.ecowitt.net/api/v3/device';
-// Ask for imperial units so values land in Vortex's canonical units.
+// Ask for imperial units so values land in Tornyx's canonical units.
 const UNITS = { temp_unitid: 2, pressure_unitid: 4, wind_speed_unitid: 9, rainfall_unitid: 13, solar_irradiance_unitid: 16 };
 
 // Ecowitt path -> canonical field

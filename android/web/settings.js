@@ -1,4 +1,4 @@
-// Vortex for Android: settings screen. Same choices as the desktop app,
+// Tornyx for Android: settings screen. Same choices as the desktop app,
 // minus what a phone can't do (station uploads on the network, port, tray).
 const PROVIDERS = Object.fromEntries(Object.entries(window.VORTEX_PROVIDERS).filter(([id]) => id !== 'local' && id !== 'vantage'));
 const bridge = window.VortexAndroid;
@@ -105,7 +105,7 @@ async function findPlace() {
 
 function validate({ env, android }) {
   if (android.connect === 'server') {
-    if (!android.serverUrl) return 'Enter the address of your Vortex server or website.';
+    if (!android.serverUrl) return 'Enter the address of your Tornyx server or website.';
     try { const u = new URL(/^https?:\/\//i.test(android.serverUrl) ? android.serverUrl : `http://${android.serverUrl}`); if (!u.hostname) throw 0; } catch { return 'That server address doesn’t look right. Example: http://192.168.1.20:8080'; }
     return null;
   }

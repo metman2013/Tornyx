@@ -1,5 +1,5 @@
-// Vortex for Android, "my Vortex server or website" mode: the data comes from
-// a Vortex server (e.g. http://192.168.1.20:8082) or a Vortex website (e.g.
+// Tornyx for Android, "my Tornyx server or website" mode: the data comes from
+// a Tornyx server (e.g. http://192.168.1.20:8082) or a Tornyx website (e.g.
 // https://vortex.kd2yfy.net). The app fetches it itself, so the server's
 // CORS_ORIGIN setting doesn't matter.
 //
@@ -34,7 +34,7 @@ export function create(address) {
   let fallbackBase = null;
   let fallback = false;
 
-  // A Pages site says where its live data is in env.js; a Vortex server doesn't.
+  // A Pages site says where its live data is in env.js; a Tornyx server doesn't.
   const ready = (async () => {
     try {
       const js = await get(new URL('env.js', root).href, { timeout: 10_000, text: true });
@@ -48,7 +48,7 @@ export function create(address) {
           fallbackBase = snapshotBase;
         }
       }
-    } catch { /* no env.js: a plain Vortex server */ }
+    } catch { /* no env.js: a plain Tornyx server */ }
   })();
 
   async function api(name) {

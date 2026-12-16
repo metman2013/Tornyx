@@ -4,7 +4,7 @@
 export async function getJSON(url, { headers = {}, label = 'API', timeout = 15000 } = {}) {
   let res;
   try {
-    res = await fetch(url, { headers: { accept: 'application/json', 'user-agent': 'Vortex-Weather (+https://github.com/metman2013/Vortex)', ...headers }, signal: AbortSignal.timeout(timeout) });
+    res = await fetch(url, { headers: { accept: 'application/json', 'user-agent': 'Tornyx (+https://github.com/metman2013/Vortex)', ...headers }, signal: AbortSignal.timeout(timeout) });
   } catch (e) {
     throw new Error(`${label}: network error (${e.name === 'TimeoutError' ? 'timeout' : e.message})`);
   }

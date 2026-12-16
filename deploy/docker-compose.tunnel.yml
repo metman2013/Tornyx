@@ -1,4 +1,4 @@
-# Vortex + Cloudflare Tunnel: live data for your GitHub Pages site, served
+# Tornyx + Cloudflare Tunnel: live data for your GitHub Pages site, served
 # from home without opening any ports on your router.
 # Step-by-step guide: docs/live-data-cloudflare-tunnel.md
 #
@@ -13,14 +13,14 @@
 # Keep TUNNEL_TOKEN and the Ambient keys out of git: they are passwords.
 
 services:
-  vortex:
-    image: ghcr.io/metman2013/vortex:${VORTEX_TAG:-latest}
-    container_name: vortex
+  tornyx:
+    image: ghcr.io/metman2013/tornyx:${TORNYX_TAG:-latest}
+    container_name: tornyx
     restart: unless-stopped
     # The dashboard on your home network at http://<docker-host>:8080.
-    # The tunnel doesn't need this; remove it to keep Vortex off the LAN too.
+    # The tunnel doesn't need this; remove it to keep Tornyx off the LAN too.
     ports:
-      - "${VORTEX_PORT:-8080}:8080"
+      - "${TORNYX_PORT:-8080}:8080"
     volumes:
       - vortex-data:/data
     environment:
@@ -56,16 +56,17 @@ services:
       org.opencontainers.image.source: https://github.com/metman2013/Vortex
 
   # Makes an outgoing connection to Cloudflare; Cloudflare sends requests for
-  # your public hostname (e.g. vortex-api.kd2yfy.net) down it to http://vortex:8080.
+  # your public hostname (e.g. vortex-api.kd2yfy.net) down it to http://tornyx:8080.
   cloudflared:
     image: cloudflare/cloudflared:latest
-    container_name: vortex-tunnel
+    container_name: tornyx-tunnel
     restart: unless-stopped
     command: tunnel --no-autoupdate run
     environment:
       TUNNEL_TOKEN: ${TUNNEL_TOKEN:?Set TUNNEL_TOKEN to the token Cloudflare shows when you create the tunnel}
     depends_on:
-      - vortex
+      - tornyx
 
 volumes:
+  # Named from before the rename (Vortex): keep it, it holds your records.
   vortex-data:

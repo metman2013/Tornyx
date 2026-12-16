@@ -1,4 +1,4 @@
-// Vortex for Android, "where I am" mode: weather for the phone's location (or
+// Tornyx for Android, "where I am" mode: weather for the phone's location (or
 // a place chosen in Settings) from the US National Weather Service: the
 // latest observation from the nearest NWS station, its last day of
 // observations for the charts, and (in the dashboard) NWS forecast, alerts
@@ -35,7 +35,7 @@ function val(q, want) {
 const r1 = (n) => (n === undefined ? undefined : Math.round(n * 10) / 10);
 const r2 = (n) => (n === undefined ? undefined : Math.round(n * 100) / 100);
 
-/** One NWS observation as a Vortex record (Ambient field names, imperial units). */
+/** One NWS observation as a Tornyx record (Ambient field names, imperial units). */
 export function toRecord(p) {
   const tempf = r1(val(p.temperature, 'F'));
   const feels = val(p.heatIndex, 'F') ?? val(p.windChill, 'F');
@@ -82,7 +82,7 @@ export function create({ place, gps, env = {}, version }) {
         const last = JSON.parse(localStorage.getItem(LAST_SPOT) || 'null');
         if (last) return { ...last, stale: e.message };
         if (place) return place;
-        throw new Error(`${e.message}. Allow location for Vortex, or choose a place in Settings.`);
+        throw new Error(`${e.message}. Allow location for Tornyx, or choose a place in Settings.`);
       }
     }
     return place;

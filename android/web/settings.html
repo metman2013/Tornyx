@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; connect-src 'self' https://geocoding-api.open-meteo.com">
-  <title>Vortex Settings</title>
+  <title>Tornyx Settings</title>
   <link rel="stylesheet" href="settings.css">
   <link rel="stylesheet" href="settings-android.css">
 </head>
@@ -12,13 +12,13 @@
   <header>
     <img src="icons/icon-192.png" alt="" width="44" height="44">
     <div>
-      <h1>Vortex settings</h1>
+      <h1>Tornyx settings</h1>
       <p class="muted" id="version"></p>
     </div>
   </header>
 
   <div id="first-run" class="note" hidden>
-    <strong>Welcome!</strong> Vortex is showing demo data. Choose your weather station below, or pick
+    <strong>Welcome!</strong> Tornyx is showing demo data. Choose your weather station below, or pick
     “No station” to use forecast-model data for your location.
   </div>
   <div id="error" class="note error" hidden></div>
@@ -29,7 +29,7 @@
       <label>Get my station’s data
         <select name="android.connect" id="connect">
           <option value="device">On this phone, from the station’s cloud service</option>
-          <option value="server">From my Vortex server or website</option>
+          <option value="server">From my Tornyx server or website</option>
           <option value="none">No station: just the weather where I am</option>
         </select>
       </label>
@@ -46,8 +46,8 @@
         <label>Server or website address
           <input name="android.serverUrl" id="server-url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://vortex.kd2yfy.net">
         </label>
-        <p class="help">Your Vortex server at home, like <code>http://192.168.1.20:8080</code> (works on your Wi-Fi),
-          or a Vortex website, like <code>https://vortex.kd2yfy.net</code> (works anywhere). A website shows its live
+        <p class="help">Your Tornyx server at home, like <code>http://192.168.1.20:8080</code> (works on your Wi-Fi),
+          or a Tornyx website, like <code>https://vortex.kd2yfy.net</code> (works anywhere). A website shows its live
           data, or its last saved report while the live server is down. No keys are needed on this phone.</p>
       </fieldset>
     </section>
@@ -112,8 +112,8 @@
 
     <section>
       <h2>App</h2>
-      <label class="check"><input type="checkbox" name="android.keepScreenOn"> Keep the screen on while Vortex is open (wall tablet)</label>
-      <p class="help">Your keys are stored only on this phone, in Vortex’s private app storage. Vortex checks for a new version every time it opens.</p>
+      <label class="check"><input type="checkbox" name="android.keepScreenOn"> Keep the screen on while Tornyx is open (wall tablet)</label>
+      <p class="help">Your keys are stored only on this phone, in Tornyx’s private app storage. Tornyx checks for a new version every time it opens.</p>
       <div class="update-row">
         <button type="button" id="check-update" class="secondary">Check for updates</button>
         <span id="update-status" class="help" role="status"></span>

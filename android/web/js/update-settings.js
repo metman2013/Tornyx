@@ -1,4 +1,4 @@
-// Vortex for Android: the "Check for updates" button in Settings.
+// Tornyx for Android: the "Check for updates" button in Settings.
 import { latestRelease, install, canCheck } from './updates.js';
 import { settings } from './native.js'; // also sends the GitHub request through the app
 
@@ -16,7 +16,7 @@ btn.addEventListener('click', async () => {
       else {
         btn.disabled = false;
         out.textContent = state === 'permission'
-          ? 'Allow Vortex to install apps on the screen that opened, then come back and tap Update again.'
+          ? 'Allow Tornyx to install apps on the screen that opened, then come back and tap Update again.'
           : `The update didn’t install: ${message || 'unknown error'}. Tap Update to try again.`;
       }
     });
@@ -31,7 +31,7 @@ btn.addEventListener('click', async () => {
       release = r.release;
       btn.textContent = `Update to ${r.version}`;
       btn.classList.remove('secondary');
-      out.textContent = `Vortex ${r.version} is available. You have ${settings.version}.`;
+      out.textContent = `Tornyx ${r.version} is available. You have ${settings.version}.`;
     } else {
       out.textContent = `You have the latest version (${settings.version}).`;
     }

@@ -314,7 +314,7 @@ export function createRecordsView({ getJSON, state, $ }) {
     if (state.view !== view) return; // moved on while loading
     if (!d || !d.list.length) {
       head({ label: { month: 'Month', year: 'Year', records: 'Records', trends: 'Trends', noaa: 'NOAA report' }[view], title: 'No daily records yet' });
-      body.innerHTML = `<section class="card rec-empty"><p>${d ? 'Vortex saves a summary of every day. The first one appears after the station has reported for a while; with Ambient Weather, past days are filled in from its archive in the background.' : 'Daily records come from your own station: they’re kept by the Vortex server, the desktop app, and the Android app’s “My station” mode.'}</p></section>`;
+      body.innerHTML = `<section class="card rec-empty"><p>${d ? 'Tornyx saves a summary of every day. The first one appears after the station has reported for a while; with Ambient Weather, past days are filled in from its archive in the background.' : 'Daily records come from your own station: they’re kept by the Tornyx server, the desktop app, and the Android app’s “My station” mode.'}</p></section>`;
       return;
     }
     const out = VIEWS[view](d, arg) || '';

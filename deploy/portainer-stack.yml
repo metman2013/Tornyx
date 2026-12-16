@@ -1,4 +1,4 @@
-# Vortex: Portainer stack
+# Tornyx: Portainer stack
 #
 # Portainer -> Stacks -> Add stack
 #   - Web editor: paste this file, or
@@ -10,22 +10,22 @@
 #
 # The image is published to GitHub Container Registry by the Docker workflow.
 # If the repository is private, either make the package public (GitHub ->
-# your profile -> Packages -> vortex -> Package settings -> Change visibility)
+# your profile -> Packages -> tornyx -> Package settings -> Change visibility)
 # or add ghcr.io as a registry in Portainer (Registries -> Add registry ->
 # Custom, URL ghcr.io, your GitHub username, and a token with read:packages).
 
 services:
-  vortex:
-    image: ghcr.io/metman2013/vortex:${VORTEX_TAG:-latest}
-    container_name: vortex
+  tornyx:
+    image: ghcr.io/metman2013/tornyx:${TORNYX_TAG:-latest}
+    container_name: tornyx
     restart: unless-stopped
     ports:
-      - "${VORTEX_PORT:-8080}:8080"
+      - "${TORNYX_PORT:-8080}:8080"
     volumes:
       - vortex-data:/data
       # Custom background photos (rain.jpg, clear-night.jpg, ...). Create the
       # folder on the Docker host first, then uncomment:
-      # - /opt/vortex/backgrounds:/data/backgrounds:ro
+      # - /opt/tornyx/backgrounds:/data/backgrounds:ro
     # A Davis data logger on USB (VANTAGE_PORT=/dev/ttyUSB0): uncomment, and
     # use the group number that owns the port (ls -ln /dev/ttyUSB0 on the host).
     # devices:
@@ -88,4 +88,5 @@ services:
       org.opencontainers.image.source: https://github.com/metman2013/Vortex
 
 volumes:
+  # Named from before the rename (Vortex): keep it, it holds your records.
   vortex-data:

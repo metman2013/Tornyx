@@ -54,7 +54,7 @@ export function publicConfig(cfg, info = {}, extra = {}) {
   info = info || {};
   if (p.latitude === undefined && isFinite(info.latitude)) p.latitude = Number(info.latitude);
   if (p.longitude === undefined && isFinite(info.longitude)) p.longitude = Number(info.longitude);
-  if (!p.stationName) p.stationName = info.name || 'Vortex Weather';
+  if (!p.stationName) p.stationName = info.name || 'Tornyx';
   if (!p.tagline && info.location) p.tagline = info.location;
   if (!p.timezone && info.timezone) p.timezone = info.timezone;
   if (p.elevation === undefined && isFinite(info.elevation)) p.elevation = Math.round(info.elevation);
