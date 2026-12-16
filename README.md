@@ -128,6 +128,10 @@ uploads, no port forwarding. See [the desktop guide](docs/install-desktop.md#5-p
    `Cumulus.ini`, and fills the Month, Year, Records and Trends views with
    every day Cumulus recorded. Cumulus's files aren't changed. (Docker or VM
    server instead? The same import is on its [settings page](#first-time-setup).)
+6. **NOAA reports** carry on too: Vortex writes the same monthly and yearly
+   text summaries Cumulus does (`NOAAMO1226.txt`, `NOAAYR2026.txt`), for every
+   month and year it has records for, imported ones included. Tray menu →
+   *Open NOAA reports folder*, or on the dashboard: *Month* or *Year* → **NOAA**.
 
 You can run Vortex next to Cumulus while you try it, except that **only one
 program can talk to a Davis data logger at a time**: close Cumulus before
@@ -154,6 +158,7 @@ Vortex reads the logger.
 - **Sun & Moon**: dawn, sunrise, sunset, dusk, day length and daylight (and how it changed since yesterday), the sun's place on its arc, moonrise, moonset, phase, illumination, next full and new moon
 - **Today and Yesterday** views: highs and lows with their times, averages, wind, rain and sun for each day
 - **Daily records**: a summary of every day, kept for good (`DATA_DIR/daily.json`), with **Month**, **Year**, **Records** (all time, per year, per calendar month) and **Trends** views. With Ambient Weather, past days are filled in from its archive in the background, as far back as it goes (`DAILY_BACKFILL=false` turns that off)
+- **NOAA reports**: the classic NOAA-style monthly and yearly climatological summaries (plain text, the layout Cumulus, WeeWX and Davis WeatherLink use), built from the daily records. On the dashboard: *Month* or *Year* → **NOAA** (view, download). The server also keeps them as files in `DATA_DIR/reports` with Cumulus's names (`NOAAMO1226.txt`, `NOAAYR2026.txt`), rewritten every 10 minutes, and serves them at `/reports/NOAAMO1226.txt` for links from another web site. Units follow `UNITS`; `NOAA_REPORTS=false` stops the files
 - **Settings page on the server** (`/admin/`): change the station, keys, display, camera and more from a browser, then it restarts itself to apply them. Home network only (never through the tunnel); password optional
 - **Share it on the internet from the desktop app**: a built-in Cloudflare Tunnel gives a free quick link, or your own address with a free Cloudflare account. No web host or port forwarding
 - **Live camera** (optional, off by default): a YouTube live stream on the dashboard (`CAMERA_ENABLED`, `CAMERA_URL`)

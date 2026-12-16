@@ -364,6 +364,9 @@ body.bg-weather .forecast-line { text-shadow: 0 1px 8px #000a; }
 .rec-controls select.pill option { color: #0b1220; }
 .rec-controls .seg { display: flex; gap: 6px; flex-wrap: wrap; }
 .rec-controls .seg .tab { text-decoration: none; }
+.noaa-card { grid-column: 1 / -1; padding: 0; overflow: hidden; }
+.noaa-text { margin: 0; padding: 18px 20px; overflow-x: auto; font: 13px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; white-space: pre; tab-size: 8; }
+@media (max-width: 720px) { .noaa-text { font-size: 11px; padding: 12px; } }
 .partial-key { opacity: .55; }
 .rec-body { grid-column: span 12; display: grid; align-items: start; gap: var(--gap); grid-template-columns: repeat(12, minmax(0, 1fr)); }
 .rec-body > * { grid-column: 1 / -1; min-width: 0; }

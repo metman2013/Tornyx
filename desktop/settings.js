@@ -220,6 +220,7 @@ async function save(data) {
   form.PORT.addEventListener('input', renderTunnel);
   window.vortex.onTunnelStatus((s) => { state.tunnel = s; renderTunnelStatus(s); });
   $('#cu-pick').addEventListener('click', pickCumulus);
+  $('#open-reports').addEventListener('click', () => window.vortex.openReports());
   $('#cu-import').addEventListener('click', importCumulus);
   window.vortex.onCumulusProgress?.(cuProgress);
   // Importing needs Vortex's own server running here, with the saved settings.

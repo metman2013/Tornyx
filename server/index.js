@@ -12,6 +12,7 @@ import { loadConfig, publicConfig } from './lib/config.js';
 import { normalizeRecord } from './lib/normalize.js';
 import { Store } from './lib/store.js';
 import { DailyStore } from './lib/daily.js';
+import { ReportWriter } from './lib/reports.js';
 import { demoDays } from './lib/demo.js';
 import { createAdmin } from './lib/admin.js';
 import { findBackgrounds, lookupTimezone } from './lib/site.js';
@@ -138,13 +139,29 @@ setInterval(async () => {
   store.save().catch((e) => log('[store] save failed:', e.message));
   await updateDaily();
   if (!isDemo) daily.save().catch((e) => log('[daily] save failed:', e.message));
+  if (Date.now() - reportsAt >= 10 * 60e3) writeReports();
 }, 60_000).unref();
+
+// NOAA-style monthly and yearly reports in DATA_DIR/reports, as Cumulus writes
+// them (NOAAMO1226.txt, NOAAYR2026.txt). NOAA_REPORTS=false turns them off.
+const reports = new ReportWriter({ dataDir: cfg.dataDir, log });
+const reportsOn = !isDemo && !/^(0|false|no|off)$/i.test(process.env.NOAA_REPORTS || '');
+let reportsAt = 0;
+async function writeReports() {
+  if (!reportsOn) return;
+  reportsAt = Date.now();
+  try {
+    const c = await siteConfig();
+    await reports.update({ days: daily.days, units: c.units, tz: c.timezone || undefined, name: c.stationName, location: c.tagline, latitude: c.latitude, longitude: c.longitude });
+  } catch (e) { log('[reports] failed:', e.message); }
+}
+setTimeout(writeReports, 15_000).unref();
 
 // ---------------------------------------------------------------- imported history
 /** Adds days from another program's history (Cumulus); used by the settings page and the desktop app. */
 export async function importDays(days) {
   const n = daily.importDays(days);
-  if (n) { await daily.save(); log(`[daily] imported ${n} day(s)`); }
+  if (n) { await daily.save(); log(`[daily] imported ${n} day(s)`); writeReports(); }
   return n;
 }
 /** The station's time zone, for importers. */
@@ -276,6 +293,15 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'Method not allowed');
+    // NOAA reports written to DATA_DIR/reports (for links from other web pages).
+    if (p.startsWith('/reports/')) {
+      const file = reports.file(p.slice(9));
+      try {
+        if (!file) throw new Error('no');
+        const text = await fs.readFile(file);
+        return send(res, 200, req.method === 'HEAD' ? undefined : text, { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=300', 'access-control-allow-origin': cfg.corsOrigin });
+      } catch { return send(res, 404, 'Not found', { 'content-type': 'text/plain' }); }
+    }
     // Custom background photos may also live in DATA_DIR/backgrounds (e.g. a Docker volume).
     if (p.startsWith('/backgrounds/')) {
       try { await fs.access(path.join(BG_DIR, decodeURIComponent(p.slice(13)))); return serveStatic(req, res, p.slice(12), BG_DIR); } catch { /* fall through to web/ */ }
