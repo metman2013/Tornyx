@@ -1,6 +1,6 @@
 // Vortex for Android: settings screen. Same choices as the desktop app,
 // minus what a phone can't do (station uploads on the network, port, tray).
-const PROVIDERS = Object.fromEntries(Object.entries(window.VORTEX_PROVIDERS).filter(([id]) => id !== 'local'));
+const PROVIDERS = Object.fromEntries(Object.entries(window.VORTEX_PROVIDERS).filter(([id]) => id !== 'local' && id !== 'vantage'));
 const bridge = window.VortexAndroid;
 const $ = (s) => document.querySelector(s);
 const form = $('#form');

@@ -59,6 +59,20 @@
       </label>
     </section>
 
+    <section class="local-only" id="cumulus">
+      <h2>Import Cumulus history</h2>
+      <p class="help">Coming from Cumulus (1 or MX)? Bring its records over: every day it logged, with its highs, lows and rain,
+        for the Month, Year, Records and Trends views. Days Vortex recorded itself are kept. Cumulus’s files aren’t changed.</p>
+      <p><button type="button" id="cu-pick" class="secondary">Choose Cumulus folder…</button></p>
+      <div id="cu-found" hidden>
+        <p id="cu-summary"></p>
+        <p class="help">Units Cumulus used (read from <code>Cumulus.ini</code> when it’s there; check them):</p>
+        <div class="grid2" id="cu-units"></div>
+        <p><button type="button" id="cu-import">Import</button></p>
+      </div>
+      <p class="help" id="cu-progress" hidden></p>
+    </section>
+
     <section class="local-only">
       <h2>Share on the internet</h2>
       <label>Let people see this dashboard from anywhere

@@ -8,5 +8,9 @@ contextBridge.exposeInMainWorld('vortex', {
   openBackgrounds: () => ipcRenderer.invoke('open-data-folder'),
   checkForUpdates: () => ipcRenderer.invoke('check-updates'),
   copyText: (text) => ipcRenderer.invoke('copy-text', text),
+  serialPorts: () => ipcRenderer.invoke('serial:list'),
+  pickCumulus: () => ipcRenderer.invoke('cumulus:pick'),
+  importCumulus: (units) => ipcRenderer.invoke('cumulus:import', units),
+  onCumulusProgress: (fn) => ipcRenderer.on('cumulus:progress', (_e, msg) => fn(msg)),
   onTunnelStatus: (fn) => ipcRenderer.on('tunnel:status', (_e, s) => fn(s)),
 });

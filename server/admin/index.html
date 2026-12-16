@@ -148,9 +148,30 @@
         </div>
       </section>
     </form>
+
+    <section id="cumulus">
+      <h2>Import Cumulus history</h2>
+      <p class="help">Bring your daily records over from Cumulus (Cumulus 1 or MX): highs, lows and rain for every day it logged,
+        shown in the Month, Year, Records and Trends views. Choose your Cumulus folder (the one with <code>Cumulus.ini</code>
+        and the <code>data</code> folder in it), or select the files from its <code>data</code> folder: the monthly logs
+        (<code>Jan24log.txt</code>, …) and <code>dayfile.txt</code>, plus <code>Cumulus.ini</code> for its units.
+        The files are read in this browser; only the daily summaries are sent to Vortex. Days Vortex recorded itself are kept.</p>
+      <div class="row">
+        <label class="button secondary">Choose Cumulus folder… <input type="file" id="cu-folder" webkitdirectory hidden></label>
+        <label class="button secondary">Choose files… <input type="file" id="cu-files" multiple accept=".txt,.ini" hidden></label>
+      </div>
+      <div id="cu-found" hidden>
+        <p id="cu-summary"></p>
+        <p class="help">Units Cumulus used (from <code>Cumulus.ini</code> where it was included; check them):</p>
+        <div class="grid2" id="cu-units"></div>
+        <div class="row"><button type="button" id="cu-import">Import</button></div>
+      </div>
+      <p class="help" id="cu-progress" hidden></p>
+    </section>
   </div>
 
   <script src="settings-providers.js"></script>
   <script src="admin.js"></script>
+  <script type="module" src="import.js"></script>
 </body>
 </html>

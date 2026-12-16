@@ -84,6 +84,7 @@ After that, on its own:
 - **Daily records:** with Ambient Weather, past days are fetched from its
   archive in the background, as far back as it goes, for the Month, Year,
   Records and Trends views. Other stations build their records day by day.
+  Coming from Cumulus? Import its history on the settings page (*Import Cumulus history*).
 - **Forecast line:** appears at the top once there are 3 hours of pressure readings.
 
 Next steps, if you want them:
@@ -121,22 +122,25 @@ uploads, no port forwarding. See [the desktop guide](docs/install-desktop.md#5-p
    address* for a permanent `https://weather.yourdomain` (steps in Settings).
 4. Tick *Start Vortex when I sign in*, like Cumulus running on the station PC.
 
-You can run Vortex next to Cumulus while you try it: they don't interfere.
+5. **Bring your history over:** Settings → *Import Cumulus history* → choose
+   the Cumulus folder (the one with `Cumulus.ini` and `data` in it). Vortex
+   reads the monthly logs and `dayfile.txt`, takes the units from
+   `Cumulus.ini`, and fills the Month, Year, Records and Trends views with
+   every day Cumulus recorded. Cumulus's files aren't changed. (Docker or VM
+   server instead? The same import is on its [settings page](#first-time-setup).)
 
-**The one real difference:** Cumulus talks to the console over its USB or
-serial cable. Vortex reads the station over the network instead:
+You can run Vortex next to Cumulus while you try it, except that **only one
+program can talk to a Davis data logger at a time**: close Cumulus before
+Vortex reads the logger.
 
 | Your station | In Vortex |
 | --- | --- |
+| **Davis Vantage Pro2 / Vue with a data logger on the PC** (USB or serial, as Cumulus uses it) | *Davis Vantage console with a data logger*, port `COM3` or whichever the Settings window finds ([details](#davis-vantage-pro2-and-vantage-vue)) |
 | Davis Vantage Pro2 / Vue with a **WeatherLink Live** | *Davis WeatherLink Live on my network*, its IP address ([details](#davis-vantage-pro2-and-vantage-vue)) |
 | Davis with a WeatherLink Console, or a logger uploading to weatherlink.com | *Davis WeatherLink.com cloud* |
 | Ecowitt, Ambient, Froggit and other Wi-Fi consoles and gateways | their cloud, or *Local uploads* straight to the PC |
 | Anything uploading to Weather Underground | *Weather Underground* |
-| A console that only has a USB or serial cable (Davis data logger on the PC, older Fine Offset/WH1080 USB consoles) | Not read directly yet. Let software that can send the Weather Underground protocol to a server you choose (WeeWX, Meteobridge) read it and upload to Vortex ([local uploads](#local-uploads-no-cloud)), or add a network gateway such as a WeatherLink Live |
-
-Your Cumulus history (`data\dayfile.txt`, the monthly logs) isn't imported
-yet: Vortex's own records start the day you start it, plus whatever your
-station's cloud still has (Ambient's archive is fetched automatically).
+| Older USB consoles (Fine Offset / WH1080 and similar) | Not read directly. Let software that can send the Weather Underground protocol to a server you choose (WeeWX, Meteobridge) read it and upload to Vortex ([local uploads](#local-uploads-no-cloud)) |
 
 ## What's on the screen
 
@@ -172,6 +176,7 @@ Set `DATA_SOURCE` (or just fill in one provider's keys and it's picked automatic
 | `ecowitt` | Ecowitt and Fine Offset rebrands (Froggit, Sainlogic, Misol…) | Application key, API key and MAC from [ecowitt.net](https://www.ecowitt.net) | 24 h |
 | `wunderground` | **Any brand that uploads to Weather Underground** (AcuRite, La Crosse, Davis, WeeWX, Meteobridge…) | Free PWS API key from [wunderground.com/member/api-keys](https://www.wunderground.com/member/api-keys) + station ID | 24 h |
 | `wll` | **Davis Vantage Pro2 / Vue with a WeatherLink Live**, read on your own network ([details](#davis-vantage-pro2-and-vantage-vue)) | `WLL_HOST`: the WeatherLink Live's IP address. No account, no subscription | builds up as it runs |
+| `vantage` | **Davis Vantage Pro2 / Vue / Pro with a data logger** (USB, serial or WeatherLink IP), read directly like Cumulus does ([details](#davis-vantage-pro2-and-vantage-vue)) | `VANTAGE_PORT`: `COM3`, `/dev/ttyUSB0` or the IP logger's address | last day from the logger |
 | `weatherlink` | Davis Vantage Pro2 / Vue via WeatherLink Live, Console or EnviroMonitor, through weatherlink.com | v2 API key + secret from [weatherlink.com](https://www.weatherlink.com/account) (station ID only if you have several) | 24 h with WeatherLink Pro |
 | `tempest` | WeatherFlow Tempest | Personal access token from [tempestwx.com/settings/tokens](https://tempestwx.com/settings/tokens) + station ID | 24 h |
 | `openmeteo` | **No station needed**: model data for any location | `LATITUDE` and `LONGITUDE` | 24 h |
@@ -185,6 +190,7 @@ it depends on what's attached to it. Pick the first row that matches:
 
 | You have | Use | Updates | Notes |
 | --- | --- | --- | --- |
+| **A data logger** in the console: USB (6510USB) or serial (6510SER), the way Cumulus and WeeWX read it, or a **WeatherLink IP** logger (6555) | `DATA_SOURCE=vantage`, `VANTAGE_PORT=COM3` / `/dev/ttyUSB0` / the IP logger's address | every 10 s | No cloud. Fills in the last day from the logger's memory on start. Windows: the desktop app. Linux, Raspberry Pi or Docker: the server (see below). One program at a time can use the logger. |
 | **WeatherLink Live** (6100, the small white box) | `DATA_SOURCE=wll`, `WLL_HOST=<its IP>` | every 15 s (30 s in the Android app) | Best option. Read straight off your network: no account, no keys, keeps working when the internet doesn't. Vortex must run on the same network (server, VM, Docker, desktop app, or the Android app on your home Wi-Fi), so not GitHub Pages on its own. |
 | WeatherLink Console (6313), WeatherLink Live, or a WeatherLink IP / USB logger feeding weatherlink.com | `DATA_SOURCE=weatherlink` + v2 key and secret | ~15 min on the free plan, faster with Pro / Pro+ | Works anywhere, GitHub Pages included. History on start-up needs Pro. |
 | A console with a USB/serial logger on a PC or Pi running **WeeWX, Meteobridge or other software that can send the Weather Underground protocol to a server you choose** | [local uploads](#local-uploads-no-cloud) (`DATA_SOURCE=local`) with that software's Weather Underground upload pointed at Vortex | as often as the software sends (16–60 s) | No cloud. In WeeWX use the `[StdRESTful] [[Wunderground]]` section with `server_url = http://<vortex-host>:8080/weatherstation/updateweatherstation.php`. |
@@ -203,6 +209,39 @@ it depends on what's attached to it. Pick the first row that matches:
 5. Set the **station name**, **latitude** and **longitude** on the same page:
    the WeatherLink Live doesn't know them, and the sky, sun, radar and NWS
    forecast need the location.
+
+**Setting up a data logger (USB or serial):**
+
+- **Windows (desktop app):** install the logger's USB driver if Windows didn't
+  (it's a Silicon Labs CP210x USB-to-serial chip), close Cumulus or WeatherLink,
+  then in Settings choose **Davis Vantage console with a data logger**. Vortex
+  lists the COM ports it finds; pick the Davis one (Device Manager → *Ports*
+  shows it too) and Save &amp; restart.
+- **Linux / Raspberry Pi** (server installed with `install.sh`): set
+  `DATA_SOURCE=vantage` and `VANTAGE_PORT=/dev/ttyUSB0` (or the steadier
+  `/dev/serial/by-id/usb-Silicon_Labs_…` name), and let the service use the
+  port: `sudo usermod -aG dialout vortex && sudo systemctl restart vortex`.
+- **Docker:** pass the device in and give the container the device's group,
+  in the stack under `vortex:`
+
+  ```yaml
+      devices:
+        - /dev/ttyUSB0:/dev/ttyUSB0
+      group_add:
+        - "20"   # the group that owns the port: ls -ln /dev/ttyUSB0 on the host (dialout, often 20)
+  ```
+
+  then set `VANTAGE_PORT=/dev/ttyUSB0`.
+- **WeatherLink IP logger:** `VANTAGE_PORT=<its IP address>` (port 22222 is
+  assumed; add `:port` if you changed it). Give it a fixed address in your router.
+
+Vortex reads the console every 10 seconds (temperature, humidity, dew point,
+wind with 2-minute average and 10-minute gust, rain rate and day/storm/month/year
+rain for any rain collector, barometer, solar and UV if fitted, inside
+temperature and humidity, transmitter battery, and the console's own wind
+chill and heat index), and on start-up downloads yesterday's and today's
+records from the logger's memory so the charts and rain totals are whole.
+It doesn't change any console settings.
 
 All Vantage Pro2 sensors that the WeatherLink Live reports come through:
 temperature, humidity, dew point, wind (1-minute average, 10-minute average

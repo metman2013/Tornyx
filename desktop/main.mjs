@@ -20,6 +20,7 @@ const TRAY_ICON = path.join(__dirname, 'build', process.platform === 'darwin' ? 
 
 let mainWindow = null, settingsWindow = null, tray = null, port = null, quitting = false;
 let serverError = null;
+let server = null; // the Vortex server module, running in this process
 
 // Sharing the dashboard on the internet (Cloudflare Tunnel), see tunnel.mjs.
 const tunnel = new Tunnel({
@@ -111,7 +112,10 @@ async function startServer(settings) {
   // Without a station configured and no LAN uploads, show demo data instead of an empty page.
   if (!settings.exists) process.env.DATA_SOURCE = 'demo';
   fs.mkdirSync(path.join(USER, 'data', 'backgrounds'), { recursive: true });
+  // The Davis logger reader (server/providers/vantage.js) uses this for COM / serial ports.
+  try { globalThis.__vortexSerialPort = (await import('serialport')).SerialPort; } catch (e) { console.warn('serialport unavailable:', e.message); }
   const mod = await import(pathToFileURL(path.join(ROOT, 'server', 'index.js')).href);
+  server = mod;
   return mod.ready;
 }
 
@@ -258,6 +262,66 @@ ipcMain.handle('settings:save', async (_e, data) => {
 ipcMain.handle('open-external', (_e, url) => { if (/^https?:\/\//.test(url)) shell.openExternal(url); });
 ipcMain.handle('check-updates', () => checkForUpdates(true));
 ipcMain.handle('copy-text', (_e, text) => clipboard.writeText(String(text)));
+
+// Serial ports for the Davis logger setting.
+ipcMain.handle('serial:list', async () => {
+  if (process.platform === 'linux') {
+    const byId = '/dev/serial/by-id';
+    const named = fs.existsSync(byId) ? fs.readdirSync(byId).map((n) => ({ path: path.join(byId, n), label: n })) : [];
+    const raw = fs.readdirSync('/dev').filter((n) => /^tty(USB|ACM)\d+$/.test(n)).map((n) => ({ path: `/dev/${n}`, label: `/dev/${n}` }));
+    return [...named, ...raw];
+  }
+  try {
+    const { SerialPort } = await import('serialport');
+    return (await SerialPort.list()).map((p) => ({ path: p.path, label: [p.path, p.manufacturer, p.friendlyName].filter(Boolean).join(' · ') }));
+  } catch { return []; }
+});
+
+// Importing Cumulus history (web/js/cumulus.js does the work).
+const cumulusLib = () => import(pathToFileURL(path.join(ROOT, 'web', 'js', 'cumulus.js')).href);
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+function findCumulus(folder) {
+  const dirs = [folder, path.join(folder, 'data'), path.dirname(folder)];
+  const files = (dir) => { try { return fs.readdirSync(dir).map((n) => path.join(dir, n)); } catch { return []; } };
+  const all = dirs.flatMap(files);
+  const pick = (re) => all.find((f) => re.test(path.basename(f)));
+  return {
+    folder,
+    ini: pick(/^cumulus\.ini$/i),
+    dayfile: pick(/^dayfile\.txt$/i),
+    logs: [...new Set(all.filter((f) => /^[^\d]{3}\d{2}log\.txt$/i.test(path.basename(f))))]
+      .sort((a, b) => { const k = (f) => { const n = path.basename(f).toLowerCase(); return Number(n.slice(3, 5)) * 100 + MONTHS.indexOf(n.slice(0, 3)) + 1; }; return k(a) - k(b); }),
+  };
+}
+let cumulusFound = null;
+ipcMain.handle('cumulus:pick', async () => {
+  const r = await dialog.showOpenDialog(settingsWindow, { title: 'Choose your Cumulus folder', properties: ['openDirectory'], message: 'The folder with Cumulus.ini and the data folder in it' });
+  if (r.canceled || !r.filePaths[0]) return null;
+  const f = findCumulus(r.filePaths[0]);
+  const { unitsFromIni, guessUnits } = await cumulusLib();
+  const read = (p) => (p ? fs.readFileSync(p, 'latin1') : '');
+  const units = { ...guessUnits(f.logs.length ? read(f.logs[f.logs.length - 1]) : ''), ...(f.ini ? unitsFromIni(read(f.ini)) : {}) };
+  cumulusFound = f;
+  return { folder: f.folder, logs: f.logs.length, first: f.logs[0] && path.basename(f.logs[0]), last: f.logs.length && path.basename(f.logs[f.logs.length - 1]), dayfile: Boolean(f.dayfile), ini: Boolean(f.ini), units };
+});
+ipcMain.handle('cumulus:import', async (e, units) => {
+  if (!cumulusFound || !server?.importDays) throw new Error('Choose the Cumulus folder first.');
+  const { addMonthlyLog, applyDayfile, finish, summaryOf, localClock } = await cumulusLib();
+  const tz = (await server.stationTz?.()) || undefined;
+  const clock = localClock(tz);
+  const days = {};
+  const { logs, dayfile } = cumulusFound;
+  for (let i = 0; i < logs.length; i++) {
+    e.sender.send('cumulus:progress', `Reading ${path.basename(logs[i])} (${i + 1} of ${logs.length})…`);
+    addMonthlyLog(days, await fs.promises.readFile(logs[i], 'latin1'), units, tz, clock);
+    await new Promise((r) => setImmediate(r)); // keep the app responsive
+  }
+  let df = { used: false, added: 0 };
+  if (dayfile) df = applyDayfile(days, await fs.promises.readFile(dayfile, 'latin1'), units, tz, clock);
+  finish(days);
+  const imported = await server.importDays(days);
+  return { ...summaryOf(days), imported, dayfile: Boolean(dayfile), usedDayfile: df.used };
+});
 ipcMain.handle('open-data-folder', () => shell.openPath(path.join(USER, 'data', 'backgrounds')));
 
 // ------------------------------------------------------------- lifecycle

@@ -140,9 +140,20 @@ setInterval(async () => {
   if (!isDemo) daily.save().catch((e) => log('[daily] save failed:', e.message));
 }, 60_000).unref();
 
+// ---------------------------------------------------------------- imported history
+/** Adds days from another program's history (Cumulus); used by the settings page and the desktop app. */
+export async function importDays(days) {
+  const n = daily.importDays(days);
+  if (n) { await daily.save(); log(`[daily] imported ${n} day(s)`); }
+  return n;
+}
+/** The station's time zone, for importers. */
+export { stationTz };
+
 // ---------------------------------------------------------------- settings page
 const admin = createAdmin({
   dataDir: cfg.dataDir, log, version: VERSION,
+  importDays, timezone: stationTz,
   status: () => {
     const days = Object.keys(daily.days).sort();
     return {

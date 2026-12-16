@@ -23,6 +23,18 @@ function renderSource(value) {
     i.value = state.env[name] || '';
     i.required = !/MAC_ADDRESS$/.test(name);
     l.append(i);
+    if (name === 'VANTAGE_PORT') {
+      // Suggest the serial ports this computer has (the Davis logger is usually "Silicon Labs").
+      const list = document.createElement('datalist'); list.id = 'serial-ports';
+      i.setAttribute('list', list.id);
+      const note = document.createElement('span'); note.className = 'help'; note.textContent = ' Looking for serial ports…';
+      window.vortex.serialPorts?.().then((ports) => {
+        list.replaceChildren(...ports.map((p) => new Option(p.label, p.path)));
+        note.textContent = ports.length ? ` Found: ${ports.map((p) => p.label).join(', ')}` : ' No serial ports found: is the logger’s USB cable plugged in (and its driver installed)?';
+        if (!i.value && ports.length === 1) i.value = ports[0].path;
+      }).catch(() => { note.textContent = ''; });
+      l.append(list, note);
+    }
     return l;
   }));
   if (value === 'local') $('#lan').checked = true;
@@ -137,6 +149,41 @@ function renderTunnelStatus(s) {
   }
 }
 
+// ------------------------------------------------------------ Cumulus import
+const UNIT_NAMES = {
+  temp: ['Temperature', { C: '°C', F: '°F' }], wind: ['Wind', { ms: 'm/s', mph: 'mph', kmh: 'km/h', kn: 'knots' }],
+  pressure: ['Pressure', { hPa: 'hPa / mb', inHg: 'inHg', kPa: 'kPa' }], rain: ['Rain', { mm: 'mm', in: 'inches' }],
+};
+const cuProgress = (msg) => { const p = $('#cu-progress'); p.textContent = msg || ''; p.hidden = !msg; };
+async function pickCumulus() {
+  const f = await window.vortex.pickCumulus();
+  if (!f) return;
+  if (!f.logs && !f.dayfile) { $('#cu-found').hidden = true; return cuProgress(`No Cumulus files in ${f.folder}: choose the folder that has Cumulus.ini and the data folder.`); }
+  $('#cu-summary').textContent = `${f.folder}: ${f.logs} monthly log${f.logs === 1 ? '' : 's'}${f.logs ? ` (${f.first} to ${f.last})` : ''}${f.dayfile ? ', dayfile.txt' : ''}${f.ini ? ', Cumulus.ini' : ''}.`;
+  $('#cu-units').replaceChildren(...Object.entries(UNIT_NAMES).map(([k, [label, opts]]) => {
+    const l = document.createElement('label'); l.textContent = label;
+    const s = document.createElement('select'); s.dataset.unit = k;
+    s.append(new Option('Choose…', ''));
+    for (const [v, t] of Object.entries(opts)) s.append(new Option(t, v));
+    s.value = f.units[k] || '';
+    l.append(s); return l;
+  }));
+  $('#cu-found').hidden = false;
+  cuProgress('');
+}
+async function importCumulus() {
+  const units = Object.fromEntries([...document.querySelectorAll('#cu-units select')].map((s) => [s.dataset.unit, s.value]));
+  if (Object.values(units).some((v) => !v)) return cuProgress('Choose all four units first.');
+  $('#cu-import').disabled = true;
+  try {
+    const r = await window.vortex.importCumulus(units);
+    cuProgress(`Done: ${r.days} days from ${r.first} to ${r.last}; ${r.imported} added or filled in.`
+      + (r.dayfile && !r.usedDayfile ? ' dayfile.txt didn’t match the logs’ layout, so only the logs were used.' : '')
+      + ' Open the dashboard’s Records view to see them.');
+  } catch (e) { cuProgress(`Import failed: ${String(e.message).replace(/^Error invoking remote method '[^']+': (Error: )?/, '')}`); }
+  finally { $('#cu-import').disabled = false; }
+}
+
 function showError(msg) { const e = $('#error'); e.textContent = msg || ''; e.hidden = !msg; if (msg) e.scrollIntoView({ behavior: 'smooth' }); }
 
 async function save(data) {
@@ -172,6 +219,11 @@ async function save(data) {
   $('#tunnel').addEventListener('change', renderTunnel);
   form.PORT.addEventListener('input', renderTunnel);
   window.vortex.onTunnelStatus((s) => { state.tunnel = s; renderTunnelStatus(s); });
+  $('#cu-pick').addEventListener('click', pickCumulus);
+  $('#cu-import').addEventListener('click', importCumulus);
+  window.vortex.onCumulusProgress?.(cuProgress);
+  // Importing needs Vortex's own server running here, with the saved settings.
+  if (!state.port) { $('#cu-pick').disabled = true; cuProgress('Save your settings first; importing works once Vortex is running with them.'); }
   document.querySelectorAll('a[data-link]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); window.vortex.openExternal(a.dataset.link); }));
   $('#lan').addEventListener('change', renderLan);
   form.PORT.addEventListener('input', renderLan);

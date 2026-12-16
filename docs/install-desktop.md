@@ -84,6 +84,31 @@ Open Settings again at any time from the tray icon or with **Ctrl+,**.
 API keys are stored encrypted with your operating system's key store
 (Windows DPAPI, macOS Keychain) when one is available.
 
+### A Davis Vantage console on this PC (USB or serial logger)
+
+If your Vantage Pro2 / Vue / Pro has a data logger plugged into this PC (the
+way Cumulus or WeatherLink reads it), Vortex can read it directly:
+
+1. Close Cumulus, WeatherLink or anything else using the logger: only one
+   program at a time can.
+2. Settings → *Where your data comes from* → **Davis Vantage console with a
+   data logger**. Vortex lists the serial ports it finds; the Davis USB logger
+   shows as a *Silicon Labs* COM port (if none appears, install the CP210x USB
+   driver and plug it in again). A WeatherLink IP logger: type its IP address.
+3. Set the station name, latitude and longitude, then Save & restart.
+
+The dashboard updates every 10 seconds, and on start Vortex downloads
+yesterday's and today's records from the logger's memory.
+
+### Coming from Cumulus: import its history
+
+Settings → **Import Cumulus history** → *Choose Cumulus folder…* (the folder
+with `Cumulus.ini` and `data` in it). Check the four units it shows (read from
+`Cumulus.ini`), then **Import**. Every day in Cumulus's monthly logs and
+`dayfile.txt` appears in the Month, Year, Records and Trends views. Cumulus's
+files aren't changed, and you can import again later (days Vortex recorded
+fully itself are kept).
+
 ## 4. Let your station upload to the PC (optional, no cloud)
 
 1. Settings → tick **Accept uploads straight from my station on this network**.
