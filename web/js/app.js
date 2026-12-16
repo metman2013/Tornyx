@@ -213,8 +213,8 @@ function renderForecast(d, p3) {
     tempf: d.tempf, dewPoint: d.dewPoint, humidity: d.humidity,
     rainRate: d.hourlyrainin, latitude: state.config.latitude,
   });
-  $('forecast').hidden = !fc;
-  if (fc) { set('forecast-text', fc.text); $('forecast').dataset.outlook = fc.outlook; }
+  $('station-forecast').hidden = !fc;
+  if (fc) { set('forecast-text', fc.text); $('station-forecast').dataset.outlook = fc.outlook; }
 }
 
 function renderCurrent() {
