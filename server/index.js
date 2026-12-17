@@ -13,6 +13,7 @@ import { normalizeRecord } from './lib/normalize.js';
 import { Store } from './lib/store.js';
 import { DailyStore } from './lib/daily.js';
 import { ReportWriter } from './lib/reports.js';
+import { corsPolicy } from './lib/cors.js';
 import { demoDays } from './lib/demo.js';
 import { createAdmin } from './lib/admin.js';
 import { findBackgrounds, lookupTimezone } from './lib/site.js';
@@ -206,7 +207,11 @@ const MIME = {
   '.webmanifest': 'application/manifest+json', '.txt': 'text/plain; charset=utf-8',
 };
 
+const cors = corsPolicy(cfg.corsOrigin);
+
 function send(res, status, body, headers = {}) {
+  // Answers that allow other sites get the address for the asking page (see lib/cors.js).
+  if ('access-control-allow-origin' in headers && res.cors) headers = { ...headers, ...res.cors };
   res.writeHead(status, headers);
   res.end(body);
 }
@@ -250,6 +255,7 @@ async function serveStatic(req, res, pathname, root = WEB_ROOT) {
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   const p = url.pathname;
+  res.cors = cors(req.headers.origin);
   try {
     if (await admin.handle(req, res, url)) return;
     if (req.method === 'OPTIONS') {

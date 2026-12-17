@@ -62,7 +62,7 @@ if (!app.requestSingleInstanceLock()) {
 const DEFAULT_DESKTOP = { startWithSystem: false, startHidden: false, lanUploads: false, kiosk: false, mode: 'local', remoteUrl: '', autoUpdate: true, tunnel: 'off', publicUrl: '' };
 let remote = null; // URL of the Tornyx server or website shown instead of running one here
 
-/** The site root for "my Tornyx server or website" (e.g. https://vortex.kd2yfy.net/), or null. */
+/** The site root for "my Tornyx server or website" (e.g. https://tornyx.kd2yfy.net/), or null. */
 function remoteRoot(desktop) {
   if (desktop.mode !== 'remote' || !desktop.remoteUrl) return null;
   try {

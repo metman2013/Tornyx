@@ -101,7 +101,7 @@ function validate({ env, desktop }) {
     try {
       const u = new URL(/^https?:\/\//i.test(desktop.remoteUrl) ? desktop.remoteUrl : `http://${desktop.remoteUrl}`);
       if (!u.hostname) throw new Error();
-    } catch { return 'That address doesn’t look right. Example: https://vortex.kd2yfy.net or http://192.168.1.20:8080'; }
+    } catch { return 'That address doesn’t look right. Example: https://tornyx.kd2yfy.net or http://192.168.1.20:8080'; }
     return null;
   }
   if (!env.DATA_SOURCE) return 'Choose where your weather data comes from.';
