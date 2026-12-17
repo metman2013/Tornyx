@@ -152,6 +152,31 @@ IP, Port = `8080`, Path = `/data/report/?` (Ambient protocol) or
 `/data/report/` (Ecowitt protocol), interval 16–60 s. More detail is in the
 [VM guide](install-vm.md#station-uploads-straight-to-the-vm-no-cloud).
 
+### NOAA reports: wview names, a NAS copy, uploads
+
+The container writes NOAA monthly and yearly reports to `/data/reports`. On the
+settings page (*NOAA reports*), or with these variables:
+
+- `NOAA_NAMES=wview` for wview's names (`NOAA-2026-12.txt`, `NOAA-2026.txt`),
+  `both` for both, or the default `cumulus` (`NOAAMO1226.txt`, `NOAAYR2026.txt`).
+  `NOAA_INTERVAL` = minutes between rebuilds (10 by default).
+- **A copy on your NAS:** mount the share into the container and point
+  `NOAA_COPY_DIR` at it. In the Portainer stack, uncomment the
+  `/mnt/nas/weather:/noaa-copy` line (use the folder where the share is mounted
+  on the Docker host) and set `NOAA_COPY_DIR=/noaa-copy`. The container runs as
+  user 1000, so that user must be able to write there.
+- **Upload to a web site:** `NOAA_UPLOAD_URL=ftps://ftp.example.com/public_html/weather`
+  (or `ftp://`, `sftp://`), `NOAA_UPLOAD_USER`, `NOAA_UPLOAD_PASSWORD`. For SFTP
+  with a key instead of a password, put the private key (no passphrase) in the
+  data volume, owned by user 1000 and readable only by it
+  (`chown 1000 id_ed25519 && chmod 600 id_ed25519`), and set
+  `NOAA_UPLOAD_KEY=/data/id_ed25519`.
+- `NOAA_UPLOAD_INTERVAL` = minutes between copies and uploads (5 by default).
+  Only reports that changed are sent.
+
+The settings page's *Status* shows how the last copy and upload went, and the
+container log has a line for each.
+
 ### Webcam picture
 
 Set `WEBCAM_ENABLED=true` and `WEBCAM_URL` (or use the settings page). The

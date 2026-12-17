@@ -353,6 +353,19 @@ ipcMain.handle('webcam:pick', async () => {
   });
   return r.canceled ? null : r.filePaths[0];
 });
+ipcMain.handle('noaa:pick-key', async () => {
+  const r = await dialog.showOpenDialog(settingsWindow, {
+    title: 'Choose your SSH private key', properties: ['openFile', 'showHiddenFiles'],
+    defaultPath: path.join(os.homedir(), '.ssh'),
+    message: 'The private key (not the .pub file) your web host accepts for SFTP',
+  });
+  return r.canceled ? null : r.filePaths[0];
+});
+ipcMain.handle('noaa:pick-folder', async () => {
+  const r = await dialog.showOpenDialog(settingsWindow, { title: 'Choose a folder for the NOAA reports', properties: ['openDirectory', 'createDirectory'] });
+  return r.canceled ? null : r.filePaths[0];
+});
+ipcMain.handle('noaa:upload-status', () => server?.reportUploadStatus?.() ?? null);
 ipcMain.handle('open-data-folder', () => shell.openPath(path.join(USER, 'data', 'backgrounds')));
 
 // ------------------------------------------------------------- lifecycle

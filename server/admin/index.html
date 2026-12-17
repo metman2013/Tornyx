@@ -46,6 +46,7 @@
         <dt>Data source</dt><dd id="st-source">—</dd>
         <dt>Latest reading</dt><dd id="st-reading">—</dd>
         <dt>Daily records</dt><dd id="st-daily">—</dd>
+        <dt id="st-upload-label" hidden>NOAA report copies</dt><dd id="st-upload" hidden>—</dd>
       </dl>
       <p class="help" id="st-error" hidden></p>
     </section>
@@ -141,6 +142,38 @@
         </label>
         <p class="help">For a GitHub Pages site that reads this server through a tunnel, put the site’s address here, like
           <code>https://tornyx.kd2yfy.net</code>. Several addresses, separated by commas, while moving the site to a new one.</p>
+      </section>
+
+      <section>
+        <h2>NOAA reports</h2>
+        <label class="check"><input type="checkbox" name="NOAA_REPORTS" value="true" data-default="true"> Write NOAA-style monthly and yearly reports (on the dashboard, and as files in the data folder’s reports folder)</label>
+        <div class="grid2">
+          <label>File names
+            <select name="NOAA_NAMES">
+              <option value="cumulus">Cumulus (NOAAMO1226.txt, NOAAYR2026.txt)</option>
+              <option value="wview">wview (NOAA-2026-12.txt, NOAA-2026.txt)</option>
+              <option value="both">Both</option>
+            </select>
+          </label>
+          <label>Rebuild every (minutes) <input name="NOAA_INTERVAL" type="number" min="1" max="1440" step="1" placeholder="10"></label>
+        </div>
+        <h3>Copy them to a folder</h3>
+        <label>Folder <input name="NOAA_COPY_DIR" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="/mnt/nas/weather"></label>
+        <p class="help">A folder this server can write to, like a NAS share mounted on it. Docker: mount the share into the
+          container (for example <code>/mnt/nas/weather:/noaa-copy</code>) and put <code>/noaa-copy</code> here.</p>
+        <h3>Send them to another web site</h3>
+        <label>Upload to <input name="NOAA_UPLOAD_URL" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="ftp://ftp.example.com/public_html/weather"></label>
+        <div class="grid2">
+          <label>User name <input name="NOAA_UPLOAD_USER" autocomplete="off" spellcheck="false" autocapitalize="off"></label>
+          <label>Password <input name="NOAA_UPLOAD_PASSWORD" type="password" autocomplete="new-password"></label>
+          <label>SSH key file (SFTP, optional) <input name="NOAA_UPLOAD_KEY" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="/data/id_ed25519"></label>
+          <label>Copy and send every (minutes) <input name="NOAA_UPLOAD_INTERVAL" type="number" min="1" max="1440" step="1" placeholder="5"></label>
+        </div>
+        <p class="help">Leave <i>Upload to</i> blank to keep the reports here only. <code>ftp://</code> plain FTP,
+          <code>ftps://</code> FTP with encryption (most web hosts), or <code>sftp://</code> over SSH, then the server name and the
+          folder, like <code>ftps://ftp.example.com/public_html/weather</code> (folders that don’t exist are made). Only reports
+          that changed are sent, so a short interval costs little. They’re rebuilt just before each upload. The status at the
+          top of this page shows how the last upload went.</p>
       </section>
 
       <footer>

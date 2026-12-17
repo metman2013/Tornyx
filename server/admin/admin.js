@@ -95,8 +95,24 @@ function renderStatus(s) {
   $('#st-daily').textContent = d.days
     ? `${d.days} day${d.days === 1 ? '' : 's'}${d.oldest ? `, since ${new Date(`${d.oldest}T12:00:00Z`).toLocaleDateString([], { dateStyle: 'medium', timeZone: 'UTC' })}` : ''}${d.running ? ' · filling in older days…' : d.done ? ' · archive fully read' : ''}`
     : 'None yet';
+  const list = s.upload || [];
+  $('#st-upload-label').hidden = $('#st-upload').hidden = !list.length;
+  $('#st-upload').replaceChildren(...list.map((u) => {
+    const line = document.createElement('div');
+    line.textContent = uploadLine(u, t);
+    if (u.ok === false) line.className = 'bad';
+    return line;
+  }));
   $('#st-error').hidden = !s.lastError;
   $('#st-error').textContent = s.lastError ? `Last error: ${s.lastError}` : '';
+}
+
+/** One destination's last copy or upload, in words. */
+function uploadLine(u, t) {
+  const where = u.to ? `${u.kind === 'folder' ? 'Folder' : 'Upload to'} ${u.to}` : (u.kind === 'folder' ? 'Folder' : 'Upload');
+  if (u.ok === false) return `${where}: not working${u.at ? ` (${t(u.at)})` : ''}: ${u.error}`;
+  if (!u.at) return `${where}: starts shortly`;
+  return `${where}: last checked ${t(u.at)}, ${u.files ? `${u.kind === 'folder' ? 'copied' : 'sent'} ${u.files} report${u.files === 1 ? '' : 's'}` : 'nothing changed'}`;
 }
 
 function renderPassword() {

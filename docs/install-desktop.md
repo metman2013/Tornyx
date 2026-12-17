@@ -111,12 +111,37 @@ fully itself are kept).
 
 ### NOAA reports
 
-Like Cumulus, Tornyx keeps a NOAA-style text summary for every month and year
-it has records for: `NOAAMO1226.txt` (December 2026), `NOAAYR2026.txt`, in the
-same layout. They're rewritten every 10 minutes, so the current month stays up
-to date. Tray menu → **Open NOAA reports folder** (or the button under *Import
-Cumulus history* in Settings). The dashboard shows them too: **Month** or
-**Year** → **NOAA**, with a *Download* button.
+Like Cumulus and wview, Tornyx keeps a NOAA-style text summary for every month
+and year it has records for: `NOAAMO1226.txt` (December 2026), `NOAAYR2026.txt`,
+in the same layout. Settings → *NOAA reports* → **File names** switches to
+wview's names (`NOAA-2026-12.txt`, `NOAA-2026.txt`) or writes both. They're
+rebuilt every 10 minutes (**Rebuild every**), so the current month stays up to
+date. Tray menu → **Open NOAA reports folder** (or the button in Settings). The
+dashboard shows them too: **Month** or **Year** → **NOAA**, with a *Download*
+button.
+
+**Keep a copy on a NAS or in another folder:** Settings → *Copy NOAA reports to
+a folder* → **Choose folder…**, or type a share like `\\NAS\weather`. The PC
+must be able to write there (open the share in Explorer once, so Windows
+remembers the sign-in).
+
+**Upload them to your web site,** as Cumulus's and wview's uploads do: Settings →
+*Send NOAA reports to your web site*:
+
+- **Upload to:** `ftps://` (FTP with encryption; what most web hosts offer),
+  `ftp://` or `sftp://`, the FTP server's name and the folder, for example
+  `ftps://ftp.example.com/public_html/weather`. Folders that don't exist are made.
+  The folder is inside the one you land in when you sign in; for a folder from
+  the top of the server, use two slashes (`sftp://example.com//var/www/noaa`).
+- **User name** and **Password** from your web host.
+- **SFTP** uses Windows's own OpenSSH client and, on Windows, an SSH key file
+  (without a passphrase) that your host accepts: **Choose file…**.
+- **Copy and send every:** 5 minutes by default. Only the reports that changed
+  are sent, usually this month's and this year's.
+
+The line under the upload settings says how the last copy and upload went
+(open Settings again to refresh it). Errors are in plain words, like *The server
+refused the user name or password.*
 
 ### Webcam picture
 

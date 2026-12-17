@@ -15,6 +15,8 @@ COPY web ./web
 # The settings page (/admin/) shares the desktop app's settings styles and station list.
 COPY desktop/settings.css desktop/settings-providers.js ./desktop/
 # Static snapshot files are only for GitHub Pages; the server answers /api live.
+# OpenSSH's sftp program, for sending NOAA reports to a web site over SFTP (NOAA_UPLOAD_URL=sftp://...).
+RUN apk add --no-cache openssh-client-default && command -v sftp
 RUN rm -rf web/api && mkdir -p /data && chown node:node /data
 
 USER node
