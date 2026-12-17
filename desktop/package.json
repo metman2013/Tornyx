@@ -9,7 +9,7 @@
   "author": {
     "name": "metman2013"
   },
-  "homepage": "https://github.com/metman2013/Vortex",
+  "homepage": "https://github.com/metman2013/Tornyx",
   "scripts": {
     "start": "electron .",
     "dist": "electron-builder",
@@ -110,7 +110,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/metman2013/Vortex.git"
+    "url": "https://github.com/metman2013/Tornyx.git"
   },
   "dependencies": {
     "electron-updater": "^6.8.11",

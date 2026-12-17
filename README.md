@@ -5,6 +5,12 @@
 > records. Docker: change the image to `ghcr.io/metman2013/tornyx` (the old
 > `ghcr.io/metman2013/vortex` name still gets updates for now) and leave the
 > rest of your stack as it is, including the `vortex-data` volume.
+>
+> **Android, one time only:** apps from 1.6.4 or earlier can't install updates
+> since the GitHub repository was renamed to Tornyx. Download the APK from the
+> [latest release](https://github.com/metman2013/Tornyx/releases/latest) and
+> open it: it installs over the old app and keeps your settings and records.
+> From 1.6.5 on, updates install from the app again.
 
 An ambient, wall-display-friendly weather dashboard for your personal
 weather station (Ambient Weather, Ecowitt, Davis, Tempest, or anything that
@@ -32,7 +38,7 @@ station, Save &amp; restart.** In detail:
 
    - **Docker:**
      ```bash
-     git clone https://github.com/metman2013/Vortex && cd Vortex
+     git clone https://github.com/metman2013/Tornyx && cd Tornyx
      cp .env.example .env
      docker compose up -d --build
      ```
@@ -41,10 +47,10 @@ station, Save &amp; restart.** In detail:
      taken on the host, add the variable `TORNYX_PORT` (e.g. `8082`) and use that port below.
    - **Linux VM / server** (Ubuntu 24.04, Debian 12, Fedora):
      ```bash
-     curl -fsSL https://raw.githubusercontent.com/metman2013/Vortex/main/deploy/install.sh | sudo bash
+     curl -fsSL https://raw.githubusercontent.com/metman2013/Tornyx/main/deploy/install.sh | sudo bash
      ```
    - **Desktop app** (Windows, Mac, Linux) or **Android app**: download it from the
-     latest [Release](https://github.com/metman2013/Vortex/releases/latest). These ask
+     latest [Release](https://github.com/metman2013/Tornyx/releases/latest). These ask
      for your station on first launch and have their own settings screen, so skip to step 4.
 
    You don't need any keys yet. With nothing set, the server starts and waits.
@@ -120,7 +126,7 @@ Cloudflare Tunnel (Settings → *Share on the internet*): no web host, no FTP
 uploads, no port forwarding. See [the desktop guide](docs/install-desktop.md#5-put-your-dashboard-on-the-internet-optional).
 
 1. Install `Tornyx-…-win-x64.exe` from the latest
-   [Release](https://github.com/metman2013/Vortex/releases/latest). It opens
+   [Release](https://github.com/metman2013/Tornyx/releases/latest). It opens
    with demo data and its Settings window.
 2. Choose how it gets your station's data (below), and set the station name,
    latitude and longitude.
@@ -294,7 +300,7 @@ troubleshooting are in the [install guides](docs/README.md).
 **Docker** ([guide](docs/install-docker.md), including Portainer):
 
 ```bash
-git clone https://github.com/metman2013/Vortex && cd Vortex
+git clone https://github.com/metman2013/Tornyx && cd Tornyx
 cp .env.example .env        # choose DATA_SOURCE and add your keys
 docker compose up -d --build
 ```
@@ -305,7 +311,7 @@ and set your settings as environment variables ([guide](docs/install-docker.md#o
 **Linux VM / server** ([guide](docs/install-vm.md)): Ubuntu 24.04, Debian 12 or Fedora:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/metman2013/Vortex/main/deploy/install.sh | sudo bash
+curl -fsSL https://raw.githubusercontent.com/metman2013/Tornyx/main/deploy/install.sh | sudo bash
 # while the repository is private: clone it, then  sudo bash deploy/install.sh
 ```
 

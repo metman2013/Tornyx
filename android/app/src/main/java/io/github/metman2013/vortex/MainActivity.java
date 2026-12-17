@@ -57,7 +57,12 @@ import java.util.concurrent.Executors;
 public class MainActivity extends Activity {
     static final String ACTION_SETTINGS = "io.github.metman2013.vortex.SETTINGS";
     private static final String ACTION_INSTALL_STATUS = "io.github.metman2013.vortex.INSTALL_STATUS";
-    private static final String UPDATE_URL_PREFIX = "https://github.com/metman2013/Vortex/releases/download/";
+    // Releases of this app: the repository is metman2013/Tornyx (it was metman2013/Vortex before 1.6.5;
+    // GitHub still redirects the old address).
+    private static final String[] UPDATE_URL_PREFIXES = {
+        "https://github.com/metman2013/Tornyx/releases/download/",
+        "https://github.com/metman2013/Vortex/releases/download/",
+    };
     private static final String HOST = "appassets.androidplatform.net";
     private static final String ORIGIN = "https://" + HOST + "/";
     private static final String DASHBOARD = ORIGIN + "index.html";
@@ -232,11 +237,13 @@ public class MainActivity extends Activity {
             runOnUiThread(MainActivity.this::openDashboard);
         }
 
-        /** Download a new Vortex APK from this repository's releases and hand it to Android's installer. */
+        /** Download a new Tornyx APK from this repository's releases and hand it to Android's installer. */
         @JavascriptInterface
         public void installUpdate(String url) {
-            if (url == null || !url.startsWith(UPDATE_URL_PREFIX) || !url.endsWith(".apk")) {
-                updateStatus("error", "not a Vortex release");
+            boolean ours = false;
+            if (url != null) for (String p : UPDATE_URL_PREFIXES) ours |= url.regionMatches(true, 0, p, 0, p.length());
+            if (!ours || !url.endsWith(".apk")) {
+                updateStatus("error", "not a Tornyx release");
                 return;
             }
             if (Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
@@ -277,7 +284,7 @@ public class MainActivity extends Activity {
                     c.setConnectTimeout(15000);
                     c.setReadTimeout(15000);
                     c.setInstanceFollowRedirects(true);
-                    c.setRequestProperty("User-Agent", "Vortex-Weather-Android/" + BuildConfig.VERSION_NAME + " (+https://github.com/metman2013/Vortex)");
+                    c.setRequestProperty("User-Agent", "Tornyx-Android/" + BuildConfig.VERSION_NAME + " (+https://github.com/metman2013/Tornyx)");
                     JSONObject h = new JSONObject(headersJson == null || headersJson.isEmpty() ? "{}" : headersJson);
                     for (Iterator<String> it = h.keys(); it.hasNext(); ) {
                         String k = it.next();

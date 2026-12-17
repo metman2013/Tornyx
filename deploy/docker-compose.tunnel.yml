@@ -53,7 +53,7 @@ services:
       # No station uploads from the network: this server only polls the cloud.
       LOCAL_INGEST: "false"
     labels:
-      org.opencontainers.image.source: https://github.com/metman2013/Vortex
+      org.opencontainers.image.source: https://github.com/metman2013/Tornyx
 
   # Makes an outgoing connection to Cloudflare; Cloudflare sends requests for
   # your public hostname (e.g. vortex-api.kd2yfy.net) down it to http://tornyx:8080.

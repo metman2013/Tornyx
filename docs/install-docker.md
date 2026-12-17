@@ -33,8 +33,8 @@ so you have three choices:
 ## Option A: Docker Compose
 
 ```bash
-git clone https://github.com/metman2013/Vortex.git   # sign in with a token while the repo is private
-cd Vortex
+git clone https://github.com/metman2013/Tornyx.git   # sign in with a token while the repo is private
+cd Tornyx
 cp .env.example .env
 nano .env        # choose DATA_SOURCE and add your station's keys (see below)
 docker compose up -d --build
@@ -67,7 +67,7 @@ in from Portainer's screen.
 2. **Stacks → Add stack**, name it `tornyx`.
 3. Choose how Portainer gets the file:
    - **Web editor:** paste the contents of `deploy/portainer-stack.yml`, or
-   - **Repository:** URL `https://github.com/metman2013/Vortex`, reference
+   - **Repository:** URL `https://github.com/metman2013/Tornyx`, reference
      `refs/heads/main`, compose path `deploy/portainer-stack.yml`. While the
      repo is private, turn on *Authentication* and enter your username and token.
      Turning on *GitOps updates* redeploys automatically when the repo changes.
