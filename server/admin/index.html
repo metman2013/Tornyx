@@ -115,6 +115,21 @@
       </section>
 
       <section>
+        <h2>Webcam picture</h2>
+        <label class="check"><input type="checkbox" name="WEBCAM_ENABLED" value="true"> Show a webcam picture on the dashboard (can be on together with the YouTube camera)</label>
+        <label>Picture <input name="WEBCAM_URL" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="https://example.com/webcam.jpg"></label>
+        <div class="grid2">
+          <label>Title <input name="WEBCAM_TITLE" placeholder="Webcam"></label>
+          <label>Reload every (seconds) <input name="WEBCAM_REFRESH" type="number" min="10" max="3600" step="1" placeholder="60"></label>
+        </div>
+        <p class="help">A <code>.jpg</code> that is replaced every minute or so. Any of:
+          a picture on the internet (<code>https://example.com/webcam.jpg</code>; visitors load it directly);
+          a camera’s snapshot address on your network (<code>http://192.168.1.50/snapshot.jpg</code>); or a file your
+          camera software saves where this server can read it (Docker: put it in the data volume and use
+          <code>/data/webcam.jpg</code>). The last two are passed on by this server, so they also show on your public site.</p>
+      </section>
+
+      <section>
         <h2>Data</h2>
         <div class="grid2">
           <label>Hours of readings to keep (6–168) <input name="HISTORY_HOURS" inputmode="numeric" placeholder="48"></label>

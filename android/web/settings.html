@@ -110,6 +110,16 @@
         The stream must allow embedding.</p>
     </section>
 
+    <section id="webcam">
+      <h2>Webcam picture</h2>
+      <label class="check"><input type="checkbox" name="WEBCAM_ENABLED" value="true"> Show a webcam picture on the dashboard (can be on together with the YouTube camera)</label>
+      <label>Picture address <input name="WEBCAM_URL" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="https://example.com/webcam.jpg"></label>
+      <label>Title <input name="WEBCAM_TITLE" placeholder="Webcam"></label>
+      <label>Reload every (seconds) <input name="WEBCAM_REFRESH" type="number" min="10" max="3600" step="1" placeholder="60"></label>
+      <p class="help">A <code>.jpg</code> that is replaced every minute or so, on the internet or a camera’s snapshot
+        address on your network (shows while the phone is on that network).</p>
+    </section>
+
     <section>
       <h2>App</h2>
       <label class="check"><input type="checkbox" name="android.keepScreenOn"> Keep the screen on while Tornyx is open (wall tablet)</label>

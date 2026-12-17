@@ -152,6 +152,24 @@ IP, Port = `8080`, Path = `/data/report/?` (Ambient protocol) or
 `/data/report/` (Ecowitt protocol), interval 16–60 s. More detail is in the
 [VM guide](install-vm.md#station-uploads-straight-to-the-vm-no-cloud).
 
+### Webcam picture
+
+Set `WEBCAM_ENABLED=true` and `WEBCAM_URL` (or use the settings page). The
+picture can be:
+
+- **a public `https://` address**: the dashboard loads it straight from there;
+- **a camera on your network**, like `http://192.168.1.50/snapshot.jpg`: the
+  container fetches it and passes it on at `/api/webcam.jpg`;
+- **a file your camera software saves**: mount its folder into the container
+  (see the commented `/data/webcam` line in the Portainer stack) and set
+  `WEBCAM_URL=/data/webcam/webcam.jpg`. The container re-reads it whenever it
+  changes.
+
+The last two also show through the tunnel and on the website, without opening
+anything else to the internet. `WEBCAM_REFRESH` sets how often the dashboard
+reloads it (seconds, 60 by default). It can be on together with the YouTube
+camera.
+
 ## Checking it works
 
 ```bash

@@ -197,6 +197,12 @@ async function siteConfig() {
     pub.timezone = lookedUpTz;
   }
   tz = pub.timezone || null;
+  // No server to relay the webcam picture here: the phone loads it itself
+  // (a camera on the home network works while the phone is on that network).
+  if (pub.webcam?.src) {
+    const url = String(env.WEBCAM_URL || '').trim();
+    pub.webcam = /^https?:\/\//i.test(url) ? { title: pub.webcam.title, refresh: pub.webcam.refresh, url } : null;
+  }
   return {
     ...pub, version: settings.version, mode: isDemo ? 'demo' : 'live',
     source: isDemo ? 'demo' : (provider?.def.label || ''),

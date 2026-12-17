@@ -65,6 +65,10 @@ Same page, **Variables tab → New repository variable**. All optional:
 | `CAMERA_ENABLED` | `true` | show the live camera card (off by default) |
 | `CAMERA_URL` | `https://www.youtube.com/channel/UC…` | YouTube channel link (shows its current live stream) or live video link |
 | `CAMERA_TITLE` | `Backyard` | camera card title (optional) |
+| `WEBCAM_ENABLED` | `true` | show the webcam picture card (off by default; can be on with the camera) |
+| `WEBCAM_URL` | `https://example.com/webcam.jpg` | the picture. A public https address loads straight from there; anything else (a local camera, a file) is fetched through your server's `/api/webcam.jpg`, so it needs `REMOTE_API_URL` |
+| `WEBCAM_TITLE` | `Back yard` | webcam card title (optional) |
+| `WEBCAM_REFRESH` | `60` | seconds between reloads (10–3600) |
 | `PAGES_CNAME` | `tornyx.kd2yfy.net` | your custom domain (see step 5) |
 
 ## 4. Publish

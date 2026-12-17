@@ -12,6 +12,7 @@ import { almanac, moonSvg, startOfDay } from './almanac.js';
 import { summarize, recentRain } from './daystats.js';
 import { createRecordsView } from './records-view.js';
 import { setupCamera } from './camera.js';
+import { setupWebcam } from './webcam.js';
 
 const $ = (id) => document.getElementById(id);
 const qs = new URLSearchParams(location.search);
@@ -698,7 +699,16 @@ async function boot() {
   renderSun();
   setInterval(renderSun, 60e3);
   const camera = setupCamera(c.camera, { card: $('card-camera'), frame: $('camera-frame'), titleEl: $('camera-title'), autoplay: qs.has('kiosk') });
-  $('card-almanac').classList.toggle('solo', !camera);
+  const localResolve = env.local && c.webcam?.src ? (await loadLocal()).assetUrl : null;
+  // The webcam picture: from the internet directly, or relayed by the server (api/webcam.jpg).
+  const webcam = setupWebcam(c.webcam, {
+    card: $('card-webcam'), frame: $('webcam-frame'), titleEl: $('webcam-title'), noteEl: $('webcam-note'),
+    // In the Android app the data module knows where its server is (none in "my station" mode).
+    resolve: (src) => (env.local ? localResolve?.(src) || null : new URL(apiBase + src, location.href).href),
+    visible: () => state.view === 'now',
+  });
+  // Cards sit in pairs: the almanac takes the full width unless one camera card sits beside it.
+  $('card-almanac').classList.toggle('solo', Boolean(camera) === Boolean(webcam));
   state.records = createRecordsView({ getJSON, state, $ });
   addEventListener('hashchange', () => showView(viewFromHash()));
   if (viewFromHash().view !== 'now') showView(viewFromHash());

@@ -26,6 +26,9 @@ services:
       # Custom background photos (rain.jpg, clear-night.jpg, ...). Create the
       # folder on the Docker host first, then uncomment:
       # - /opt/tornyx/backgrounds:/data/backgrounds:ro
+      # A webcam picture your camera software saves on the Docker host
+      # (WEBCAM_URL=/data/webcam/webcam.jpg): mount its folder, then uncomment:
+      # - /opt/tornyx/webcam:/data/webcam:ro
     # A Davis data logger on USB (VANTAGE_PORT=/dev/ttyUSB0): uncomment, and
     # use the group number that owns the port (ls -ln /dev/ttyUSB0 on the host).
     # devices:
@@ -72,6 +75,13 @@ services:
       CAMERA_ENABLED: ${CAMERA_ENABLED:-false}
       CAMERA_URL: ${CAMERA_URL:-}
       CAMERA_TITLE: ${CAMERA_TITLE:-}
+      # Webcam picture card (a still picture, reloaded every WEBCAM_REFRESH
+      # seconds), off by default. Can be on together with the YouTube camera.
+      # WEBCAM_URL: https://..., http://<camera-ip>/snapshot.jpg or /data/webcam.jpg
+      WEBCAM_ENABLED: ${WEBCAM_ENABLED:-false}
+      WEBCAM_URL: ${WEBCAM_URL:-}
+      WEBCAM_TITLE: ${WEBCAM_TITLE:-}
+      WEBCAM_REFRESH: ${WEBCAM_REFRESH:-60}
       # Settings page: http://<server-ip>:<port>/admin/ (home network only; changes
       # made there take the place of these settings). Password optional.
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}

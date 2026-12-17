@@ -41,6 +41,13 @@ export async function api(name) {
   return (await backend).api(name);
 }
 
+let resolved = null;
+backend.then(async (b) => { await b.ready; resolved = b; });
+/** Where the server serves a file under api/ (the webcam picture), if the data comes from a server. */
+export function assetUrl(name) {
+  return resolved?.assetUrl ? resolved.assetUrl(name) : null;
+}
+
 /** The views the dashboard's switch offers (none when there's only one). */
 export function views() {
   if (!stationAvailable) return null;

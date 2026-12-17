@@ -174,6 +174,7 @@ Tornyx reads the logger.
 - **Settings page on the server** (`/admin/`): change the station, keys, display, camera and more from a browser, then it restarts itself to apply them. Home network only (never through the tunnel); password optional
 - **Share it on the internet from the desktop app**: a built-in Cloudflare Tunnel gives a free quick link, or your own address with a free Cloudflare account. No web host or port forwarding
 - **Live camera** (optional, off by default): a YouTube live stream on the dashboard (`CAMERA_ENABLED`, `CAMERA_URL`)
+- **Webcam picture** (optional, off by default): a still `webcam.jpg` that reloads every minute (or however often you like), in its own card. It can be on together with the YouTube camera. Point `WEBCAM_URL` at a public picture, a camera on your network or a file the camera software saves; Tornyx passes local pictures on itself, so they show through the tunnel and on the website too
 - **NWS alerts banner and forecast** (US locations)
 - **Weather background**: an animated sky matching what's happening now (sun and moon at
   their real position and phase, stars, drifting clouds, rain, snow, lightning, fog, wind),
