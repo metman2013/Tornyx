@@ -121,6 +121,9 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
         s.setSupportZoom(false);
+        // A webcam picture from a camera or server on the home network (http://192.168…) may show;
+        // scripts and data still only come over https or through the app.
+        s.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
         s.setUserAgentString(s.getUserAgentString() + " VortexAndroid/" + BuildConfig.VERSION_NAME);
         web.addJavascriptInterface(new Bridge(), "VortexAndroid");
         web.setWebViewClient(new Client());

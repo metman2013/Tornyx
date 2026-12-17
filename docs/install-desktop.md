@@ -118,6 +118,17 @@ to date. Tray menu → **Open NOAA reports folder** (or the button under *Import
 Cumulus history* in Settings). The dashboard shows them too: **Month** or
 **Year** → **NOAA**, with a *Download* button.
 
+### Webcam picture
+
+If your camera software saves a fresh `webcam.jpg` on the PC every minute (or
+the camera has a snapshot address), Tornyx can show it in its own card, next
+to the YouTube camera or on its own. Settings → **Webcam picture** → tick the
+box, then **Choose file…** to pick the picture (or type a camera's address,
+like `http://192.168.1.50/snapshot.jpg`, or a public `https://` picture). Set
+how often it reloads (60 seconds by default) and **Save & restart**. The app
+passes the picture on itself, so it also shows on your public link when
+*Share on the internet* is on. Click the picture to open it full size.
+
 ## 4. Let your station upload to the PC (optional, no cloud)
 
 1. Settings → tick **Accept uploads straight from my station on this network**.

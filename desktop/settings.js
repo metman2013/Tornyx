@@ -221,6 +221,10 @@ async function save(data) {
   window.vortex.onTunnelStatus((s) => { state.tunnel = s; renderTunnelStatus(s); });
   $('#cu-pick').addEventListener('click', pickCumulus);
   $('#open-reports').addEventListener('click', () => window.vortex.openReports());
+  $('#webcam-pick').addEventListener('click', async () => {
+    const file = await window.vortex.pickWebcam();
+    if (file) { $('#webcam-url').value = file; $('[name="WEBCAM_ENABLED"]').checked = true; }
+  });
   $('#cu-import').addEventListener('click', importCumulus);
   window.vortex.onCumulusProgress?.(cuProgress);
   // Importing needs Tornyx's own server running here, with the saved settings.

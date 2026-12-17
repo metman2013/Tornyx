@@ -14,6 +14,7 @@
 #   Variables  -> optional: DATA_SOURCE, STATION_NAME, STATION_TAGLINE, LATITUDE, LONGITUDE, TIMEZONE,
 #                 UNITS, RADAR_PROVIDER, RADAR_ZOOM, THEME, BACKGROUND, SKY_DATA, FOOTER_LINKS, PAGES_CNAME,
 #                 CAMERA_ENABLED, CAMERA_URL, CAMERA_TITLE (live camera card; off by default),
+#                 WEBCAM_ENABLED, WEBCAM_URL, WEBCAM_TITLE, WEBCAM_REFRESH (webcam picture card; off by default),
 #                 REMOTE_API_URL (serve live data from your own Tornyx server instead)
 # Custom background photos: commit them to web/backgrounds/ (see README there).
 # With no keys set, the site is published with demo data (or Open-Meteo data
@@ -133,6 +134,10 @@ jobs:
           CAMERA_ENABLED: ${{ vars.CAMERA_ENABLED }}
           CAMERA_URL: ${{ vars.CAMERA_URL }}
           CAMERA_TITLE: ${{ vars.CAMERA_TITLE }}
+          WEBCAM_ENABLED: ${{ vars.WEBCAM_ENABLED }}
+          WEBCAM_URL: ${{ vars.WEBCAM_URL }}
+          WEBCAM_TITLE: ${{ vars.WEBCAM_TITLE }}
+          WEBCAM_REFRESH: ${{ vars.WEBCAM_REFRESH }}
           VORTEX_VERSION: ${{ steps.pick.outputs.ref }}
 
       - uses: actions/configure-pages@v5

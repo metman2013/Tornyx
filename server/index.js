@@ -14,6 +14,7 @@ import { Store } from './lib/store.js';
 import { DailyStore } from './lib/daily.js';
 import { ReportWriter } from './lib/reports.js';
 import { corsPolicy } from './lib/cors.js';
+import { WebcamRelay } from './lib/webcam.js';
 import { demoDays } from './lib/demo.js';
 import { createAdmin } from './lib/admin.js';
 import { findBackgrounds, lookupTimezone } from './lib/site.js';
@@ -208,6 +209,9 @@ const MIME = {
 };
 
 const cors = corsPolicy(cfg.corsOrigin);
+// The webcam picture, relayed when visitors can't load it themselves (lib/webcam.js).
+const webcamRelay = cfg.public.webcam?.src ? new WebcamRelay({ source: process.env.WEBCAM_URL }) : null;
+let webcamError = '';
 
 function send(res, status, body, headers = {}) {
   // Answers that allow other sites get the address for the asking page (see lib/cors.js).
@@ -292,6 +296,21 @@ const server = http.createServer(async (req, res) => {
     if (p === '/api/history.json') {
       const hours = Math.min(cfg.historyHours, Math.max(1, Number(url.searchParams.get('hours')) || 24));
       return json(res, { data: store.historySince(hours) });
+    }
+    if (p === '/api/webcam.jpg') {
+      if (!webcamRelay) return send(res, 404, 'No webcam picture is set up', { 'content-type': 'text/plain' });
+      try {
+        const pic = await webcamRelay.get();
+        webcamError = '';
+        return send(res, 200, req.method === 'HEAD' ? undefined : pic.body, {
+          'content-type': pic.type, 'cache-control': 'no-cache', 'last-modified': pic.modified.toUTCString(),
+          'access-control-allow-origin': cfg.corsOrigin, 'x-content-type-options': 'nosniff',
+        });
+      } catch (e) {
+        if (e.message !== webcamError) log('[webcam]', e.message); // once, not every minute
+        webcamError = e.message;
+        return send(res, e.status || 502, 'Webcam picture unavailable', { 'content-type': 'text/plain', 'cache-control': 'no-store' });
+      }
     }
     if (p === '/api/daily.json') {
       await updateDaily();

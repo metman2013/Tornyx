@@ -144,6 +144,22 @@
         The stream must allow embedding.</p>
     </section>
 
+    <section class="local-only">
+      <h2>Webcam picture</h2>
+      <label class="check"><input type="checkbox" name="WEBCAM_ENABLED" value="true"> Show a webcam picture on the dashboard (can be on together with the YouTube camera)</label>
+      <label>Picture
+        <span class="row"><input name="WEBCAM_URL" id="webcam-url" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="C:\Webcam\webcam.jpg or https://…/webcam.jpg">
+        <button type="button" id="webcam-pick" class="secondary">Choose file…</button></span>
+      </label>
+      <div class="grid2">
+        <label>Title <input name="WEBCAM_TITLE" placeholder="Webcam"></label>
+        <label>Reload every (seconds) <input name="WEBCAM_REFRESH" type="number" min="10" max="3600" step="1" placeholder="60"></label>
+      </div>
+      <p class="help">The picture your camera software saves on this PC every minute (<b>Choose file…</b>), a camera’s
+        snapshot address on your network (<code>http://192.168.1.50/snapshot.jpg</code>), or a picture on the internet.
+        Tornyx passes it on itself, so it also shows on your public link (<i>Share on the internet</i>).</p>
+    </section>
+
     <section>
       <h2>App</h2>
       <div class="grid2">

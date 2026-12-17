@@ -69,5 +69,7 @@ export function create(address) {
     return j;
   }
 
-  return { api, describe: () => root.host };
+  /** Full address of a file the server serves under api/ (the webcam picture), or null before it's known. */
+  const assetUrl = (name) => liveBase + name;
+  return { api, assetUrl, ready, describe: () => root.host };
 }

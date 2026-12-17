@@ -61,6 +61,7 @@ function renderConnect() {
   }
   $('#display').hidden = mode === 'server'; // the server's own settings apply
   $('#camera').hidden = mode === 'server';
+  $('#webcam').hidden = mode === 'server';
   $('#server-url').required = mode === 'server';
 }
 

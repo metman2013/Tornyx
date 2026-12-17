@@ -1,6 +1,29 @@
 // Reads configuration from environment variables. Only fields returned by
 // publicConfig() are ever sent to the browser.
 
+// ---------------------------------------------------------------- webcam
+// What WEBCAM_URL can be:
+//   a picture on the internet (https://example.com/webcam.jpg)  -> browsers load it directly
+//   a camera's snapshot on the home network (http://192.168.1.50/snap.jpg), or a
+//   file that camera software saves on this computer (C:\Webcam\webcam.jpg,
+//   /data/webcam.jpg)  -> the server relays it at api/webcam.jpg (server/lib/webcam.js)
+/** A local file path (Windows, Unix, network share or file:) rather than a web address. */
+export const isFilePath = (s) => /^(file:|\/|[a-z]:[\\/]|\\\\)/i.test(String(s || '').trim());
+/** True for an https address without a password that any visitor's browser can load itself. */
+export function isPublicHttps(s) {
+  let u;
+  try { u = new URL(String(s || '').trim()); } catch { return false; }
+  if (u.protocol !== 'https:' || u.username || u.password) return false;
+  const h = u.hostname.replace(/^\[|\]$/g, '');
+  return !(/^(localhost|.*\.local|.*\.lan|.*\.home|.*\.internal)$/i.test(h) || /^(10|127)\./.test(h) || /^192\.168\./.test(h)
+    || /^172\.(1[6-9]|2\d|3[01])\./.test(h) || /^169\.254\./.test(h) || /^(::1|f[cd]|fe80)/i.test(h) || !h.includes('.'));
+}
+export function webcamConfig(env) {
+  const url = String(env.WEBCAM_URL || '').trim();
+  const out = { title: env.WEBCAM_TITLE || '', refresh: Math.min(3600, Math.max(10, num(env.WEBCAM_REFRESH, 60))) };
+  return isPublicHttps(url) ? { ...out, url } : { ...out, src: 'webcam.jpg' };
+}
+
 function num(v, d) { const n = Number(v); return v !== undefined && v !== '' && isFinite(n) ? n : d; }
 function bool(v, d) { return v === undefined || v === '' ? d : /^(1|true|yes|on)$/i.test(v); }
 
@@ -37,6 +60,9 @@ export function loadConfig(env = process.env) {
       // Camera card: a YouTube live stream. Off unless CAMERA_ENABLED is on and CAMERA_URL is set.
       camera: bool(env.CAMERA_ENABLED, false) && env.CAMERA_URL
         ? { url: String(env.CAMERA_URL).trim(), title: env.CAMERA_TITLE || '' } : null,
+      // Webcam card: a still picture reloaded every WEBCAM_REFRESH seconds. Can be on
+      // together with the YouTube camera. Off unless WEBCAM_ENABLED is on and WEBCAM_URL is set.
+      webcam: bool(env.WEBCAM_ENABLED, false) && env.WEBCAM_URL ? webcamConfig(env) : null,
       links: (env.FOOTER_LINKS || '').split(',').map((s) => s.trim()).filter(Boolean).map((s) => {
         const [label, url] = s.split('|');
         return url ? { label, url } : { label: s, url: s };

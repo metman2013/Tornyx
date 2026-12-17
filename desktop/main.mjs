@@ -344,6 +344,15 @@ async function openReports() {
   shell.openPath(dir);
 }
 ipcMain.handle('open-reports-folder', openReports);
+// The picture the camera software saves every minute (the webcam card).
+ipcMain.handle('webcam:pick', async () => {
+  const r = await dialog.showOpenDialog(settingsWindow, {
+    title: 'Choose the webcam picture', properties: ['openFile'],
+    message: 'The picture your camera software saves (and replaces) every minute',
+    filters: [{ name: 'Pictures', extensions: ['jpg', 'jpeg', 'png', 'webp', 'gif'] }],
+  });
+  return r.canceled ? null : r.filePaths[0];
+});
 ipcMain.handle('open-data-folder', () => shell.openPath(path.join(USER, 'data', 'backgrounds')));
 
 // ------------------------------------------------------------- lifecycle
