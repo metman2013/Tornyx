@@ -6,7 +6,8 @@ button.small { padding: 6px 14px; }
 .narrow { max-width: 420px; }
 .status-list { display: grid; grid-template-columns: max-content 1fr; gap: 6px 18px; margin: 0; }
 .status-list dt { color: var(--muted); }
-.status-list dd { margin: 0; }
+.status-list dd { margin: 0; overflow-wrap: anywhere; }
+.status-list .bad { color: #fbbf24; }
 .saved-here { font-size: 11px; font-weight: 600; color: var(--accent); margin-left: 6px; }
 .row { display: flex; gap: 10px; flex-wrap: wrap; }
 label.button { display: inline-block; font-weight: 600; padding: 9px 18px; border-radius: 999px; cursor: pointer; margin: 0; }

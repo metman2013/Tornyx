@@ -225,6 +225,15 @@ async function save(data) {
     const file = await window.vortex.pickWebcam();
     if (file) { $('#webcam-url').value = file; $('[name="WEBCAM_ENABLED"]').checked = true; }
   });
+  $('#noaa-key-pick').addEventListener('click', async () => {
+    const file = await window.vortex.pickSshKey();
+    if (file) $('#noaa-key').value = file;
+  });
+  $('#noaa-folder-pick').addEventListener('click', async () => {
+    const dir = await window.vortex.pickFolder();
+    if (dir) $('#noaa-folder').value = dir;
+  });
+  showUploadStatus();
   $('#cu-import').addEventListener('click', importCumulus);
   window.vortex.onCumulusProgress?.(cuProgress);
   // Importing needs Tornyx's own server running here, with the saved settings.
@@ -238,3 +247,20 @@ async function save(data) {
 })();
 
 document.getElementById('check-update')?.addEventListener('click', () => window.vortex.checkForUpdates());
+
+// How the last NOAA report copies and uploads went (from the running server).
+async function showUploadStatus() {
+  const list = (await window.vortex.uploadStatus?.().catch(() => null)) || [];
+  const el = $('#noaa-upload-status');
+  el.hidden = !list.length;
+  const t = (ms) => new Date(ms).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+  el.replaceChildren(...list.map((u) => {
+    const line = document.createElement('div');
+    const where = u.to ? `${u.kind === 'folder' ? 'Copying to' : 'Uploading to'} ${u.to}` : (u.kind === 'folder' ? 'Copying to a folder' : 'Uploading');
+    line.textContent = u.ok === false ? `${where} didn’t work${u.at ? ` (${t(u.at)})` : ''}: ${u.error}`
+      : u.at ? `${where}. Last checked ${t(u.at)}: ${u.files ? `${u.files} report${u.files === 1 ? '' : 's'} ${u.kind === 'folder' ? 'copied' : 'sent'}` : 'nothing had changed'}.`
+        : `${where}: starts shortly.`;
+    if (u.ok === false) line.className = 'bad';
+    return line;
+  }));
+}

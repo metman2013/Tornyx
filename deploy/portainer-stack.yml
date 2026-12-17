@@ -29,6 +29,9 @@ services:
       # A webcam picture your camera software saves on the Docker host
       # (WEBCAM_URL=/data/webcam/webcam.jpg): mount its folder, then uncomment:
       # - /opt/tornyx/webcam:/data/webcam:ro
+      # A copy of the NOAA reports on a NAS share mounted on the Docker host
+      # (NOAA_COPY_DIR=/noaa-copy): uncomment and use the share's folder:
+      # - /mnt/nas/weather:/noaa-copy
     # A Davis data logger on USB (VANTAGE_PORT=/dev/ttyUSB0): uncomment, and
     # use the group number that owns the port (ls -ln /dev/ttyUSB0 on the host).
     # devices:
@@ -82,6 +85,15 @@ services:
       WEBCAM_URL: ${WEBCAM_URL:-}
       WEBCAM_TITLE: ${WEBCAM_TITLE:-}
       WEBCAM_REFRESH: ${WEBCAM_REFRESH:-60}
+      # NOAA reports: names (cumulus, wview or both), a copy in a folder, and
+      # uploads to a web site (ftp://, ftps:// or sftp://host/folder).
+      NOAA_NAMES: ${NOAA_NAMES:-cumulus}
+      NOAA_COPY_DIR: ${NOAA_COPY_DIR:-}
+      NOAA_UPLOAD_URL: ${NOAA_UPLOAD_URL:-}
+      NOAA_UPLOAD_USER: ${NOAA_UPLOAD_USER:-}
+      NOAA_UPLOAD_PASSWORD: ${NOAA_UPLOAD_PASSWORD:-}
+      NOAA_UPLOAD_KEY: ${NOAA_UPLOAD_KEY:-}
+      NOAA_UPLOAD_INTERVAL: ${NOAA_UPLOAD_INTERVAL:-5}
       # Settings page: http://<server-ip>:<port>/admin/ (home network only; changes
       # made there take the place of these settings). Password optional.
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}

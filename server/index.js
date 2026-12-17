@@ -13,6 +13,7 @@ import { normalizeRecord } from './lib/normalize.js';
 import { Store } from './lib/store.js';
 import { DailyStore } from './lib/daily.js';
 import { ReportWriter } from './lib/reports.js';
+import { Uploader } from './lib/upload.js';
 import { corsPolicy } from './lib/cors.js';
 import { WebcamRelay } from './lib/webcam.js';
 import { demoDays } from './lib/demo.js';
@@ -141,23 +142,68 @@ setInterval(async () => {
   store.save().catch((e) => log('[store] save failed:', e.message));
   await updateDaily();
   if (!isDemo) daily.save().catch((e) => log('[daily] save failed:', e.message));
-  if (Date.now() - reportsAt >= 10 * 60e3) writeReports();
 }, 60_000).unref();
 
 // NOAA-style monthly and yearly reports in DATA_DIR/reports, as Cumulus writes
-// them (NOAAMO1226.txt, NOAAYR2026.txt). NOAA_REPORTS=false turns them off.
-const reports = new ReportWriter({ dataDir: cfg.dataDir, log });
+// them (NOAAMO1226.txt, NOAAYR2026.txt) or wview does (NOAA_NAMES=wview:
+// NOAA-2026-12.txt, NOAA-2026.txt), rebuilt every NOAA_INTERVAL minutes.
+// NOAA_REPORTS=false turns them off. With NOAA_UPLOAD_URL they're also sent to
+// another web site (FTP, FTPS or SFTP) every NOAA_UPLOAD_INTERVAL minutes.
+const minutes = (v, d) => Math.min(1440, Math.max(1, Number(v) || d)) * 60e3;
+const reportsEvery = minutes(process.env.NOAA_INTERVAL, 10);
+const uploadEvery = minutes(process.env.NOAA_UPLOAD_INTERVAL, 5);
+const reports = new ReportWriter({ dataDir: cfg.dataDir, names: process.env.NOAA_NAMES, log });
 const reportsOn = !isDemo && !/^(0|false|no|off)$/i.test(process.env.NOAA_REPORTS || '');
 let reportsAt = 0;
 async function writeReports() {
-  if (!reportsOn) return;
+  if (!reportsOn) return false;
   reportsAt = Date.now();
   try {
     const c = await siteConfig();
     await reports.update({ days: daily.days, units: c.units, tz: c.timezone || undefined, name: c.stationName, location: c.tagline, latitude: c.latitude, longitude: c.longitude });
-  } catch (e) { log('[reports] failed:', e.message); }
+    return true;
+  } catch (e) { log('[reports] failed:', e.message); return false; }
 }
-setTimeout(writeReports, 15_000).unref();
+// Where else the reports go: a web site (FTP, FTPS, SFTP) and/or a folder (this computer or a NAS).
+const senders = [];
+const senderErrors = [];
+if (reportsOn) {
+  const common = { localDir: reports.dir, dataDir: cfg.dataDir, log };
+  const wanted = [];
+  if ((process.env.NOAA_UPLOAD_URL || '').trim()) wanted.push(['upload', () => new Uploader({ ...common, url: process.env.NOAA_UPLOAD_URL, user: process.env.NOAA_UPLOAD_USER, password: process.env.NOAA_UPLOAD_PASSWORD, key: process.env.NOAA_UPLOAD_KEY })]);
+  if ((process.env.NOAA_COPY_DIR || '').trim()) wanted.push(['folder', () => new Uploader({ ...common, folder: process.env.NOAA_COPY_DIR })]);
+  for (const [kind, make] of wanted) {
+    try {
+      const s = make();
+      senders.push(s);
+      log(`[reports] ${kind === 'folder' ? 'copying' : 'sending'} NOAA reports to ${s.describe()} every ${uploadEvery / 60e3} min`);
+    } catch (e) { senderErrors.push({ kind, ok: false, error: e.message }); log('[reports] not started:', e.message); }
+  }
+}
+const hasSenders = senders.length > 0;
+let uploadedAt = 0;
+/** Brings the reports up to date and sends the ones that changed to each destination. */
+async function uploadReports() {
+  uploadedAt = Date.now();
+  if (!(await writeReports())) return;
+  const texts = reports.texts();
+  for (const s of senders) await s.upload(texts);
+}
+// First run 15 s after start, then checked every 15 s so short intervals are kept.
+setTimeout(() => (hasSenders ? uploadReports() : writeReports()), 15_000).unref();
+setInterval(() => {
+  if (!reportsAt) return; // the first run hasn't happened yet
+  if (hasSenders && Date.now() - uploadedAt >= uploadEvery - 2e3) uploadReports();
+  else if (Date.now() - reportsAt >= reportsEvery - 2e3) writeReports();
+}, 15_000).unref();
+/** How NOAA report uploads are going, for the desktop app's Settings window (null when they're off). */
+export function reportUploadStatus() {
+  const list = [
+    ...senders.map((s) => ({ kind: s.target.protocol === 'folder' ? 'folder' : 'upload', to: s.describe(), every: uploadEvery / 60e3, ...s.status })),
+    ...senderErrors,
+  ];
+  return list.length ? list : null;
+}
 
 // ---------------------------------------------------------------- imported history
 /** Adds days from another program's history (Cumulus); used by the settings page and the desktop app. */
@@ -179,6 +225,7 @@ const admin = createAdmin({
       source: isDemo ? 'Demo data' : (provider?.def.label || (acceptsLocal ? 'Local station uploads' : 'Not set')),
       lastReading: store.current?.dateutc || null, lastError,
       daily: { days: days.length, oldest: days[0] || null, done: daily.backfill.done, running: daily.running },
+      upload: reportUploadStatus(),
     };
   },
   // Docker / systemd start the server again after it exits with an error code.

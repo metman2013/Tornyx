@@ -19,6 +19,8 @@ export const EDITABLE = [
   'NWS_ALERTS', 'NWS_FORECAST', 'FOOTER_LINKS',
   'CAMERA_ENABLED', 'CAMERA_URL', 'CAMERA_TITLE', 'WEBCAM_ENABLED', 'WEBCAM_URL', 'WEBCAM_TITLE', 'WEBCAM_REFRESH',
   'HISTORY_HOURS', 'DAILY_BACKFILL', 'CORS_ORIGIN',
+  'NOAA_REPORTS', 'NOAA_NAMES', 'NOAA_INTERVAL',
+  'NOAA_UPLOAD_URL', 'NOAA_UPLOAD_USER', 'NOAA_UPLOAD_PASSWORD', 'NOAA_UPLOAD_KEY', 'NOAA_COPY_DIR', 'NOAA_UPLOAD_INTERVAL',
 ];
 const EDITABLE_SET = new Set(EDITABLE);
 
@@ -27,9 +29,10 @@ export const DEFAULTS = {
   LOCAL_INGEST: 'false', UNITS: 'imperial', THEME: 'auto', BACKGROUND: 'weather', SKY_DATA: 'true',
   RADAR_ENABLED: 'true', RADAR_PROVIDER: 'rainviewer', RADAR_ZOOM: '7', NWS_ALERTS: 'true', NWS_FORECAST: 'true',
   CAMERA_ENABLED: 'false', WEBCAM_ENABLED: 'false', WEBCAM_REFRESH: '60', DAILY_BACKFILL: 'true', HISTORY_HOURS: '48', COORD_PRECISION: '2', CORS_ORIGIN: '*',
+  NOAA_REPORTS: 'true', NOAA_NAMES: 'cumulus', NOAA_INTERVAL: '10', NOAA_UPLOAD_INTERVAL: '5',
 };
 const BOOL = /^(1|true|yes|on|0|false|no|off)$/i;
-const CASELESS = new Set(['UNITS', 'THEME', 'BACKGROUND', 'RADAR_PROVIDER']);
+const CASELESS = new Set(['UNITS', 'THEME', 'BACKGROUND', 'RADAR_PROVIDER', 'NOAA_NAMES']);
 /** Whether two values of setting k mean the same (blank = the default; "TRUE" = "true"). */
 export function sameValue(k, a, b) {
   const isBool = BOOL.test(DEFAULTS[k] || '');
@@ -42,7 +45,7 @@ export function sameValue(k, a, b) {
 }
 
 /** Keys whose values are never sent back to the browser. */
-export const isSecret = (k) => /(_KEY|_SECRET|_TOKEN|PASSKEY)$/.test(k);
+export const isSecret = (k) => /(_KEY|_SECRET|_TOKEN|PASSKEY|_PASSWORD)$/.test(k) && k !== 'NOAA_UPLOAD_KEY'; // NOAA_UPLOAD_KEY is a file path
 
 /** The environment as the container / service started it, before saved settings. */
 export const containerEnv = Object.fromEntries(EDITABLE.map((k) => [k, process.env[k] ?? '']));

@@ -115,6 +115,36 @@ Set `DATA_SOURCE=local` (or keep your cloud provider and add
 
 If the VM has a firewall, allow the port: `sudo ufw allow 8080/tcp`.
 
+### NOAA reports on a NAS or your web site
+
+Tornyx writes NOAA monthly and yearly reports to `/var/lib/tornyx/reports`. The
+settings page's *NOAA reports* section switches to wview's file names, keeps a
+copy in another folder and uploads them to a web site by FTP, FTPS or SFTP
+(all also in `/etc/tornyx/tornyx.env`: `NOAA_NAMES`, `NOAA_COPY_DIR`,
+`NOAA_UPLOAD_URL` and the rest, described in `.env.example`).
+
+The service may only write inside `/var/lib/tornyx`. For a copy on a NAS share
+mounted elsewhere (say `/mnt/nas/weather`), allow that folder once:
+
+```bash
+sudo systemctl edit tornyx
+```
+
+Add these two lines in the space it opens, save, then restart:
+
+```ini
+[Service]
+ReadWritePaths=/mnt/nas/weather
+```
+
+```bash
+sudo systemctl restart tornyx
+```
+
+The `tornyx` user also needs permission to write to the share (for a CIFS/SMB
+mount, `uid=tornyx` in its mount options). SFTP uploads use the VM's OpenSSH
+client (`sudo apt-get install openssh-client` if it's missing).
+
 ## 4. Look after it
 
 | Task | Command |
