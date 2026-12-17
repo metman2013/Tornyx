@@ -1,19 +1,19 @@
 # Live data for the website with a Cloudflare Tunnel
 
-**Goal:** the GitHub Pages site (`https://vortex.kd2yfy.net`) shows **Live**
+**Goal:** the GitHub Pages site (`https://tornyx.kd2yfy.net`) shows **Live**
 data, refreshed every 30 seconds, from a Tornyx server at home. Today it shows
 **Station report · N hours ago**, because GitHub only runs the snapshot job
 every several hours.
 
 **How:** Tornyx runs in Docker at home and polls Ambient Weather. A second
 container, `cloudflared`, opens an *outgoing* connection to Cloudflare.
-Cloudflare publishes `https://vortex-api.kd2yfy.net/api/…` and passes those
+Cloudflare publishes `https://tornyx-api.kd2yfy.net/api/…` and passes those
 requests down that connection. The website reads its data from there.
 
 ```
- phone / browser ──▶ vortex.kd2yfy.net (GitHub Pages: the page itself)
+ phone / browser ──▶ tornyx.kd2yfy.net (GitHub Pages: the page itself)
         │
-        └──────────▶ vortex-api.kd2yfy.net/api/…  (Cloudflare)
+        └──────────▶ tornyx-api.kd2yfy.net/api/…  (Cloudflare)
                               │  tunnel (outgoing from home)
                               ▼
                home Docker host: cloudflared ─▶ tornyx:8080 ─▶ Ambient Weather
@@ -105,7 +105,7 @@ Settings it needs:
 | `AMBIENT_API_KEY` | your Ambient API key |
 | `AMBIENT_APPLICATION_KEY` | your Ambient application key |
 | `AMBIENT_MAC_ADDRESS` | the Warrensburg station's MAC, e.g. `00:0E:C6:12:34:56` |
-| `CORS_ORIGIN` | `https://vortex.kd2yfy.net` |
+| `CORS_ORIGIN` | `https://tornyx.kd2yfy.net` |
 | `STATION_NAME` | optional, e.g. `KD2YFY Weather` (blank = the name from Ambient) |
 | `RADAR_PROVIDER` | optional; `nexrad` is the default here |
 
@@ -138,7 +138,7 @@ Settings it needs:
   history when it starts.
 - **`CORS_ORIGIN`:** if **Enforce HTTPS** isn't on for the website yet
   (Part 5), you can start with `*` and change it to
-  `https://vortex.kd2yfy.net` afterwards (then redeploy the stack).
+  `https://tornyx.kd2yfy.net` afterwards (then redeploy the stack).
 
 ### Option A: Portainer
 
@@ -154,7 +154,7 @@ Settings it needs:
    AMBIENT_API_KEY=...
    AMBIENT_APPLICATION_KEY=...
    AMBIENT_MAC_ADDRESS=00:0E:C6:12:34:56
-   CORS_ORIGIN=https://vortex.kd2yfy.net
+   CORS_ORIGIN=https://tornyx.kd2yfy.net
    STATION_NAME=KD2YFY Weather
    ```
 
@@ -216,7 +216,7 @@ private: see *Make the image public* above.
 
 Nothing is reachable from outside yet: that's the route in Part 3.
 
-## Part 3: publish only `/api/` at `vortex-api.kd2yfy.net`
+## Part 3: publish only `/api/` at `tornyx-api.kd2yfy.net`
 
 Back in Cloudflare, with the connector showing **Connected**:
 
@@ -233,7 +233,7 @@ Fill in the route:
 
 | Field | Value |
 | --- | --- |
-| Subdomain | `vortex-api` |
+| Subdomain | `tornyx-api` |
 | Domain | `kd2yfy.net` |
 | Path | `^/api/` |
 | Service type | `HTTP` |
@@ -249,10 +249,10 @@ Click **Save** (or *Complete setup*). Then check:
 - The tunnel's **Routes** count (on its Overview) is now **1**. If it still
   says 0, the route wasn't saved: add it again.
 - In the Cloudflare dashboard → `kd2yfy.net` → **DNS → Records**, there is a
-  `vortex-api` record (type *Tunnel*, or CNAME to `….cfargotunnel.com`),
+  `tornyx-api` record (type *Tunnel*, or CNAME to `….cfargotunnel.com`),
   **Proxied** (orange cloud). Cloudflare creates it only when the route is
   saved. If it's missing a few minutes later, add it yourself: **Add record**
-  → type `CNAME`, name `vortex-api`, target `<tunnel ID>.cfargotunnel.com`
+  → type `CNAME`, name `tornyx-api`, target `<tunnel ID>.cfargotunnel.com`
   (the tunnel ID is on the tunnel's Overview), **Proxied** on.
 
 "Address not found" on your phone right after saving is normal for a few
@@ -271,10 +271,10 @@ outside your home:
 
 | Open | Expect |
 | --- | --- |
-| `https://vortex-api.kd2yfy.net/api/current.json` | JSON text starting `{"data":{"dateutc":…`, with today's readings |
-| `https://vortex-api.kd2yfy.net/api/config.json` | JSON with your station name |
-| `https://vortex-api.kd2yfy.net/` | **404**: the dashboard isn't published |
-| `https://vortex-api.kd2yfy.net/healthz` | **404** |
+| `https://tornyx-api.kd2yfy.net/api/current.json` | JSON text starting `{"data":{"dateutc":…`, with today's readings |
+| `https://tornyx-api.kd2yfy.net/api/config.json` | JSON with your station name |
+| `https://tornyx-api.kd2yfy.net/` | **404**: the dashboard isn't published |
+| `https://tornyx-api.kd2yfy.net/healthz` | **404** |
 
 If `/api/current.json` also gives 404, the path rule doesn't match. Edit the
 route (Part 3) and change **Path** to `api/.*`, wait a minute and try again.
@@ -291,23 +291,23 @@ Whichever form works, check that `/` still gives 404.
    1. In Cloudflare → `kd2yfy.net` → **DNS → Records**, edit the `tornyx`
       record (CNAME → `metman2013.github.io`) and set it to **DNS only**
       (grey cloud). GitHub can't get its certificate through Cloudflare's
-      proxy. (Only `vortex-api` stays orange.)
+      proxy. (Only `tornyx-api` stays orange.)
    2. Back in **Settings → Pages**, clear the **Custom domain** box, **Save**,
-      then type `vortex.kd2yfy.net` again and **Save**. That makes GitHub
+      then type `tornyx.kd2yfy.net` again and **Save**. That makes GitHub
       check again and request the certificate ("TLS certificate is being
       provisioned", up to about 15 minutes).
    3. Reload the Pages settings, then tick **Enforce HTTPS**.
 
    If you used `CORS_ORIGIN=*` in Part 2, change it now to
-   `https://vortex.kd2yfy.net` and redeploy the stack.
+   `https://tornyx.kd2yfy.net` and redeploy the stack.
 2. **Add the variable.** **Settings → Secrets and variables → Actions →
    Variables** tab → **New repository variable**:
    - Name: `REMOTE_API_URL`
-   - Value: `https://vortex-api.kd2yfy.net/api/`
+   - Value: `https://tornyx-api.kd2yfy.net/api/`
 3. **Republish.** **Actions → Pages → Run workflow**, leaving the field blank,
    then **Run workflow**. Wait for the green tick (about a minute). Or ask
    Claude to start it.
-4. **Check.** Open `https://vortex.kd2yfy.net` in a **private tab** (to dodge
+4. **Check.** Open `https://tornyx.kd2yfy.net` in a **private tab** (to dodge
    the cache). The status under the name should read **Live · a few seconds
    ago**, and the time should keep counting up from a recent reading.
 
@@ -331,18 +331,18 @@ themselves.
 | Stack deploy fails: `…manifests/latest": unauthorized` | The image package is private. Make it public (Part 2, *Before you deploy*), signed in as `metman2013` |
 | Stack deploy fails: `port is already allocated` | Another program uses 8080 on the host. Use e.g. `"8082:8080"` (change only the left number) |
 | Site still says **Station report** | `REMOTE_API_URL` isn't set or Pages wasn't rerun (Part 5), or the browser cached the old page: use a private tab |
-| `vortex-api…/api/current.json` shows **502 Bad Gateway** | cloudflared is up but can't reach Tornyx. If `docker logs tornyx-tunnel` says `first record does not look like a TLS handshake`, the route's service type is `HTTPS`: change it to `HTTP`. Otherwise: is the `tornyx` container running, and is the URL exactly `tornyx:8080` (even if you changed the host port)? |
-| Tunnel says **Healthy** but `vortex-api.kd2yfy.net` gives "address not found" | The route wasn't saved (Routes: 0) or the DNS record is missing. See the checks at the end of Part 3 |
+| `tornyx-api…/api/current.json` shows **502 Bad Gateway** | cloudflared is up but can't reach Tornyx. If `docker logs tornyx-tunnel` says `first record does not look like a TLS handshake`, the route's service type is `HTTPS`: change it to `HTTP`. Otherwise: is the `tornyx` container running, and is the URL exactly `tornyx:8080` (even if you changed the host port)? |
+| Tunnel says **Healthy** but `tornyx-api.kd2yfy.net` gives "address not found" | The route wasn't saved (Routes: 0) or the DNS record is missing. See the checks at the end of Part 3 |
 | **Enforce HTTPS** is unavailable | The `tornyx` DNS record is proxied (orange). Set it to DNS only and re-enter the custom domain (Part 5, step 1) |
 | **1033** error page | The tunnel isn't connected: `tornyx-tunnel` isn't running, or `TUNNEL_TOKEN` is wrong |
 | Cloudflare's **Next** button stays greyed out after creating the tunnel | No connector has connected yet. Finish Part 2 and check `docker logs tornyx-tunnel` for `Registered tunnel connection`; if it shows an auth error, recopy the token |
-| Page loads but the data never arrives; the browser console mentions **CORS** | `CORS_ORIGIN` doesn't match the site exactly: `https://vortex.kd2yfy.net`, no trailing slash. Also check that **Enforce HTTPS** is on |
+| Page loads but the data never arrives; the browser console mentions **CORS** | `CORS_ORIGIN` doesn't match the site exactly: `https://tornyx.kd2yfy.net`, no trailing slash. Also check that **Enforce HTTPS** is on |
 | `current.json` shows `"data":null` with an `error` | Wrong Ambient keys or MAC. The error text says which; fix the variable and redeploy the stack |
 | Occasional *rate limited (429)* in the Tornyx log | The same Ambient keys are polled from several places (home server, Android app, Pages snapshots). It recovers on the next poll. If constant, create a second API key in Ambient for the Android app |
-| The `vortex-api` DNS record is grey or missing | Tunnel records must be **Proxied** (orange). Delete it and save the route again in Part 3 to recreate it |
+| The `tornyx-api` DNS record is grey or missing | Tunnel records must be **Proxied** (orange). Delete it and save the route again in Part 3 to recreate it |
 
 ## Undo
 
 - **Back to snapshots:** delete the `REMOTE_API_URL` variable and rerun the Pages workflow.
 - **Remove the tunnel:** stop the stack, then delete the tunnel in Zero Trust →
-  Networks → Tunnels, and the `vortex-api` DNS record if it remains.
+  Networks → Tunnels, and the `tornyx-api` DNS record if it remains.
