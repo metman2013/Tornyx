@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Tornyx installer for Linux hosts, VMs and LXC containers.
 #
-#   curl -fsSL https://raw.githubusercontent.com/metman2013/Vortex/main/deploy/install.sh | sudo bash
+#   curl -fsSL https://raw.githubusercontent.com/metman2013/Tornyx/main/deploy/install.sh | sudo bash
 #   curl -fsSL .../install.sh | sudo bash -s -- --docker      # run in Docker instead
 #
 # Or, from a clone of the repository (needed while the repository is private):
@@ -16,7 +16,7 @@
 #   --uninstall  remove the native install (keeps /etc/tornyx and /var/lib/tornyx)
 set -euo pipefail
 
-MODE=native PORT=8080 REF= DEMO=0 REPO="${VORTEX_REPO:-https://github.com/metman2013/Vortex}"
+MODE=native PORT=8080 REF= DEMO=0 REPO="${VORTEX_REPO:-https://github.com/metman2013/Tornyx}"
 while [ $# -gt 0 ]; do
   case "$1" in
     --native) MODE=native ;;

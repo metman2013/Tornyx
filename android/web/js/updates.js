@@ -7,7 +7,7 @@
 
 import { bridge, settings } from './native.js';
 
-const API = 'https://api.github.com/repos/metman2013/Vortex/releases/latest';
+const API = 'https://api.github.com/repos/metman2013/Tornyx/releases/latest';
 const MIN_GAP = 60e3; // GitHub allows 60 checks an hour per address
 const EVERY = 3 * 3600e3;
 

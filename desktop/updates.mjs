@@ -7,8 +7,8 @@
 import { app, dialog, shell, Notification } from 'electron';
 import { createRequire } from 'node:module';
 
-const RELEASES = 'https://github.com/metman2013/Vortex/releases/latest';
-const API = 'https://api.github.com/repos/metman2013/Vortex/releases/latest';
+const RELEASES = 'https://github.com/metman2013/Tornyx/releases/latest';
+const API = 'https://api.github.com/repos/metman2013/Tornyx/releases/latest';
 const EVERY_MS = 6 * 3600e3;
 
 const canSelfUpdate = () => app.isPackaged && (

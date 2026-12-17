@@ -2,7 +2,7 @@
 #
 # Portainer -> Stacks -> Add stack
 #   - Web editor: paste this file, or
-#   - Repository: https://github.com/metman2013/Vortex, compose path deploy/portainer-stack.yml
+#   - Repository: https://github.com/metman2013/Tornyx, compose path deploy/portainer-stack.yml
 # Then add the environment variables you need under "Environment variables"
 # (Advanced mode lets you paste KEY=value lines from .env.example).
 # Every variable below has a default. With no provider keys the stack waits for
@@ -85,7 +85,7 @@ services:
       CORS_ORIGIN: ${CORS_ORIGIN:-*}
     labels:
       # Lets Portainer / Watchtower-style tools see where the image comes from.
-      org.opencontainers.image.source: https://github.com/metman2013/Vortex
+      org.opencontainers.image.source: https://github.com/metman2013/Tornyx
 
 volumes:
   # Named from before the rename (Vortex): keep it, it holds your records.

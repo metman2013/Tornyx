@@ -145,7 +145,7 @@ Settings it needs:
 1. **Stacks → Add stack**. Name it `tornyx`.
 2. **Web editor:** paste the whole of `deploy/docker-compose.tunnel.yml`.
    You can also choose **Repository** with URL
-   `https://github.com/metman2013/Vortex` and compose path
+   `https://github.com/metman2013/Tornyx` and compose path
    `deploy/docker-compose.tunnel.yml`.
 3. **Environment variables → Advanced mode**, and paste (with your values):
 
@@ -167,7 +167,7 @@ mkdir -p ~/tornyx && cd ~/tornyx
 ```
 
 ```bash
-curl -fsSLO https://raw.githubusercontent.com/metman2013/Vortex/main/deploy/docker-compose.tunnel.yml
+curl -fsSLO https://raw.githubusercontent.com/metman2013/Tornyx/main/deploy/docker-compose.tunnel.yml
 ```
 
 ```bash

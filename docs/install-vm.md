@@ -43,7 +43,7 @@ SSH into the VM, then choose **A** or **B**.
 ### A. Repository is public: one line
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/metman2013/Vortex/main/deploy/install.sh | sudo bash
+curl -fsSL https://raw.githubusercontent.com/metman2013/Tornyx/main/deploy/install.sh | sudo bash
 ```
 
 ### B. Repository is private: clone first
@@ -54,9 +54,9 @@ access token: GitHub → Settings → Developer settings → Personal access tok
 
 ```bash
 sudo apt-get install -y git            # or: sudo dnf install -y git
-git clone https://github.com/metman2013/Vortex.git
+git clone https://github.com/metman2013/Tornyx.git
 # Username: your GitHub username.  Password: paste the token.
-cd Vortex
+cd Tornyx
 sudo bash deploy/install.sh
 ```
 
@@ -124,7 +124,7 @@ If the VM has a firewall, allow the port: `sudo ufw allow 8080/tcp`.
 | Health check | `curl -s localhost:8080/healthz` |
 | Change settings | open `http://<vm-ip>:8080/admin/` from home ([settings page](install-docker.md#the-settings-page)), or edit `/etc/tornyx/tornyx.env`, then `sudo systemctl restart tornyx` |
 | Update (public repo) | run the same one-line install again (moves to the latest release) |
-| Update (private repo) | `cd ~/Vortex && git pull && sudo bash deploy/install.sh` |
+| Update (private repo) | `cd ~/Tornyx && git pull && sudo bash deploy/install.sh` |
 | Custom background photos | copy them to `/var/lib/tornyx/backgrounds/` ([naming](../web/backgrounds/README.md)) |
 | Uninstall | `sudo bash deploy/install.sh --uninstall` |
 

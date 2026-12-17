@@ -28,5 +28,5 @@ write_files:
       PORT=8080
 
 runcmd:
-  - curl -fsSL https://raw.githubusercontent.com/metman2013/Vortex/main/deploy/install.sh -o /root/tornyx-install.sh
+  - curl -fsSL https://raw.githubusercontent.com/metman2013/Tornyx/main/deploy/install.sh -o /root/tornyx-install.sh
   - bash /root/tornyx-install.sh --native
