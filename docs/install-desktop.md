@@ -189,20 +189,26 @@ time Tornyx starts, so it's for trying things out or a quick share.
    [dash.cloudflare.com](https://dash.cloudflare.com/) and change its
    nameservers at your registrar to the two Cloudflare gives you (this can take
    a few hours to go through).
-2. In the Cloudflare dashboard open **Zero Trust → Networks → Tunnels** (newer
-   accounts: **Networks → Tunnels**) → **Create a tunnel** → *Cloudflared* →
-   any name, e.g. `tornyx`.
-3. On the next page choose **Windows**. The command shown ends in
-   `--token eyJhIjoi…`: copy just that long code. **Don't run the command**;
-   Tornyx runs the tunnel itself. (The page waits for a connection before it
-   lets you go on: save the token in Tornyx first, step 4, and the page sees it
-   connect.)
-4. In Tornyx: Settings → *Share on the internet* → **My own web address**, paste
-   the token, type the address you'll use (`https://weather.example.com`),
-   Save & restart. The status turns to *Online through your tunnel*.
-5. Back in Cloudflare, **Next** → add a **public hostname**: subdomain
-   `weather`, your domain, service type **HTTP**, URL **`localhost:8080`** (the
-   port Settings shows). Save. The dashboard is now at your address.
+2. In the Cloudflare dashboard open **Networking → Tunnels** (older
+   dashboards: **Zero Trust → Networks → Tunnels**) → **Create a tunnel** →
+   *Cloudflared* → any name, e.g. `tornyx` → **Save tunnel**.
+3. Under **Setup Environment** choose **Windows** and **64-bit**. Skip the
+   *Download* and *Run the installer* steps: Tornyx brings its own copy of
+   cloudflared. Step 4 on that page shows a command like
+   `cloudflared.exe service install eyJhIjoi…`. Click the copy button next to
+   it. **Don't run it**: that would install a second copy as a Windows service.
+4. In Tornyx: Settings → *Share on the internet* → **My own web address**.
+   Paste what you copied into **Tunnel token**: the whole command is fine,
+   Tornyx keeps just the token (the long code starting `eyJ`). Type the address
+   you'll use in **Its web address** (`https://weather.example.com`) and
+   **Save & restart**. Settings shows *Online through your tunnel* after a few
+   seconds.
+5. Back on Cloudflare's page, *Connection Status* changes from *Waiting for your
+   Tunnel to connect…* to connected (it won't let you go on before that).
+   Click **Next** and add the route (*public hostname*; newer dashboards call it
+   a *published application*): subdomain `weather`, your domain, service type
+   **HTTP**, URL **`localhost:8080`** (the port Settings shows). Save. The
+   dashboard is at your address within a minute.
 
 Good to know:
 

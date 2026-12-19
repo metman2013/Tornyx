@@ -70,6 +70,7 @@ function fill() {
 }
 
 function collect() {
+  if (form.TUNNEL_TOKEN.value) form.TUNNEL_TOKEN.value = tokenFrom(form.TUNNEL_TOKEN.value);
   const env = { ...state.env }, desktop = { ...state.desktop };
   for (const el of form.elements) {
     if (!el.name) continue;
@@ -217,6 +218,9 @@ async function save(data) {
   $('#tunnel').value = state.desktop.tunnel || 'off';
   renderTunnel();
   $('#tunnel').addEventListener('change', renderTunnel);
+  // People paste the whole command from Cloudflare's page; keep only the token.
+  for (const ev of ['change', 'paste', 'blur']) form.TUNNEL_TOKEN.addEventListener(ev, () => setTimeout(cleanToken));
+  form.TUNNEL_TOKEN.addEventListener('input', () => { $('#token-note').hidden = true; $('#token-note').textContent = ''; });
   form.PORT.addEventListener('input', renderTunnel);
   window.vortex.onTunnelStatus((s) => { state.tunnel = s; renderTunnelStatus(s); });
   $('#cu-pick').addEventListener('click', pickCumulus);
@@ -263,4 +267,25 @@ async function showUploadStatus() {
     if (u.ok === false) line.className = 'bad';
     return line;
   }));
+}
+
+// The tunnel token from what was pasted: the token, or Cloudflare's whole command
+// (`cloudflared.exe service install eyJ…` on Windows, `… run --token eyJ…` elsewhere).
+// Same as tokenFrom() in tunnel.mjs.
+function tokenFrom(text) {
+  const s = String(text || '').trim();
+  const found = s.match(/eyJ[A-Za-z0-9+/_-]{20,}={0,2}/g);
+  return found ? found.sort((a, b) => b.length - a.length)[0] : s;
+}
+
+function cleanToken() {
+  const el = form.TUNNEL_TOKEN;
+  const pasted = el.value.trim();
+  const t = tokenFrom(pasted);
+  el.value = t;
+  const note = $('#token-note');
+  if (t && !t.startsWith('eyJ')) note.textContent = 'That doesn’t look like a tunnel token (they start with eyJ). Paste the whole command from Cloudflare’s page.';
+  else if (t !== pasted) note.textContent = 'Got it: took the token out of the command you pasted.';
+  else if (!t) note.textContent = '';
+  note.hidden = !note.textContent;
 }

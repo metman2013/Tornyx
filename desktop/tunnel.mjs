@@ -46,6 +46,18 @@ function onPath() {
   } catch { return null; }
 }
 
+/**
+ * The tunnel token from what was pasted: the token itself, or the whole command
+ * Cloudflare shows for any system (`cloudflared.exe service install eyJ…` on
+ * Windows, `… tunnel run --token eyJ…` for Docker and Linux). Tokens are base64
+ * JSON, so they start with eyJ; the longest such run is the token.
+ */
+export function tokenFrom(text) {
+  const s = String(text || '').trim();
+  const found = s.match(/eyJ[A-Za-z0-9+/_-]{20,}={0,2}/g);
+  return found ? found.sort((a, b) => b.length - a.length)[0] : s;
+}
+
 export class Tunnel {
   /** dir: where the app keeps its own copy of cloudflared. onChange(status): status updates. */
   constructor({ dir, onChange = () => {} }) {
@@ -95,9 +107,10 @@ export class Tunnel {
     return dest;
   }
 
-  /** mode: 'quick' | 'token'. */
+  /** mode: 'quick' | 'token'. token: the tunnel token, or the whole command Cloudflare shows (see tokenFrom). */
   async start({ mode, token, port }) {
     this.stop();
+    token = tokenFrom(token);
     if (mode !== 'quick' && mode !== 'token') return;
     if (mode === 'token' && !token) { this.set({ state: 'error', url: null, message: 'Paste your tunnel token in Settings.' }); return; }
     this.stopped = false;
@@ -124,7 +137,7 @@ export class Tunnel {
           this.retry = 0;
           this.set({ state: 'connected', message: mode === 'quick' ? 'Online. This link changes each time Tornyx starts.' : 'Online through your tunnel.' });
         }
-        if (/Unauthorized|invalid token|Provided Tunnel token is not valid/i.test(line)) this.set({ state: 'error', message: 'Cloudflare refused the tunnel token. Copy it again from the Cloudflare dashboard.' });
+        if (/Unauthorized|invalid token|Provided Tunnel token is not valid/i.test(line)) this.set({ state: 'error', message: 'Cloudflare refused the tunnel token. Copy the command again from the tunnel’s page in the Cloudflare dashboard and paste it in Settings.' });
       }
     };
     child.stdout.on('data', read);
