@@ -1,10 +1,12 @@
 # Builds the Tornyx desktop app.
 #   Windows: installer (.exe, NSIS) + portable .exe
 #   macOS:   .dmg (unsigned)
-#   Linux:   AppImage
+#   Linux:   AppImage, .deb (Ubuntu/Debian), .rpm (Fedora/RHEL/openSUSE),
+#            .pacman (Arch/Manjaro), .tar.gz (anything else, e.g. Gentoo)
 # The Windows installer and the AppImage update themselves from GitHub
 # Releases (electron-updater, using the latest*.yml files attached here);
-# the portable .exe and the unsigned Mac app show "Update available" instead.
+# the portable .exe, the unsigned Mac app and the Linux packages show
+# "Update available" with how to install it instead.
 # Run it from the Actions tab, or push a tag like v1.2.0 to also attach the
 # files to that GitHub Release. Each system attaches its own files as soon as
 # it's built, so a slow macOS runner doesn't hold back Windows and Linux.
@@ -54,18 +56,25 @@ jobs:
         shell: bash
         run: npm version --no-git-tag-version --allow-same-version "${TAG#v}"
       - run: npm ci || npm install
+      - name: Packaging tools for .rpm and .pacman
+        if: runner.os == 'Linux'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq rpm libarchive-tools zstd
       - name: Build
         run: npx electron-builder ${{ matrix.target }} --publish never
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: "false" # no code-signing certificate configured
       - uses: actions/upload-artifact@v4
         with:
-          name: vortex-${{ runner.os }}
+          name: tornyx-${{ runner.os }}
           # latest*.yml and *.blockmap: what the app's updater reads (Windows installer, Linux AppImage)
           path: |
             desktop/dist/*.exe
             desktop/dist/*.dmg
             desktop/dist/*.AppImage
+            desktop/dist/*.deb
+            desktop/dist/*.rpm
+            desktop/dist/*.pacman
+            desktop/dist/*.tar.gz
             desktop/dist/latest*.yml
             desktop/dist/*.blockmap
           if-no-files-found: error
@@ -78,5 +87,9 @@ jobs:
             desktop/dist/*.exe
             desktop/dist/*.dmg
             desktop/dist/*.AppImage
+            desktop/dist/*.deb
+            desktop/dist/*.rpm
+            desktop/dist/*.pacman
+            desktop/dist/*.tar.gz
             desktop/dist/latest*.yml
             desktop/dist/*.blockmap

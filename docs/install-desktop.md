@@ -22,7 +22,7 @@ under **Artifacts** (a zip):
 | --- | --- |
 | `tornyx-Windows` | `Tornyx-<version>-win-x64.exe` (installer) and `Tornyx-<version>-portable.exe` (runs without installing) |
 | `tornyx-macOS` | `Tornyx-<version>-mac-arm64.dmg` (Apple Silicon) |
-| `tornyx-Linux` | `Tornyx-<version>-linux-x86_64.AppImage` |
+| `tornyx-Linux` | `Tornyx-<version>-linux-x86_64.AppImage`, `…-linux-amd64.deb`, `…-linux-x86_64.rpm`, `…-linux-x86_64.pacman`, `…-linux-x64.tar.gz` |
 
 While the repository is private, you need to be signed in to GitHub with
 access to it to download these.
@@ -52,10 +52,32 @@ blocks it: System Settings → Privacy & Security → **Open Anyway**.
 
 ### Linux
 
+Pick the file for your distribution (64-bit Intel/AMD). The packages put
+Tornyx in your applications menu, install the `tornyx` command, and use the
+package name `tornyx`.
+
+| Distribution | File | Install |
+| --- | --- | --- |
+| **Ubuntu, Debian, Linux Mint, Pop!_OS, Zorin** | `Tornyx-<version>-linux-amd64.deb` | open it in *Software*, or `sudo apt install ./Tornyx-*-linux-amd64.deb` |
+| **Fedora, RHEL, Rocky, AlmaLinux** | `Tornyx-<version>-linux-x86_64.rpm` | open it in *Software*, or `sudo dnf install ./Tornyx-*-linux-x86_64.rpm` |
+| **openSUSE** | the same `.rpm` | `sudo zypper install ./Tornyx-*-linux-x86_64.rpm` |
+| **Arch, Manjaro, EndeavourOS** | `Tornyx-<version>-linux-x86_64.pacman` | `sudo pacman -U ./Tornyx-*-linux-x86_64.pacman` |
+| **Any distribution, no install** | `Tornyx-<version>-linux-x86_64.AppImage` | `chmod +x Tornyx-*.AppImage && ./Tornyx-*.AppImage` |
+| **Gentoo, Void, NixOS and others** | `Tornyx-<version>-linux-x64.tar.gz` (or the AppImage) | unpack it anywhere and run `./tornyx` inside |
+
+The AppImage needs FUSE 2: on Ubuntu 22.04 and later, `sudo apt install libfuse2t64`
+(or `libfuse2` on older releases) if it won't start.
+
+For the `.tar.gz`, for example in your home folder:
+
 ```bash
-chmod +x Tornyx-*.AppImage
-./Tornyx-*.AppImage
+mkdir -p ~/.local/opt && tar xzf Tornyx-*-linux-x64.tar.gz -C ~/.local/opt
+~/.local/opt/Tornyx-*-linux-x64/tornyx
 ```
+
+Reading a Davis logger on a USB or serial port needs permission to use the
+port: add yourself to the `dialout` group (Ubuntu, Debian, Fedora) or `uucp`
+(Arch), then sign out and back in: `sudo usermod -aG dialout $USER`.
 
 ## 3. First run
 
@@ -243,12 +265,18 @@ Good to know:
   tray menu or **Check for updates** in Settings → **App**.
   - **Windows installer, Linux AppImage:** the update downloads in the
     background. Tornyx asks to restart, or installs it the next time it quits.
-  - **macOS and the Windows portable .exe:** you get a notice with a link to
-    the download page. Install the new version over the old one.
+  - **macOS, the Windows portable .exe and the Linux packages** (`.deb`, `.rpm`,
+    `.pacman`, `.tar.gz`): you get a notice with a link to the download page
+    and the command to install it, like `sudo apt install ./Tornyx-…-linux-amd64.deb`.
+    Installing the new package over the old one keeps your settings.
   - Turn this off in Settings → **App** → *Check for updates…*.
 - **Updating by hand** (and from versions before 1.3.1): install the newer
   version over the old one. Settings and history are kept.
 - **Uninstall (Windows):** Settings → Apps → *Tornyx* → Uninstall.
+- **Uninstall (Linux):** `sudo apt remove tornyx` (Ubuntu/Debian),
+  `sudo dnf remove tornyx` (Fedora), `sudo zypper remove tornyx` (openSUSE),
+  `sudo pacman -R tornyx` (Arch). AppImage and `.tar.gz`: delete the file or
+  folder.
 - Settings and history live in a separate folder, which uninstalling doesn't
   remove. Delete it to start completely fresh:
 

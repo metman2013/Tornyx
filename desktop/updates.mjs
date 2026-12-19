@@ -1,11 +1,15 @@
 // Updates for the desktop app, from GitHub Releases.
 //   Windows installer, Linux AppImage: electron-updater downloads the new
 //     version in the background and installs it on restart.
-//   Portable .exe, macOS (unsigned, so it can't replace itself): a notice
-//     with a link to the release page.
+//   Portable .exe, macOS (unsigned, so it can't replace itself), Linux .deb,
+//     .rpm, .pacman and .tar.gz (installed by the system's package manager, or
+//     unpacked by hand): a notice with a link to the release page and how to
+//     install the new version.
 
 import { app, dialog, shell, Notification } from 'electron';
 import { createRequire } from 'node:module';
+import fs from 'node:fs';
+import path from 'node:path';
 
 const RELEASES = 'https://github.com/metman2013/Tornyx/releases/latest';
 const API = 'https://api.github.com/repos/metman2013/Tornyx/releases/latest';
@@ -14,6 +18,25 @@ const EVERY_MS = 6 * 3600e3;
 const canSelfUpdate = () => app.isPackaged && (
   (process.platform === 'win32' && !process.env.PORTABLE_EXECUTABLE_DIR) ||
   (process.platform === 'linux' && Boolean(process.env.APPIMAGE)));
+
+/** How this Linux copy was installed: 'deb', 'rpm', 'pacman' (electron-builder leaves a note), 'appimage' or 'tar.gz'. */
+function linuxPackage() {
+  if (process.env.APPIMAGE) return 'appimage';
+  try { return fs.readFileSync(path.join(process.resourcesPath, 'package-type'), 'utf8').trim(); } catch { return 'tar.gz'; }
+}
+
+/** What to do with the new version, for people. */
+function howToInstall(version) {
+  if (process.platform === 'darwin') return 'Download the .dmg, open it and drag Tornyx to Applications, replacing the old one.';
+  if (process.platform === 'win32') return 'Download the new portable .exe and use it in place of this one. Your settings are kept.';
+  const file = { deb: `Tornyx-${version}-linux-amd64.deb`, rpm: `Tornyx-${version}-linux-x86_64.rpm`, pacman: `Tornyx-${version}-linux-x86_64.pacman` };
+  switch (linuxPackage()) {
+    case 'deb': return `Download ${file.deb} and open it, or in a terminal in your Downloads folder: sudo apt install ./${file.deb}`;
+    case 'rpm': return `Download ${file.rpm} and open it, or in a terminal in your Downloads folder: sudo dnf install ./${file.rpm}`;
+    case 'pacman': return `Download ${file.pacman}, then in a terminal in your Downloads folder: sudo pacman -U ./${file.pacman}`;
+    default: return `Download Tornyx-${version}-linux-x64.tar.gz and unpack it in place of this copy. Your settings are kept.`;
+  }
+}
 
 function newer(a, b) { // is version a newer than b?
   const pa = String(a).replace(/^v/, '').split(/[.-]/).map(Number), pb = String(b).replace(/^v/, '').split(/[.-]/).map(Number);
@@ -84,9 +107,7 @@ export async function checkForUpdates(interactive = false) {
     setStatus(`Version ${latest} is available`);
     if (notified === latest && !interactive) return;
     notified = latest;
-    const how = process.platform === 'darwin'
-      ? 'Download the .dmg, open it and drag Tornyx to Applications, replacing the old one.'
-      : 'Download the new portable .exe and use it in place of this one. Your settings are kept.';
+    const how = howToInstall(latest);
     if (!interactive && Notification.isSupported()) {
       const n = new Notification({ title: `Tornyx ${latest} is available`, body: 'Click to open the download page.' });
       n.on('click', () => shell.openExternal(rel.html_url || RELEASES));
