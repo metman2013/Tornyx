@@ -65,15 +65,16 @@ A Cloudflare Tunnel can only publish names in a domain whose DNS Cloudflare runs
 
 ## Part 1: create the tunnel
 
-1. Open the Zero Trust dashboard: <https://one.dash.cloudflare.com>. The first
-   time, it asks for a team name and plan: pick any name and the **Free** plan.
-   It may ask for a payment method even for the free plan.
-2. Go to **Networks → Tunnels** (older menus: *Access → Tunnels*) and click
-   **Create a tunnel**.
+1. Open the Cloudflare dashboard, <https://dash.cloudflare.com>, and go to
+   **Networking → Tunnels**. (Older dashboards keep tunnels in Zero Trust,
+   <https://one.dash.cloudflare.com> → **Networks → Tunnels**; the first time
+   it asks for a team name and plan: any name and the **Free** plan, and it may
+   ask for a payment method even for the free plan.)
+2. Click **Create a tunnel**.
 3. Choose **Cloudflared** and click **Next**.
 4. Name it `tornyx` and click **Save tunnel**.
-5. On *Install and run connectors*, choose **Docker**. Cloudflare shows a
-   command like:
+5. Under **Setup Environment**, choose **Docker** as the operating system.
+   Cloudflare shows a command like:
 
    ```
    docker run cloudflare/cloudflared:latest tunnel --no-autoupdate run --token eyJhIjoi...
@@ -208,7 +209,7 @@ docker compose -f docker-compose.tunnel.yml up -d
 - **On your home network**, open `http://<docker-host>:8080` (or the port you
   chose, e.g. `:8082`). It should show Warrensburg as **Live**.
 - **In Cloudflare**, the page you left open in Part 1 now lists your connector
-  as **Connected** under *Connectors*, and under Networks → Tunnels the
+  as **Connected** under *Connectors*, and under Networking → Tunnels the
   `tornyx` tunnel shows **Healthy**.
 
 If the image won't download (`denied` or `unauthorized`), the package is still
@@ -222,8 +223,8 @@ Back in Cloudflare, with the connector showing **Connected**:
 
 - **Newer dashboard** (the tunnel page has **Overview** and **Routes** tabs):
   clicking **Next** in Part 1 just finishes creating the tunnel and takes you
-  back to its page; it does **not** add a route. Open the tunnel (Zero Trust →
-  **Networks → Tunnels** → `tornyx`) → **Routes** tab → **+ Add route** →
+  back to its page; it does **not** add a route. Open the tunnel
+  (**Networking → Tunnels** → `tornyx`) → **Routes** tab → **+ Add route** →
   **Published application**.
 - **Older dashboard:** on the Part 1 page click **Next**, or open the tunnel →
   **Edit** (or *Configure*) → **Public Hostname** tab → **Add a public
@@ -344,5 +345,5 @@ themselves.
 ## Undo
 
 - **Back to snapshots:** delete the `REMOTE_API_URL` variable and rerun the Pages workflow.
-- **Remove the tunnel:** stop the stack, then delete the tunnel in Zero Trust →
-  Networks → Tunnels, and the `tornyx-api` DNS record if it remains.
+- **Remove the tunnel:** stop the stack, then delete the tunnel in
+  Networking → Tunnels, and the `tornyx-api` DNS record if it remains.
