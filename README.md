@@ -50,7 +50,9 @@ station, Save &amp; restart.** In detail:
      curl -fsSL https://raw.githubusercontent.com/metman2013/Tornyx/main/deploy/install.sh | sudo bash
      ```
    - **Desktop app** (Windows, Mac, Linux) or **Android app**: download it from the
-     latest [Release](https://github.com/metman2013/Tornyx/releases/latest). These ask
+     latest [Release](https://github.com/metman2013/Tornyx/releases/latest). Linux has a
+     `.deb` (Ubuntu/Debian), `.rpm` (Fedora/openSUSE), `.pacman` (Arch), an AppImage and a
+     `.tar.gz` for everything else ([which one](docs/install-desktop.md#linux)). These ask
      for your station on first launch and have their own settings screen, so skip to step 4.
 
    You don't need any keys yet. With nothing set, the server starts and waits.

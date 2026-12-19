@@ -90,10 +90,27 @@
     },
     "linux": {
       "target": [
-        "AppImage"
+        "AppImage",
+        "deb",
+        "rpm",
+        "pacman",
+        "tar.gz"
       ],
       "category": "Utility",
-      "icon": "build/icon.png"
+      "icon": "build/icon.png",
+      "executableName": "tornyx",
+      "synopsis": "Weather dashboard for your personal weather station",
+      "description": "Tornyx Weather Dashboard: a live, wall-display-friendly dashboard for Ambient Weather, Ecowitt, Davis, Tempest and other personal weather stations, with radar, alerts, records and NOAA reports.",
+      "maintainer": "metman2013 <metman2013@users.noreply.github.com>",
+      "vendor": "Tornyx",
+      "desktop": {
+        "entry": {
+          "Name": "Tornyx",
+          "GenericName": "Weather Dashboard",
+          "Keywords": "weather;station;dashboard;ambient;ecowitt;davis;",
+          "StartupWMClass": "Tornyx"
+        }
+      }
     },
     "publish": [
       {
@@ -106,7 +123,23 @@
     "asarUnpack": [
       "node_modules/@serialport/**"
     ],
-    "npmRebuild": false
+    "npmRebuild": false,
+    "appImage": {
+      "artifactName": "Tornyx-${version}-linux-x86_64.AppImage"
+    },
+    "deb": {
+      "packageName": "tornyx",
+      "artifactName": "Tornyx-${version}-linux-amd64.deb",
+      "priority": "optional"
+    },
+    "rpm": {
+      "packageName": "tornyx",
+      "artifactName": "Tornyx-${version}-linux-x86_64.rpm"
+    },
+    "pacman": {
+      "packageName": "tornyx",
+      "artifactName": "Tornyx-${version}-linux-x86_64.pacman"
+    }
   },
   "repository": {
     "type": "git",
