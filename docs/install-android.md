@@ -22,7 +22,8 @@ home screen:
 ## Option 2: the Android app
 
 Each release attaches `Tornyx-<version>-android.apk` to the GitHub
-Release. Like the desktop app it is **self-contained**: the dashboard is built
+Release. A Google Play listing is being set up ([google-play.md](google-play.md));
+the Play version is the same app, updated by the store. Like the desktop app it is **self-contained**: the dashboard is built
 into the app, and it can get your station's data three ways:
 
 - **On this phone:** enter your station's keys and the phone fetches the data
@@ -156,6 +157,12 @@ time, Android asks you to allow Tornyx to install apps: allow it, go back,
 and tap **Update** again. Your settings are kept. **Later** hides the notice
 until you next open the app.
 
+**After 1.6.10 the app's id changed** from `io.github.metman2013.vortex` to
+`org.tornyx.app` (the id Google Play will use). The update installs as a
+second Tornyx next to the old one, and the settings don't carry over: set up
+the new one, then uninstall the old one (long-press its icon → **App info →
+Uninstall**; both are called Tornyx, the old one has your settings).
+
 If it says the update was signed with a different key, the installed app
 came from a build without your signing key: uninstall it and install the new
 APK from the Releases page once.
@@ -166,19 +173,25 @@ APK from the Releases page once.
   attaches it to the release, along with the desktop installers and the
   Docker image.
 - **On its own:** **Actions → Android app → Run workflow**. The APK is under
-  the run's **Artifacts** (`vortex-Android`), as a zip.
+  the run's **Artifacts** (`tornyx-Android`), as a zip, with the Google Play
+  bundle (`.aab`).
 
 Locally, with Android Studio or the Android SDK installed:
 
 ```bash
-cd android && ./gradlew assembleRelease
+cd android && ./gradlew assembleGithubRelease   # the .apk
+cd android && ./gradlew bundlePlayRelease       # the .aab for Google Play
 ```
 
 The build copies the dashboard (`web/`), the station providers
 (`server/providers`, `server/lib`) and the shared settings files from
 `desktop/` into the app, with the Android-only parts from `android/web/`.
 
-The APK is written to `android/app/build/outputs/apk/release/`.
+The APK is written to `android/app/build/outputs/apk/github/release/` and the
+bundle to `android/app/build/outputs/bundle/playRelease/`. The two builds
+differ only in updates: the GitHub one checks GitHub Releases and installs new
+versions itself; the Play one has no installer (Play doesn't allow it) and its
+**Check for updates** button opens the Play Store page.
 
 ## Troubleshooting
 

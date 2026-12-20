@@ -5,6 +5,10 @@
 // Gradle properties (set by .github/workflows/android.yml):
 //   vortexVersion      versionName, e.g. 1.2.3
 //   vortexVersionCode  versionCode, e.g. 10203
+// Flavors: github is the .apk attached to GitHub Releases, which updates
+// itself from there; play is the .aab for Google Play, which updates through
+// the store (no in-app installer, no REQUEST_INSTALL_PACKAGES). Both use the
+// same package name and key, so either one can update the other.
 // Signing (release): environment ANDROID_KEYSTORE_FILE, ANDROID_KEYSTORE_PASSWORD,
 // ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD. Without them the debug key is used.
 plugins {
@@ -36,14 +40,28 @@ def vortexAssets = tasks.register('vortexAssets', Sync) {
 
 android {
     namespace 'io.github.metman2013.vortex'
-    compileSdk 35
+    compileSdk 36
 
     defaultConfig {
-        applicationId 'io.github.metman2013.vortex'
+        // The app's id on phones and on Google Play (permanent once on Play). It was
+        // io.github.metman2013.vortex up to 1.6.10; the code keeps that namespace.
+        applicationId 'org.tornyx.app'
         minSdk 24
-        targetSdk 35
+        targetSdk 36
         versionCode prop('vortexVersionCode', '1').toInteger()
         versionName prop('vortexVersion', '0.0.0-dev')
+    }
+
+    flavorDimensions = ['store']
+    productFlavors {
+        github {
+            dimension 'store'
+            buildConfigField 'String', 'STORE', '"github"'
+        }
+        play {
+            dimension 'store'
+            buildConfigField 'String', 'STORE', '"play"'
+        }
     }
 
     sourceSets {

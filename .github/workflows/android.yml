@@ -1,4 +1,7 @@
-# Builds the Tornyx Android app (an .apk you install directly; not on Google Play).
+# Builds the Tornyx Android app: the .apk you install directly (it updates
+# itself from GitHub Releases) and the .aab for Google Play (the play flavor:
+# no in-app installer; Play updates it). Upload the .aab in Play Console
+# (docs/google-play.md).
 # Like the desktop app it is self-contained: the dashboard is bundled in the app,
 # you enter your station's keys in its Settings, and it fetches the data itself.
 #
@@ -74,7 +77,7 @@ jobs:
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
 
       - name: Build
-        run: ./gradlew --no-daemon assembleRelease -PvortexVersion="$VERSION" -PvortexVersionCode="$CODE"
+        run: ./gradlew --no-daemon assembleGithubRelease bundlePlayRelease -PvortexVersion="$VERSION" -PvortexVersionCode="$CODE"
         env:
           VERSION: ${{ steps.cfg.outputs.version }}
           CODE: ${{ steps.cfg.outputs.code }}
@@ -82,24 +85,29 @@ jobs:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
 
-      - name: Collect APK
+      - name: Collect APK and Play bundle
         shell: bash
         run: |
           mkdir -p ../out
-          cp app/build/outputs/apk/release/app-release.apk "../out/Tornyx-${VERSION}-android.apk"
+          cp app/build/outputs/apk/github/release/app-github-release.apk "../out/Tornyx-${VERSION}-android.apk"
+          cp app/build/outputs/bundle/playRelease/app-play-release.aab "../out/Tornyx-${VERSION}-android-play.aab"
           ls -la ../out
         env:
           VERSION: ${{ steps.cfg.outputs.version }}
 
       - uses: actions/upload-artifact@v4
         with:
-          name: vortex-Android
-          path: out/*.apk
+          name: tornyx-Android
+          path: |
+            out/*.apk
+            out/*.aab
           if-no-files-found: error
 
       - name: Attach to the release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: out/*.apk
+          files: |
+            out/*.apk
+            out/*.aab
           generate_release_notes: true

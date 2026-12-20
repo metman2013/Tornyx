@@ -10,6 +10,7 @@ dashboard and work with the same weather stations.
 | [GitHub Pages](install-github-pages.md) | a free public website on your own domain | snapshots (~10 min) | a GitHub account |
 | [Desktop app](install-desktop.md) | a Windows PC, Mac or Linux desktop; wall displays | live (every 30 s) | nothing else |
 | [Phone & Android app](install-android.md) | your phone: a home-screen link to your site, or the self-contained Android app | live (~1 min) in the app | an Android phone, or any phone + a Tornyx site |
+| [Google Play](google-play.md) | publishing the Android app on Google Play: console steps, data safety answers, closed test | | a Google Play developer account |
 
 You can combine them, for example Docker at home receiving your station's
 uploads, with GitHub Pages reading live data from it

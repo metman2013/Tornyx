@@ -8,7 +8,7 @@
         android:shortcutLongLabel="@string/shortcut_settings_long">
         <intent
             android:action="io.github.metman2013.vortex.SETTINGS"
-            android:targetPackage="io.github.metman2013.vortex"
+            android:targetPackage="org.tornyx.app"
             android:targetClass="io.github.metman2013.vortex.MainActivity" />
     </shortcut>
 </shortcuts>

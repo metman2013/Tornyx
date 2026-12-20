@@ -170,9 +170,31 @@ public class MainActivity extends Activity {
         super.onDestroy();
     }
 
+    /**
+     * Back goes back in the page's history (settings → dashboard) and otherwise
+     * leaves the app. On Android 13+ that is a callback that is registered only
+     * while there is somewhere to go back to, so the system's predictive Back
+     * (leave the app) works the rest of the time; Android 16 requires it.
+     */
+    private Object backCallback;
+
+    private void updateBack() {
+        if (Build.VERSION.SDK_INT < 33 || web == null) return;
+        boolean need = web.canGoBack();
+        android.window.OnBackInvokedDispatcher d = getOnBackInvokedDispatcher();
+        if (need && backCallback == null) {
+            android.window.OnBackInvokedCallback cb = () -> { if (web.canGoBack()) web.goBack(); updateBack(); };
+            backCallback = cb;
+            d.registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, cb);
+        } else if (!need && backCallback != null) {
+            d.unregisterOnBackInvokedCallback((android.window.OnBackInvokedCallback) backCallback);
+            backCallback = null;
+        }
+    }
+
     @Override
     @SuppressWarnings("deprecation")
-    public void onBackPressed() {
+    public void onBackPressed() { // Android 12 and older
         if (web.canGoBack()) web.goBack();
         else super.onBackPressed();
     }
@@ -201,7 +223,7 @@ public class MainActivity extends Activity {
     private void openDashboard() {
         applyScreenOn();
         web.loadUrl(DASHBOARD);
-        web.postDelayed(web::clearHistory, 500); // Back from the dashboard leaves the app
+        web.postDelayed(() -> { web.clearHistory(); updateBack(); }, 500); // Back from the dashboard leaves the app
     }
 
     /** Called from the page (js/local-backend.js and settings.js). */
@@ -215,6 +237,7 @@ public class MainActivity extends Activity {
                 out.put("env", s.optJSONObject("env") != null ? s.optJSONObject("env") : new JSONObject());
                 out.put("android", s.optJSONObject("android") != null ? s.optJSONObject("android") : new JSONObject());
                 out.put("version", BuildConfig.VERSION_NAME);
+                out.put("store", BuildConfig.STORE); // github (updates itself) or play (updates through Google Play)
             } catch (JSONException ignored) {
                 // cannot happen with these values
             }
@@ -243,6 +266,7 @@ public class MainActivity extends Activity {
         /** Download a new Tornyx APK from this repository's releases and hand it to Android's installer. */
         @JavascriptInterface
         public void installUpdate(String url) {
+            if (!"github".equals(BuildConfig.STORE)) { openStore(); return; } // Google Play installs updates itself
             boolean ours = false;
             if (url != null) for (String p : UPDATE_URL_PREFIXES) ours |= url.regionMatches(true, 0, p, 0, p.length());
             if (!ours || !url.endsWith(".apk")) {
@@ -262,6 +286,23 @@ public class MainActivity extends Activity {
                 return;
             }
             http.execute(() -> downloadAndInstall(url));
+        }
+
+        /** Opens this app's Google Play page (the Play Store app, or the web page without it). */
+        @JavascriptInterface
+        public void openStore() {
+            runOnUiThread(() -> {
+                String id = getPackageName();
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + id)));
+                } catch (ActivityNotFoundException e) {
+                    try {
+                        startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=" + id)));
+                    } catch (ActivityNotFoundException ignored) {
+                        // no browser
+                    }
+                }
+            });
         }
 
         /** The phone's approximate location; answers window.__vortexLocation(id, lat, lon, error). */
@@ -493,6 +534,11 @@ public class MainActivity extends Activity {
     // ------------------------------------------------------------ web view
 
     private final class Client extends WebViewClient {
+        @Override
+        public void doUpdateVisitedHistory(WebView view, String url, boolean isReload) {
+            updateBack();
+        }
+
         @Override
         public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
             Uri u = req.getUrl();
