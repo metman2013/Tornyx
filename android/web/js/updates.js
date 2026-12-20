@@ -46,7 +46,8 @@ export function install(rel, onState) {
   bridge.installUpdate(apk.browser_download_url);
 }
 
-export const canCheck = () => Boolean(bridge) && /^\d+\.\d+\.\d+$/.test(settings.version); // dev builds don't update
+export const fromPlay = settings.store === 'play'; // the Google Play build: the store updates it
+export const canCheck = () => Boolean(bridge) && !fromPlay && /^\d+\.\d+\.\d+$/.test(settings.version); // dev builds don't update
 
 function banner(release) {
   const version = release.tag_name.replace(/^v/, '');

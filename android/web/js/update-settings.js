@@ -1,12 +1,20 @@
 // Tornyx for Android: the "Check for updates" button in Settings.
-import { latestRelease, install, canCheck } from './updates.js';
-import { settings } from './native.js'; // also sends the GitHub request through the app
+import { latestRelease, install, canCheck, fromPlay } from './updates.js';
+import { settings, bridge } from './native.js'; // also sends the GitHub request through the app
 
 const btn = document.getElementById('check-update');
 const out = document.getElementById('update-status');
 let release = null;
 
+if (fromPlay) { // Google Play installs updates; this opens the store page instead
+  btn.textContent = 'Open in Google Play';
+  out.textContent = `Version ${settings.version}. Google Play keeps Tornyx up to date.`;
+  document.getElementById('update-help').textContent = 'Your keys are stored only on this phone, in Tornyx’s private app storage.';
+  btn.addEventListener('click', () => bridge?.openStore?.());
+}
+
 btn.addEventListener('click', async () => {
+  if (fromPlay) return;
   if (release) { // second tap: install
     btn.disabled = true;
     out.textContent = 'Downloading…';
