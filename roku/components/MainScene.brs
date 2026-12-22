@@ -1,7 +1,7 @@
 ' Tornyx for Roku: the dashboard, the setup screen and the timers.
 
 sub init()
-    m.ids = ["bg", "page", "station", "status", "clock", "date", "alertBar", "alertText", "temp", "tempUnit", "trend", "condition", "feels", "high", "low", "cam", "camPic", "camTitle", "chart", "chartMax", "chartMin", "bars", "windArrow", "wind", "windSub", "rain", "rainSub", "pressure", "pressureSub", "humidity", "humiditySub", "lastTitle", "last", "lastSub", "forecast", "setup", "setupBody", "setupHint", "pollTimer", "clockTimer", "camTimer", "alertTimer", "shiftTimer", "swapTimer"]
+    m.ids = ["bg", "page", "station", "status", "clock", "date", "alertBar", "alertText", "temp", "tempUnit", "trend", "condition", "feels", "high", "low", "cam", "camPic", "camTitle", "radar", "radarMap", "radarTitle", "chart", "chartMax", "chartMin", "bars", "windArrow", "wind", "windSub", "rain", "rainSub", "pressure", "pressureSub", "humidity", "humiditySub", "lastTitle", "last", "lastSub", "forecast", "setup", "setupBody", "setupHint", "pollTimer", "clockTimer", "camTimer", "alertTimer", "shiftTimer", "swapTimer"]
     m.ui = {}
     for each id in m.ids
         m.ui[id] = m.top.findNode(id)
@@ -10,6 +10,11 @@ sub init()
     m.failures = 0
     m.alertKey = ""
     m.camUrl = ""
+    m.radarKey = ""
+    m.panels = []
+    m.panelIdx = 0
+    m.panelMode = readSetting("panel", "auto")
+    m.ui.radarMap.observeField("time", "onRadarTime")
 
     m.ui.pollTimer.observeField("fire", "poll")
     m.ui.clockTimer.observeField("fire", "tick")
@@ -31,14 +36,22 @@ end sub
 ' ------------------------------------------------------------------ settings
 
 function readServer() as String
-    sec = CreateObject("roRegistrySection", "tornyx")
-    if sec.exists("server") then return sec.read("server")
-    return ""
+    return readSetting("server", "")
 end function
 
 sub saveServer(url as String)
+    saveSetting("server", url)
+end sub
+
+function readSetting(key as String, fallback as String) as String
     sec = CreateObject("roRegistrySection", "tornyx")
-    sec.write("server", url)
+    if sec.exists(key) then return sec.read(key)
+    return fallback
+end function
+
+sub saveSetting(key as String, value as String)
+    sec = CreateObject("roRegistrySection", "tornyx")
+    sec.write(key, value)
     sec.flush()
 end sub
 
@@ -75,6 +88,73 @@ sub showSetup(message = "" as String)
     if message <> "" then body = message + Chr(10) + Chr(10) + body
     m.ui.setupBody.text = body
     m.ui.setupHint.text = "Press OK to type the address"
+end sub
+
+' The * menu: the server address and what the right-hand panel shows.
+function panelChoices() as Object
+    return [
+        { id: "auto", label: "Automatic" },
+        { id: "webcam", label: "Webcam" },
+        { id: "radar", label: "Radar" },
+        { id: "chart", label: "24-hour chart" },
+        { id: "all", label: "Take turns: all of them" }
+    ]
+end function
+
+function panelName(id as String) as String
+    for each c in panelChoices()
+        if c.id = id then return c.label
+    end for
+    return id
+end function
+
+sub showMenu()
+    d = CreateObject("roSGNode", "StandardMessageDialog")
+    d.title = "Tornyx settings"
+    d.message = ["Server: " + m.server, "Right-hand panel: " + panelName(m.panelMode)]
+    d.buttons = ["Change the server address", "Change the right-hand panel", "Done"]
+    d.observeField("buttonSelected", "onMenuButton")
+    m.top.dialog = d
+end sub
+
+sub onMenuButton()
+    choice = m.top.dialog.buttonSelected
+    if choice = 0 then
+        askServer()
+    else if choice = 1 then
+        askPanel()
+    else
+        m.top.dialog.close = true
+        m.top.setFocus(true)
+    end if
+end sub
+
+sub askPanel()
+    d = CreateObject("roSGNode", "StandardMessageDialog")
+    d.title = "Right-hand panel"
+    d.message = ["What to show next to the temperature.", "Automatic: the webcam if your Tornyx server has one set up, otherwise the radar, taking turns with the 24-hour chart every 15 seconds."]
+    buttons = []
+    for each c in panelChoices()
+        label = c.label
+        if c.id = m.panelMode then label = label + "  (now)"
+        buttons.push(label)
+    end for
+    d.buttons = buttons
+    d.observeField("buttonSelected", "onPanelButton")
+    m.top.dialog = d
+end sub
+
+sub onPanelButton()
+    choice = m.top.dialog.buttonSelected
+    choices = panelChoices()
+    if choice >= 0 and choice < choices.count() then
+        m.panelMode = choices[choice].id
+        saveSetting("panel", m.panelMode)
+        m.panels = []
+        updatePanels()
+    end if
+    m.top.dialog.close = true
+    m.top.setFocus(true)
 end sub
 
 sub askServer()
@@ -240,7 +320,9 @@ sub show(d as Object)
     if txt(d.forecast) <> "" then m.ui.forecast.text = "Forecast:  " + txt(d.forecast) else m.ui.forecast.text = ""
 
     setupCam(d.webcam)
+    setupRadar(d.radar, d.latitude, d.longitude)
     drawChart(d.chart)
+    updatePanels()
     if first then checkAlerts()
 end sub
 
@@ -273,10 +355,7 @@ end function
 
 sub setupCam(cam as Dynamic)
     if cam = invalid then
-        m.ui.cam.visible = false
-        m.ui.chart.visible = true
         m.ui.camTimer.control = "stop"
-        m.ui.swapTimer.control = "stop"
         m.camUrl = ""
         return
     end if
@@ -290,17 +369,81 @@ sub setupCam(cam as Dynamic)
         m.ui.camTimer.duration = refresh
         m.ui.camTimer.control = "start"
         reloadCam()
-        ' The picture first; then it takes turns with the chart.
-        m.ui.cam.visible = true
-        m.ui.chart.visible = false
-        m.ui.swapTimer.control = "start"
     end if
 end sub
 
+' ------------------------------------------------------------------ radar
+
+sub setupRadar(radar as Dynamic, lat as Dynamic, lon as Dynamic)
+    if radar = invalid or lat = invalid or lon = invalid then
+        m.radarKey = ""
+        return
+    end if
+    key = txt(radar.provider) + "|" + txt(radar.zoom) + "|" + txt(lat) + "|" + txt(lon)
+    if key = m.radarKey then return
+    m.radarKey = key
+    map = m.ui.radarMap
+    map.provider = txt(radar.provider)
+    if radar.zoom <> invalid then map.zoom = radar.zoom
+    map.lat = lat
+    map.lon = lon
+    map.start = true
+end sub
+
+sub onRadarTime()
+    t = m.ui.radarMap.time
+    if t = "" then
+        m.ui.radarTitle.text = "Radar"
+    else if t = "unavailable" then
+        m.ui.radarTitle.text = "Radar unavailable right now"
+    else
+        m.ui.radarTitle.text = "Radar  ·  " + t
+    end if
+end sub
+
+' ------------------------------------------------------------------ right-hand panel
+
+' Which panels take turns, from the * menu's choice and what the server has.
+function panelList() as Object
+    hasCam = (m.camUrl <> "")
+    hasRadar = (m.radarKey <> "")
+    mode = m.panelMode
+    if mode = "webcam" and hasCam then return ["cam"]
+    if mode = "radar" and hasRadar then return ["radar"]
+    if mode = "chart" or mode = "webcam" or mode = "radar" then return ["chart"]
+    if mode = "all" then
+        list = []
+        if hasCam then list.push("cam")
+        if hasRadar then list.push("radar")
+        list.push("chart")
+        return list
+    end if
+    ' Automatic: the webcam if the server has one, otherwise the radar; either takes turns with the chart.
+    if hasCam then return ["cam", "chart"]
+    if hasRadar then return ["radar", "chart"]
+    return ["chart"]
+end function
+
+sub updatePanels()
+    list = panelList()
+    if list.join(",") = m.panels.join(",") then return
+    m.panels = list
+    m.panelIdx = 0
+    showPanel()
+    if list.count() > 1 then m.ui.swapTimer.control = "start" else m.ui.swapTimer.control = "stop"
+end sub
+
+sub showPanel()
+    current = m.panels[m.panelIdx]
+    m.ui.cam.visible = (current = "cam")
+    m.ui.radar.visible = (current = "radar")
+    m.ui.chart.visible = (current = "chart")
+end sub
+
 sub swapPanel()
-    showCam = not m.ui.cam.visible
-    m.ui.cam.visible = showCam
-    m.ui.chart.visible = not showCam
+    if m.panels.count() < 2 then return
+    m.panelIdx = (m.panelIdx + 1) mod m.panels.count()
+    showPanel()
 end sub
 
 sub reloadCam()
@@ -443,7 +586,7 @@ end sub
 function onKeyEvent(key as String, press as Boolean) as Boolean
     if not press or m.top.screensaver then return false
     if key = "options" then
-        askServer()
+        if m.ui.setup.visible then askServer() else showMenu()
         return true
     end if
     if key = "OK" and m.ui.setup.visible then

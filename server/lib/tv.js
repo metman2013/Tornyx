@@ -42,6 +42,10 @@ export function tvSummary({ current: d, history = [], config = {}, updated, now 
     latitude: fin(config.latitude) ? config.latitude : null,
     longitude: fin(config.longitude) ? config.longitude : null,
     nwsAlerts: config.nwsAlerts !== false,
+    // The radar map (same source and zoom as the dashboard's), when it's on and the station's place is known.
+    radar: config.radar?.enabled !== false && fin(config.latitude) && fin(config.longitude)
+      ? { provider: config.radar?.provider === 'nexrad' ? 'nexrad' : 'rainviewer', zoom: fin(config.radar?.zoom) ? Math.round(config.radar.zoom) : 7 }
+      : null,
     // The picture: an internet address, or relayed by this server (relative to it).
     webcam: config.webcam ? { title: config.webcam.title || 'Webcam', refresh: config.webcam.refresh || 60, url: config.webcam.url || `api/${config.webcam.src || 'webcam.jpg'}` } : null,
     version: config.version,

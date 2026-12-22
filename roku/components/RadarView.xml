@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The radar map, like the dashboard's: Esri dark map tiles, the radar frames
+     (RainViewer, or NEXRAD from the Iowa Environmental Mesonet) on top, place
+     names over that, and a dot for the station. The frames play as a loop and
+     hold on the newest. Set lat, lon, zoom and provider; width/height are the
+     map's size. "time" says when the frame on screen is from. -->
+<component name="RadarView" extends="Group">
+  <interface>
+    <field id="lat" type="float" />
+    <field id="lon" type="float" />
+    <field id="zoom" type="integer" value="7" />
+    <field id="provider" type="string" value="rainviewer" />
+    <field id="mapWidth" type="integer" value="700" />
+    <field id="mapHeight" type="integer" value="394" />
+    <field id="start" type="boolean" alwaysNotify="true" onChange="onStart" />
+    <field id="time" type="string" />
+  </interface>
+  <script type="text/brightscript" uri="RadarView.brs" />
+  <children>
+    <Rectangle id="water" color="0x1E1E1EFF" />
+    <Group id="clip">
+      <Group id="base" />
+      <Group id="frames" />
+      <Group id="labels" />
+      <Poster id="dot" uri="pkg:/images/dot.png" width="22" height="22" />
+    </Group>
+    <Timer id="playTimer" duration="0.6" repeat="true" />
+    <Timer id="refreshTimer" duration="600" repeat="true" />
+  </children>
+</component>
