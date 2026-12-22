@@ -17,6 +17,9 @@ It shows:
   last 24 hours of temperature. By default it shows the webcam if your server
   has one set up, otherwise the radar, taking turns with the chart every 15
   seconds. Press **\*** to choose (below).
+- a moving sky behind it all, like the web dashboard's: clouds drifting with
+  the wind, rain or snow falling, fog, and lightning in a storm, over the sky
+  for the time of day.
 
 The YouTube live camera can't be shown: Roku apps can only play direct video
 streams.
@@ -85,6 +88,11 @@ Press **\*** (the options button) on the remote:
 
 The screensaver uses the address you entered in the app, so open the app once
 first.
+
+**To change it or turn it off:** go back to **Settings → Theme → Screensaver**
+and pick another one, such as one of Roku's own. Some models also list
+**Disabled**, which turns the screensaver off. Tornyx is only the screensaver
+if you chose it there; installing the app doesn't change it.
 
 ## Updates
 

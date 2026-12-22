@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The weather moving behind the dashboard, like the web dashboard's sky
+     (web/js/scene.js): the still sky (pkg:/images/sky/<scene>-day|night.jpg,
+     drawn from the dashboard's own code) with clouds drifting with the wind,
+     falling rain or snow, fog banks, wind streaks and lightning on top.
+     Set the fields, then start = true; it rebuilds only when the weather changes. -->
+<component name="SkyLayer" extends="Group">
+  <interface>
+    <field id="scene" type="string" value="clear-night" />
+    <field id="day" type="boolean" value="false" />
+    <field id="cloud" type="float" value="0.15" />
+    <field id="intensity" type="float" value="0" />
+    <field id="windMph" type="float" value="0" />
+    <field id="winddir" type="float" value="270" />
+    <field id="start" type="boolean" alwaysNotify="true" onChange="rebuild" />
+  </interface>
+  <script type="text/brightscript" uri="SkyLayer.brs" />
+  <children>
+    <Poster id="still" width="1920" height="1080" loadDisplayMode="scaleToFill" uri="pkg:/images/sky/clear-night.jpg" />
+    <Group id="clouds" />
+    <Group id="weather" />
+    <Rectangle id="flash" width="1920" height="1080" color="0xDDE6FFFF" opacity="0" />
+    <Animation id="flashAnim" duration="0.45" easeFunction="linear">
+      <FloatFieldInterpolator key="[0, 0.12, 0.3, 0.42, 1]" keyValue="[0, 0.38, 0.06, 0.24, 0]" fieldToInterp="flash.opacity" />
+    </Animation>
+    <Timer id="flashTimer" repeat="false" />
+  </children>
+</component>

@@ -77,7 +77,8 @@ end function
 
 sub showSetup(message = "" as String)
     m.ui.page.visible = false
-    m.ui.bg.uri = "pkg:/images/bg/clear-night.jpg"
+    m.ui.bg.scene = "clear-night"
+    m.ui.bg.start = true
     m.ui.setup.visible = true
     if m.top.screensaver then
         m.ui.setupBody.text = "Open the Tornyx Weather app on this Roku to connect it to your Tornyx server. The screensaver then shows your weather."
@@ -274,7 +275,16 @@ sub show(d as Object)
         m.ui.status.color = "0x94A3B8FF"
     end if
 
-    m.ui.bg.uri = "pkg:/images/bg/" + background(txt(d.scene)) + ".jpg"
+    sky = m.ui.bg
+    sky.scene = txt(d.scene)
+    sky.day = (d.day = true)
+    if d.sky <> invalid then
+        if d.sky.cloud <> invalid then sky.cloud = d.sky.cloud
+        if d.sky.intensity <> invalid then sky.intensity = d.sky.intensity
+        if d.sky.windMph <> invalid then sky.windMph = d.sky.windMph
+        if d.sky.winddir <> invalid then sky.winddir = d.sky.winddir
+    end if
+    sky.start = true
     m.ui.temp.text = txt(d.temp)
     m.ui.tempUnit.text = txt(d.unit.temp)
     m.ui.trend.text = trendText(txt(d.trend1h))
@@ -343,13 +353,6 @@ function trendText(t as String) as String
     return t + " in the last hour"
 end function
 
-function background(scene as String) as String
-    known = ["clear-day", "clear-night", "partly-day", "partly-night", "cloudy", "rain", "snow", "storm", "fog", "wind"]
-    for each k in known
-        if k = scene then return k
-    end for
-    return "clear-night"
-end function
 
 ' ------------------------------------------------------------------ webcam
 

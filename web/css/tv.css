@@ -5,8 +5,10 @@ html, body { margin: 0; height: 100%; background: #081326; overflow: hidden; cur
 body { font-family: var(--font); color: #eef3ff; }
 [hidden] { display: none !important; }
 
-#stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; overflow: hidden; background: #081326; }
-#bg { position: absolute; inset: 0; background: #081326 center / cover no-repeat; transition: background-image 2s; }
+#stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; overflow: hidden; }
+.sky { position: fixed; inset: 0; background: #081326 center / cover no-repeat; }
+#scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.sky::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(2, 6, 23, 0.22), rgba(2, 6, 23, 0.4)); } /* keeps text readable on a bright sky */
 #page { position: absolute; inset: 0; transition: transform 3s ease; }
 
 header { position: absolute; left: 90px; top: 50px; right: 90px; display: flex; align-items: center; gap: 22px; }
@@ -79,3 +81,6 @@ header { position: absolute; left: 90px; top: 50px; right: 90px; display: flex; 
 #menu-actions { margin-top: 24px; border-top: 2px solid rgba(148, 163, 184, 0.2); padding-top: 18px; }
 
 #setup { position: absolute; left: 90px; top: 300px; right: 90px; font-size: 40px; line-height: 1.4; }
+
+/* Text that sits straight on the sky stays readable on a bright day */
+header, #now, #forecast { text-shadow: 0 2px 12px rgba(2, 6, 23, 0.55); }

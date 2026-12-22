@@ -40,6 +40,7 @@ test('TV summary: formatted current conditions, today, forecast and a 24-hour ch
   assert.equal(s.chart.at(-1), 41.2);
   assert.equal(s.webcam, null);
   assert.deepEqual(s.radar, { provider: 'rainviewer', zoom: 7 });
+  assert.ok(s.sky.cloud >= 0 && s.sky.cloud <= 1 && s.sky.moonPhase >= 0 && s.sky.moonPhase < 1 && Number.isFinite(s.sky.sunElevation));
 });
 
 test('TV summary: metric units, a relayed webcam and no reading yet', () => {
