@@ -8,7 +8,7 @@ version.
 It's a full-screen web view of the Tornyx TV screen: `src/App.tsx` opens the
 TV launcher at **https://tornyx.org/tv/**. The launcher asks once for your
 Tornyx server's address, then shows `<server>/tv.html`, the same screen as the
-Fire OS / Android TV app. The server needs Tornyx 1.7.1 or later.
+Fire OS / Android TV app. The server needs Tornyx 1.7.3 or later.
 
 > **Try it without building anything.** If your Vega Fire TV has a web browser
 > (Amazon Silk), open `tornyx.org/tv` in it. It's the same screen. The app

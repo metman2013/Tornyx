@@ -146,7 +146,7 @@ async function poll() {
       set('status', `No weather to show yet (${e.message}). Press OK, then Settings, to connect your station.`);
     } else {
       const where = new URL(apiBase, location.href).host || 'the server';
-      const old = e.message === '404' ? ' (it answered, but has no TV data: update Tornyx on the server to 1.7.1 or later)' : '';
+      const old = e.message === '404' ? ' (it answered, but has no TV data: update Tornyx on the server to 1.7.3 or later)' : '';
       set('status', `Can't reach ${where}${old}. Trying again…`);
     }
     $('status').className = 'warn';

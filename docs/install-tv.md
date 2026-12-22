@@ -107,14 +107,14 @@ You can also open the TV screen directly: `<your server>/tv.html`, for example
 `http://192.168.1.20:8082/tv.html` at home, or `https://tornyx.example.com/tv.html`
 if your dashboard is on GitHub Pages.
 
-The TV screen needs Tornyx **1.7.1 or later** on the server (for `api/tv.json`).
+The TV screen needs Tornyx **1.7.3 or later** on the server (for `api/tv.json`).
 
 ## Troubleshooting
 
 | What you see | What to do |
 |---|---|
 | "Can't reach …" | Check the server address, and that the TV is on the same network as a home server. Open `<server>/api/tv.json` on a computer: it should start with `{"station"`. |
-| "… has no TV data" | Update the server to 1.7.1 or later. |
+| "… has no TV data" | Update the server to 1.7.3 or later. |
 | The radar map stays blank | The TV can't reach the map or radar sites (server.arcgisonline.com, api.rainviewer.com), or radar is off in the server's settings. Choose *24-hour chart* in the menu. |
 | Tornyx isn't in the Fire TV's app row | Look in Your Apps & Channels → See all. |
 | The phone dashboard shows instead of the TV screen | The device didn't say it's a TV. Tell us its model in a GitHub issue. |
