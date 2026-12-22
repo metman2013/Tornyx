@@ -10,7 +10,8 @@
 
   <children>
     <Rectangle id="bgColor" width="1920" height="1080" color="0x081326FF" />
-    <Poster id="bg" width="1920" height="1080" loadDisplayMode="scaleToFill" />
+    <!-- The weather, moving, like the web dashboard's sky -->
+    <SkyLayer id="bg" />
 
     <!-- Everything moves a few pixels now and then so a TV left on it doesn't burn in. -->
     <Group id="page">

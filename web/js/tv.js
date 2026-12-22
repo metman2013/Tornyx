@@ -8,6 +8,7 @@
 // Remote: OK opens the menu (panel choice, settings); Back closes it.
 
 import { Radar } from './radar.js';
+import { Scene } from './scene.js';
 
 const env = window.VORTEX_ENV || {};
 const qs = new URLSearchParams(location.search);
@@ -63,7 +64,6 @@ function camAddress(url) {
 }
 
 // ------------------------------------------------------------------ show
-const BACKGROUNDS = new Set(['clear-day', 'clear-night', 'partly-day', 'partly-night', 'cloudy', 'rain', 'snow', 'storm', 'fog', 'wind']);
 let data = null;
 let failures = 0;
 
@@ -90,8 +90,7 @@ function show(d) {
   set('status', d.ageMinutes == null ? '' : stale ? `Last reading ${ago(d.ageMinutes)}: is the station online?` : `Updated ${ago(d.ageMinutes)}`);
   $('status').className = stale ? 'warn' : '';
 
-  const bg = BACKGROUNDS.has(d.scene) ? d.scene : 'clear-night';
-  $('bg').style.backgroundImage = `url("img/tv/${bg}.jpg")`;
+  setSky(d);
   set('temp', d.temp);
   set('unit', d.unit?.temp);
   set('trend', d.trend1h ? `${d.trend1h} in the last hour` : '');
@@ -152,6 +151,23 @@ async function poll() {
     $('status').className = 'warn';
     if (!data) set('station', 'Tornyx Weather');
   }
+}
+
+// ------------------------------------------------------------------ sky
+// The dashboard's animated background: clouds, rain, snow, lightning, sun and moon where they really are.
+let scene = null;
+function setSky(d) {
+  const k = d.sky || {};
+  const cond = { scene: d.scene || 'clear-night', cloud: k.cloud ?? 0.15, intensity: k.intensity ?? 0, day: d.day === true, wind: k.windMph ?? 0, winddir: k.winddir ?? undefined };
+  const astro = { sunElevation: k.sunElevation ?? (cond.day ? 35 : -30), sunAzimuth: k.sunAzimuth ?? 180, moonPhase: k.moonPhase };
+  if (!scene) {
+    scene = new Scene($('scene'), $('sky'));
+    // The dashboard puts the moon top right, where the TV screen has its clock: move it to the empty middle of the header.
+    const moon = scene.moon.bind(scene);
+    scene.moon = (x, y, r, phase, a) => moon(scene.w * 0.5, scene.h * 0.09, r, phase, a);
+  }
+  scene.set(cond, astro, null);
+  scene.start();
 }
 
 // ------------------------------------------------------------------ webcam

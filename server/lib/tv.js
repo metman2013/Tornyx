@@ -7,7 +7,7 @@
 import { stationForecast, meanDirection } from '../../web/js/forecast.js';
 import { classify, feelWord } from '../../web/js/conditions.js';
 import { makeFormatter, compassDir, uvInfo } from '../../web/js/units.js';
-import { isDaytime, sunPosition } from '../../web/js/sun.js';
+import { isDaytime, sunPosition, moonPhase } from '../../web/js/sun.js';
 
 const fin = (v) => v !== undefined && v !== null && isFinite(v);
 const HPA = 33.8639;
@@ -103,6 +103,16 @@ export function tvSummary({ current: d, history = [], config = {}, updated, now 
     ageMinutes: d.dateutc ? Math.max(0, Math.round((now - d.dateutc) / 60e3)) : null,
     day,
     scene: cond.scene,
+    // For drawing the dashboard's animated sky (web/js/scene.js): how cloudy, how hard it's raining or snowing, sun and moon.
+    sky: {
+      cloud: Math.round((cond.cloud ?? 0) * 100) / 100,
+      intensity: Math.round((cond.intensity ?? 0) * 100) / 100,
+      sunElevation: sp ? Math.round(sp.elevation * 10) / 10 : (day ? 35 : -30),
+      sunAzimuth: sp ? Math.round(sp.azimuth) : 180,
+      moonPhase: Math.round(moonPhase(date) * 1000) / 1000,
+      windMph: fin(d.windspeedmph) ? Math.round(d.windspeedmph) : 0,
+      winddir: fin(d.winddir) ? Math.round(d.winddir) : null,
+    },
     condition: [cond.label, feelWord(d.tempf)].filter(Boolean).join(' · '),
     temp: f.fTemp(d.tempf),
     feels: f.fTempU(d.feelsLike),

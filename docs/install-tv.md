@@ -7,6 +7,9 @@ The weather full screen on a TV, readable from across the room:
 - a panel on the right with the webcam picture, the radar map or the last 24
   hours, the same as the [Roku app](install-roku.md).
 
+Behind it is the web dashboard's own animated sky: clouds, rain, snow, fog,
+lightning, and the sun and moon where they really are.
+
 It's one web page, **`tv.html`**, that every TV option below shows. It's
 drawn for 1920 × 1080 and scaled to fit any screen. It refreshes every 30
 seconds and shifts a few pixels now and then so a TV left on it doesn't burn
