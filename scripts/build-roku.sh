@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Packages the Roku app (roku/) as a .zip to sideload on a Roku in developer
-# mode (docs/install-roku.md). Usage: scripts/build-roku.sh 1.8.0 [out-dir]
+# mode (docs/install-roku.md). Usage: scripts/build-roku.sh 1.7.1 [out-dir]
 set -euo pipefail
-version="${1:?version, e.g. 1.8.0}"
+version="${1:?version, e.g. 1.7.1}"
 out="${2:-dist}"
 IFS=.- read -r major minor patch _ <<< "$version"
 root="$(cd "$(dirname "$0")/.." && pwd)"

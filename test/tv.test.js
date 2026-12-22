@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { tvSummary } from '../server/lib/tv.js';
 
 const NOW = Date.UTC(2026, 11, 22, 18, 0); // noon in Chicago
-const config = { stationName: 'Warrensburg', units: 'imperial', latitude: 38.76, longitude: -93.74, timezone: 'America/Chicago', version: '1.8.0' };
+const config = { stationName: 'Warrensburg', units: 'imperial', latitude: 38.76, longitude: -93.74, timezone: 'America/Chicago', version: '1.7.1' };
 
 function history() {
   const out = [];

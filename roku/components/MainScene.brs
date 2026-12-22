@@ -125,7 +125,7 @@ sub onTestResult()
         return
     end if
     why = r.error
-    if r.code = 404 then why = "it answered, but has no TV data. Update Tornyx on the server to 1.8.0 or later"
+    if r.code = 404 then why = "it answered, but has no TV data. Update Tornyx on the server to 1.7.1 or later"
     showSetup("Couldn't connect to " + url + ": " + why + ".")
 end sub
 

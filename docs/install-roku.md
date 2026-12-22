@@ -18,7 +18,7 @@ It shows:
 The YouTube live camera can't be shown: Roku apps can only play direct video
 streams.
 
-**It needs a Tornyx server** (1.8.0 or later) to read from. The Roku doesn't
+**It needs a Tornyx server** (1.7.1 or later) to read from. The Roku doesn't
 talk to your station itself. Any of these works:
 
 | Server | Address to enter on the Roku |
@@ -92,7 +92,7 @@ Your server address is kept.
 | What you see | What to do |
 |---|---|
 | "Couldn't connect … couldn't connect" | Check the address and port, and that the server is running. Open `http://<server>:<port>/api/tv.json` in a browser on the same network: it should show text starting with `{"station"`. |
-| "… has no TV data. Update Tornyx on the server" | The server is older than 1.8.0. Update it (Docker: pull the new image and redeploy). |
+| "… has no TV data. Update Tornyx on the server" | The server is older than 1.7.1. Update it (Docker: pull the new image and redeploy). |
 | "Last reading … is the station online?" | The server is fine but hasn't had a reading from the station for 15 minutes or more. Check the server's dashboard. |
 | No alert banner during a warning | Alerts come from the National Weather Service for the station's location (US only), checked every 5 minutes. They're off if NWS alerts are turned off on the server. |
 | The webcam doesn't show | The Roku loads the picture through the server (`/api/webcam.jpg`) or from its internet address. Check that it shows on the web dashboard. |
@@ -100,7 +100,7 @@ Your server address is kept.
 ## Build it yourself
 
 ```bash
-scripts/build-roku.sh 1.8.0 dist   # writes dist/Tornyx-1.8.0-roku.zip
+scripts/build-roku.sh 1.7.1 dist   # writes dist/Tornyx-1.7.1-roku.zip
 ```
 
 The app is in `roku/`: BrightScript and SceneGraph, with the Inter font
