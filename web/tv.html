@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <!-- Tornyx on a TV: one screen, drawn at 1920 × 1080 and scaled to fit.
+       Used by the Fire TV / Android TV app, the Vega OS app and any smart-TV
+       browser (open <your server>/tv.html). Reads api/tv.json like the Roku app. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tornyx Weather</title>
+  <link rel="icon" href="favicon.svg">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="css/tv.css">
+  <script src="env.js"></script>
+</head>
+<body>
+  <div id="stage">
+    <div id="bg"></div>
+    <div id="page">
+      <header>
+        <img id="logo" src="img/tv/logo.png" alt="">
+        <div>
+          <div id="station">Tornyx Weather</div>
+          <div id="status">Connecting…</div>
+        </div>
+        <div id="when">
+          <div id="clock"></div>
+          <div id="date"></div>
+        </div>
+      </header>
+
+      <div id="alert" hidden></div>
+
+      <section id="now">
+        <div id="hero"><span id="temp">--</span><span id="side"><span id="unit"></span><span id="trend"></span></span></div>
+        <div id="condition"></div>
+        <div id="feels"></div>
+        <div id="hilo"><span id="high"></span><span id="low"></span></div>
+      </section>
+
+      <!-- The webcam picture, the radar map and the last 24 hours, one at a time (OK opens the menu to choose) -->
+      <section id="panel" class="tile">
+        <div class="pane" id="pane-cam" hidden><img id="cam" alt=""><div class="caption" id="cam-title"></div></div>
+        <div class="pane" id="pane-radar" hidden><div id="radar-map"></div><div class="caption" id="radar-title">Radar</div></div>
+        <div class="pane" id="pane-chart">
+          <div class="chart-head"><span class="label">Last 24 hours</span><span id="chart-range"></span></div>
+          <div id="bars"></div>
+        </div>
+      </section>
+
+      <section id="tiles">
+        <div class="tile"><div class="label">Wind</div><div class="big"><span id="wind"></span><span id="arrow">➤</span></div><div class="sub" id="wind-sub"></div></div>
+        <div class="tile"><div class="label">Rain today</div><div class="big" id="rain"></div><div class="sub" id="rain-sub"></div></div>
+        <div class="tile"><div class="label">Pressure</div><div class="big" id="pressure"></div><div class="sub" id="pressure-sub"></div></div>
+        <div class="tile"><div class="label">Humidity</div><div class="big" id="humidity"></div><div class="sub" id="humidity-sub"></div></div>
+        <div class="tile"><div class="label" id="last-title">UV · Sun</div><div class="big" id="last"></div><div class="sub" id="last-sub"></div></div>
+      </section>
+
+      <div id="forecast"></div>
+      <div id="hint">Press OK for options</div>
+    </div>
+
+    <div id="menu" hidden>
+      <div class="box">
+        <h2>Tornyx</h2>
+        <div class="muted" id="menu-server"></div>
+        <h3>Right-hand panel</h3>
+        <div id="panel-choices"></div>
+        <div id="menu-actions"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script type="module" src="js/tv.js"></script>
+</body>
+</html>
