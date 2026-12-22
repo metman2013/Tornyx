@@ -31,7 +31,12 @@ def vortexAssets = tasks.register('vortexAssets', Sync) {
     }
     from(new File(repo, 'server')) {
         into 'server'
-        include 'lib/config.js', 'lib/convert.js', 'lib/demo.js', 'lib/http.js', 'lib/normalize.js', 'providers/**'
+        include 'lib/config.js', 'lib/convert.js', 'lib/demo.js', 'lib/http.js', 'lib/normalize.js', 'lib/tv.js', 'providers/**'
+    }
+    // Server modules import the dashboard's modules as ../../web/js/… (tv.js, providers/vantage.js).
+    from(new File(repo, 'web/js')) {
+        into 'web/js'
+        include 'forecast.js', 'conditions.js', 'units.js', 'sun.js', 'cumulus.js', 'daily.js', 'daystats.js', 'almanac.js'
     }
     from(new File(repo, 'desktop')) {
         include 'settings.css', 'settings-providers.js'

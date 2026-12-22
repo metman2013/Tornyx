@@ -12,10 +12,8 @@
 // layouts follow Davis's "Vantage Serial Protocol" document as used by
 // WeeWX's vantage driver. Everything is °F, mph, inHg; rain counts bucket tips.
 
-import net from 'node:net';
-import fs from 'node:fs';
-import tty from 'node:tty';
-import { spawnSync } from 'node:child_process';
+// node:net, node:fs, node:tty and node:child_process are loaded when a logger is opened, not here:
+// this file is also bundled in the Android app (via providers/index.js), where they don't exist.
 import { normalizeRecord } from '../lib/normalize.js';
 import { clean } from '../lib/convert.js';
 import { localClock } from '../../web/js/cumulus.js';
@@ -134,6 +132,7 @@ async function openSerial(path) {
     throw new Error('reading a serial port needs the Tornyx desktop app on this computer');
   }
   // Linux (Raspberry Pi, VM, Docker with the device passed in): set the line up with stty.
+  const [{ spawnSync }, { default: fs }, { default: tty }] = await Promise.all([import('node:child_process'), import('node:fs'), import('node:tty')]);
   const r = spawnSync('stty', ['-F', path, '19200', 'raw', '-echo']); // raw: 8 bits, no parity, no flow control
   if (r.error || r.status !== 0) throw new Error(`can't set up ${path}: ${(r.stderr || '').toString().trim() || r.error?.message || 'stty failed'} (is the device passed to the container, and may Tornyx use it? See the Davis section of the README)`);
   for (const opt of ['clocal', '-cstopb', '-crtscts']) spawnSync('stty', ['-F', path, opt]); // not every stty knows all of these
@@ -149,6 +148,7 @@ async function openSerial(path) {
 }
 
 async function openTcp({ host, port }) {
+  const { default: net } = await import('node:net');
   const sock = net.connect({ host, port });
   await new Promise((ok, fail) => { sock.once('connect', ok); sock.once('error', fail); sock.setTimeout(10_000, () => sock.destroy(new Error('connection timed out'))); });
   sock.setTimeout(0);

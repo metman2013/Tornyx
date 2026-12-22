@@ -20,6 +20,8 @@ const place = num(a.hereLat) !== undefined && num(a.hereLon) !== undefined
 const stationAvailable = connect !== 'none';
 let view = localStorage.getItem(VIEW_KEY) || (stationAvailable ? 'station' : 'here');
 if (!stationAvailable) view = 'here';
+// The TV screen (tv.html) shows the station.
+if (stationAvailable && location.pathname.endsWith('/tv.html')) view = 'station';
 
 const backend = (async () => {
   if (view === 'here') {

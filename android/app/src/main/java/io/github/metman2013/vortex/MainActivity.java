@@ -17,6 +17,9 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.app.UiModeManager;
+import android.content.res.Configuration;
+import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
@@ -66,6 +69,9 @@ public class MainActivity extends Activity {
     private static final String HOST = "appassets.androidplatform.net";
     private static final String ORIGIN = "https://" + HOST + "/";
     private static final String DASHBOARD = ORIGIN + "index.html";
+    /** On a TV (Fire TV, Android TV / Google TV): one big screen for across the room. */
+    private static final String TV_DASHBOARD = ORIGIN + "tv.html";
+    private boolean tv;
     private static final String SETTINGS = ORIGIN + "settings.html";
     private static final String PREFS = "vortex";
     private static final String KEY_SETTINGS = "settings";
@@ -88,6 +94,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onCreate(Bundle state) {
+        tv = isTv();
         super.onCreate(state);
 
         FrameLayout root = new FrameLayout(this);
@@ -133,7 +140,7 @@ public class MainActivity extends Activity {
 
         if (state != null && web.restoreState(state) != null) return;
         boolean firstRun = !prefs().contains(KEY_SETTINGS);
-        web.loadUrl(firstRun || ACTION_SETTINGS.equals(getIntent().getAction()) ? SETTINGS : DASHBOARD);
+        web.loadUrl(firstRun || ACTION_SETTINGS.equals(getIntent().getAction()) ? SETTINGS : home());
     }
 
     @Override
@@ -213,16 +220,39 @@ public class MainActivity extends Activity {
         }
     }
 
+    private String home() {
+        return tv ? TV_DASHBOARD : DASHBOARD;
+    }
+
+    private boolean isTv() {
+        UiModeManager ui = (UiModeManager) getSystemService(UI_MODE_SERVICE);
+        PackageManager pm = getPackageManager();
+        return (ui != null && ui.getCurrentModeType() == Configuration.UI_MODE_TYPE_TELEVISION)
+                || pm.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
+                || pm.hasSystemFeature("amazon.hardware.fire_tv");
+    }
+
+    /** The remote's Menu (≡) button opens the TV screen's menu, as OK does. */
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent e) {
+        if (tv && e.getKeyCode() == KeyEvent.KEYCODE_MENU && web != null && web.getUrl() != null && web.getUrl().startsWith(TV_DASHBOARD)) {
+            if (e.getAction() == KeyEvent.ACTION_UP) web.evaluateJavascript("window.tornyxTvMenu && tornyxTvMenu()", null);
+            return true;
+        }
+        return super.dispatchKeyEvent(e);
+    }
+
     private void applyScreenOn() {
         JSONObject android = settings().optJSONObject("android");
-        boolean on = android != null && android.optBoolean("keepScreenOn", false);
+        // A TV stays on while Tornyx is showing; the TV's own sleep timer still applies.
+        boolean on = tv || (android != null && android.optBoolean("keepScreenOn", false));
         if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
     }
 
     private void openDashboard() {
         applyScreenOn();
-        web.loadUrl(DASHBOARD);
+        web.loadUrl(home());
         web.postDelayed(() -> { web.clearHistory(); updateBack(); }, 500); // Back from the dashboard leaves the app
     }
 

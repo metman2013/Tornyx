@@ -217,6 +217,11 @@ export async function api(name) {
   if (file === 'current.json') {
     return { data: store.current, updated: store.lastUpdate, source: store.source, error: store.current ? null : lastError };
   }
+  if (file === 'tv.json') { // the TV screen (tv.html): the same summary the server makes for its TV apps
+    const { tvSummary } = await import('../server/lib/tv.js');
+    const cutoff = Date.now() - 26 * 3600e3;
+    return tvSummary({ current: store.current, history: store.history.filter((r) => r.dateutc >= cutoff), config: await siteConfig(), updated: store.lastUpdate });
+  }
   if (file === 'history.json') {
     const hours = Math.min(cfg.historyHours, Math.max(1, Number(new URLSearchParams(query).get('hours')) || 24));
     const cutoff = Date.now() - hours * 3600e3;
