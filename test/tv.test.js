@@ -39,6 +39,7 @@ test('TV summary: formatted current conditions, today, forecast and a 24-hour ch
   assert.equal(s.chart.length, 97);
   assert.equal(s.chart.at(-1), 41.2);
   assert.equal(s.webcam, null);
+  assert.deepEqual(s.radar, { provider: 'rainviewer', zoom: 7 });
 });
 
 test('TV summary: metric units, a relayed webcam and no reading yet', () => {
@@ -49,6 +50,8 @@ test('TV summary: metric units, a relayed webcam and no reading yet', () => {
   assert.equal(s.windDir, 'Calm');
   assert.equal(s.pressure, '1013.2');
   assert.deepEqual(s.webcam, { title: 'Back yard', refresh: 30, url: 'api/webcam.jpg' });
+  assert.equal(tvSummary({ current: null, config: { ...config, radar: { enabled: false } } }).radar, null);
+  assert.deepEqual(tvSummary({ current: null, config: { ...config, radar: { enabled: true, provider: 'nexrad', zoom: 8 } } }).radar, { provider: 'nexrad', zoom: 8 });
 
   const empty = tvSummary({ current: null, config, now: NOW });
   assert.equal(empty.ok, false);

@@ -62,11 +62,19 @@
         </Label>
       </Group>
 
-      <!-- Right column: the last 24 hours, taking turns with the webcam picture if there is one -->
+      <!-- Right column: the webcam picture, the radar map and the last 24 hours, one at a time
+           (the * menu sets which; Automatic follows the server) -->
       <Group id="cam" visible="false">
         <Poster id="camFrame" uri="pkg:/images/tile.9.png" translation="[1120,252]" width="720" height="478" />
         <Poster id="camPic" translation="[1130,262]" width="700" height="394" loadDisplayMode="scaleToFit" />
         <Label id="camTitle" translation="[1138,672]" width="690" color="0xB9C7DDFF">
+          <Font role="font" uri="pkg:/fonts/Inter-Regular.ttf" size="28" />
+        </Label>
+      </Group>
+      <Group id="radar" visible="false">
+        <Poster uri="pkg:/images/tile.9.png" translation="[1120,252]" width="720" height="478" />
+        <RadarView id="radarMap" translation="[1130,262]" mapWidth="700" mapHeight="394" />
+        <Label id="radarTitle" translation="[1138,672]" width="690" color="0xB9C7DDFF" text="Radar">
           <Font role="font" uri="pkg:/fonts/Inter-Regular.ttf" size="28" />
         </Label>
       </Group>

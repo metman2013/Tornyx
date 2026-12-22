@@ -12,8 +12,11 @@ It shows:
   humidity, and UV or the indoor temperature;
 - the station's one-line forecast;
 - National Weather Service alerts (US) as a red, orange or yellow banner;
-- the last 24 hours of temperature as a chart. With a webcam set up, the chart
-  and the webcam picture take turns every 15 seconds.
+- a panel on the right: the webcam picture, the radar map (the dashboard's
+  radar source, playing the latest frames and holding on the newest) and the
+  last 24 hours of temperature. By default it shows the webcam if your server
+  has one set up, otherwise the radar, taking turns with the chart every 15
+  seconds. Press **\*** to choose (below).
 
 The YouTube live camera can't be shown: Roku apps can only play direct video
 streams.
@@ -59,7 +62,20 @@ You can find the Roku's address later in **Settings → Network → About**.
 2. Tornyx checks the address and shows the dashboard. It remembers it, also
    after a restart.
 
-To change the address later, press **\*** (the options button) on the remote.
+## Settings (the \* button)
+
+Press **\*** (the options button) on the remote:
+
+- **Change the server address.**
+- **Change the right-hand panel:**
+  - **Automatic** (the default): the webcam if the server has one set up,
+    otherwise the radar, either one taking turns with the 24-hour chart.
+  - **Webcam**, **Radar** or **24-hour chart**: just that one.
+  - **Take turns: all of them**: the webcam, radar and chart in turn.
+
+  The radar follows the server's radar settings (on or off, RainViewer or
+  NEXRAD, zoom). If the server has no webcam or radar, the chart shows
+  instead.
 
 ## 4. Use it as the screensaver (optional)
 
