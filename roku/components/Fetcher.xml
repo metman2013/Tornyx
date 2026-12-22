@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One web request, off the UI thread (Roku only allows network access in a Task).
+     Set url (and optionally accept), then control = "RUN"; result is set when done:
+     { ok, code, json (parsed, when the body is JSON), error } -->
+<component name="Fetcher" extends="Task">
+  <interface>
+    <field id="url" type="string" />
+    <field id="accept" type="string" value="application/json" />
+    <field id="timeoutMs" type="integer" value="15000" />
+    <field id="result" type="assocarray" />
+  </interface>
+  <script type="text/brightscript" uri="Fetcher.brs" />
+</component>

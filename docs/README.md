@@ -11,6 +11,7 @@ dashboard and work with the same weather stations.
 | [Desktop app](install-desktop.md) | a Windows PC, Mac or Linux desktop; wall displays | live (every 30 s) | nothing else |
 | [Phone & Android app](install-android.md) | your phone: a home-screen link to your site, or the self-contained Android app | live (~1 min) in the app | an Android phone, or any phone + a Tornyx site |
 | [Google Play](google-play.md) | publishing the Android app on Google Play: console steps, data safety answers, closed test | | a Google Play developer account |
+| [Roku TV](install-roku.md) | the weather on a TV, and as the Roku's screensaver | live (every 30 s) from your server | a Roku + a Tornyx server |
 
 You can combine them, for example Docker at home receiving your station's
 uploads, with GitHub Pages reading live data from it

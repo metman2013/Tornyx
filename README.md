@@ -28,6 +28,7 @@ Run it however suits you. New to Tornyx? Start with **[First-time setup](#first-
 | GitHub Pages | free public site on your own domain | ~10 min snapshots, or live from your server | [install-github-pages.md](docs/install-github-pages.md) |
 | Desktop app | Windows PC, Mac or Linux desktop; wall displays | live (30 s) | [install-desktop.md](docs/install-desktop.md) |
 | Phone / Android app | home screen on Android or iPhone; the Android app works on its own like the desktop app | live (~1 min) | [install-android.md](docs/install-android.md) |
+| Roku TV | the weather full screen on the TV, and as the Roku's screensaver | live (30 s) | [install-roku.md](docs/install-roku.md) |
 
 ## First-time setup
 

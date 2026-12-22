@@ -4,7 +4,8 @@
 # generated notes, then starts everything a release ships:
 #   Docker      ghcr.io/<owner>/tornyx :latest, :X.Y.Z, :X.Y
 #   Desktop app installers attached to the release
-#   Android app .apk attached to the release
+#   Android app .apk and Google Play .aab attached to the release
+#   Roku app    .zip attached to the release
 #   Pages       the site switches to the release's code
 #
 # A tag or release made with the workflow's own token does not trigger other
@@ -62,11 +63,12 @@ jobs:
           TAG: ${{ steps.v.outputs.tag }}
           PRE: ${{ steps.v.outputs.pre }}
 
-      - name: Build Docker image, desktop and Android apps
+      - name: Build Docker image, desktop, Android and Roku apps
         run: |
           gh workflow run docker.yml  --repo "$REPO" --ref "$TAG"
           gh workflow run desktop.yml --repo "$REPO" --ref "$TAG"
           gh workflow run android.yml --repo "$REPO" --ref "$TAG"
+          gh workflow run roku.yml    --repo "$REPO" --ref "$TAG"
         env:
           TAG: ${{ steps.v.outputs.tag }}
 
@@ -80,7 +82,7 @@ jobs:
           {
             echo "### Released $TAG"
             echo "- Release: https://github.com/$REPO/releases/tag/$TAG"
-            echo "- Started: Docker, Desktop app, Android app, Pages (see the Actions tab)"
+            echo "- Started: Docker, Desktop app, Android app, Roku app, Pages (see the Actions tab)"
           } >> "$GITHUB_STEP_SUMMARY"
         env:
           TAG: ${{ steps.v.outputs.tag }}

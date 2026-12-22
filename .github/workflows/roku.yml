@@ -1,0 +1,55 @@
+# Builds the Tornyx Roku app: a .zip you install on a Roku in developer mode
+# (docs/install-roku.md). It shows the weather from your Tornyx server, as an
+# app and as the Roku's screensaver.
+#
+# Checks the BrightScript with BrighterScript, then packages roku/. A v1.2.3 tag
+# (the Release workflow starts it) attaches the .zip to that GitHub Release.
+name: Roku app
+
+on:
+  push:
+    tags: ["v*"]
+  pull_request:
+    paths:
+      - "roku/**"
+      - "server/lib/tv.js"
+      - "scripts/build-roku.sh"
+      - ".github/workflows/roku.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check the BrightScript
+        run: npx --yes brighterscript@0.73 --rootDir roku --stagingDir "$RUNNER_TEMP/roku-check" --createPackage false
+
+      - name: Version
+        id: cfg
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then version="${GITHUB_REF_NAME#v}"; else version="0.0.${GITHUB_RUN_NUMBER}"; fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Package
+        run: scripts/build-roku.sh "${{ steps.cfg.outputs.version }}" out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tornyx-Roku
+          path: out/*.zip
+          if-no-files-found: error
+
+      - name: Attach to the release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: out/*.zip

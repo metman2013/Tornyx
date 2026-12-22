@@ -17,6 +17,7 @@ import { sleep } from '../server/lib/http.js';
 import { demoDataset, demoConfig } from './demo-data.js';
 import { demoDays } from '../server/lib/demo.js';
 import { summarizeDays } from '../web/js/daily.js';
+import { tvSummary } from '../server/lib/tv.js';
 
 const outDir = path.resolve(process.argv[2] || 'web');
 const apiDir = path.join(outDir, 'api');
@@ -40,6 +41,7 @@ async function main() {
     await write('current.json', { data: current, updated: now, source: 'demo' });
     await write('history.json', { data: history.map(slimForHistory) });
     await write('daily.json', { days: demoDays(now), backfill: { done: true }, timezone: demoConfig.timezone });
+    await write('tv.json', tvSummary({ current, history, config: pub, now }));
     return;
   }
 
@@ -57,6 +59,7 @@ async function main() {
   await write('current.json', { data: record, updated: now, source: def.id });
   await write('history.json', { data: history });
   await write('daily.json', await dailySnapshot(history, pub.timezone));
+  await write('tv.json', tvSummary({ current: record, history, config: pub, now })); // the Roku app
   console.log(`${def.label}: snapshot written to ${apiDir} (${history.length} history points, latest ${new Date(record.dateutc).toISOString()})`);
 }
 

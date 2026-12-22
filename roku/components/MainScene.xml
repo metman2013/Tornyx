@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tornyx on the TV: one screen, 1920 × 1080. The dashboard reads
+     <server>/api/tv.json every 30 seconds; the setup screen asks for <server>. -->
+<component name="MainScene" extends="Scene">
+  <interface>
+    <field id="screensaver" type="boolean" value="false" onChange="onMode" />
+    <field id="exitApp" type="boolean" />
+  </interface>
+  <script type="text/brightscript" uri="MainScene.brs" />
+
+  <children>
+    <Rectangle id="bgColor" width="1920" height="1080" color="0x081326FF" />
+    <Poster id="bg" width="1920" height="1080" loadDisplayMode="scaleToFill" />
+
+    <!-- Everything moves a few pixels now and then so a TV left on it doesn't burn in. -->
+    <Group id="page">
+
+      <!-- Header -->
+      <Poster id="logo" uri="pkg:/images/logo.png" width="64" height="64" translation="[90,58]" />
+      <Label id="station" translation="[176,54]" width="1100" color="0xEEF3FFFF">
+        <Font role="font" uri="pkg:/fonts/Inter-Bold.ttf" size="46" />
+      </Label>
+      <Label id="status" translation="[178,110]" width="1100" color="0x94A3B8FF">
+        <Font role="font" uri="pkg:/fonts/Inter-Regular.ttf" size="27" />
+      </Label>
+      <Label id="clock" translation="[1230,44]" width="600" horizAlign="right" color="0xEEF3FFFF">
+        <Font role="font" uri="pkg:/fonts/Inter-Bold.ttf" size="64" />
+      </Label>
+      <Label id="date" translation="[1230,122]" width="600" horizAlign="right" color="0x94A3B8FF">
+        <Font role="font" uri="pkg:/fonts/Inter-Regular.ttf" size="29" />
+      </Label>
+
+      <!-- Weather alerts (National Weather Service), when there are any -->
+      <Rectangle id="alertBar" translation="[90,176]" width="1740" height="58" color="0xB91C1CEE" visible="false">
+        <Label id="alertText" translation="[24,0]" width="1692" height="58" vertAlign="center" color="0xFFFFFFFF" wrap="false">
+          <Font role="font" uri="pkg:/fonts/Inter-Bold.ttf" size="29" />
+        </Label>
+      </Rectangle>
+
+      <!-- Now -->
+      <Group id="now">
+        <Label id="temp" translation="[76,212]" color="0xFFFFFFFF">
+          <Font role="font" uri="pkg:/fonts/Inter-Regular.ttf" size="300" />
+        </Label>
+        <Label id="tempUnit" translation="[500,262]" color="0xB9C7DDFF">
+          <Font role="font" uri="pkg:/fonts/Inter-Regular.ttf" size="64" />
+        </Label>
+        <Label id="trend" translation="[500,352]" color="0x94A3B8FF">
+          <Font role="font" uri="pkg:/fonts/Inter-Regular.ttf" size="34" />
+        </Label>
+        <Label id="condition" translation="[90,560]" width="1000" color="0xEEF3FFFF">
+          <Font role="font" uri="pkg:/fonts/Inter-Bold.ttf" size="54" />
+        </Label>
+        <Label id="feels" translation="[90,632]" width="1000" color="0xB9C7DDFF">
+          <Font role="font" uri="pkg:/fonts/Inter-Regular.ttf" size="33" />
+        </Label>
+        <Label id="high" translation="[90,686]" width="480" color="0xFCA5A5FF">
+          <Font role="font" uri="pkg:/fonts/Inter-Regular.ttf" size="33" />
+        </Label>
+        <Label id="low" translation="[560,686]" width="480" color="0x93C5FDFF">
+          <Font role="font" uri="pkg:/fonts/Inter-Regular.ttf" size="33" />
+        </Label>
+      </Group>
+
+      <!-- Right column: the last 24 hours, taking turns with the webcam picture if there is one -->
+      <Group id="cam" visible="false">
+        <Poster id="camFrame" uri="pkg:/images/tile.9.png" translation="[1120,252]" width="720" height="478" />
+        <Poster id="camPic" translation="[1130,262]" width="700" height="394" loadDisplayMode="scaleToFit" />
+        <Label id="camTitle" translation="[1138,672]" width="690" color="0xB9C7DDFF">
+          <Font role="font" uri="pkg:/fonts/Inter-Regular.ttf" size="28" />
+        </Label>
+      </Group>
+      <Group id="chart">
+        <Poster id="chartFrame" uri="pkg:/images/tile.9.png" translation="[1120,252]" width="720" height="478" />
+        <Label id="chartTitle" translation="[1150,274]" width="660" text="LAST 24 HOURS" color="0x7DD3FCFF">
+          <Font role="font" uri="pkg:/fonts/Inter-Bold.ttf" size="24" />
+        </Label>
+        <Label id="chartMax" translation="[1150,272]" width="660" horizAlign="right" color="0xFCA5A5FF">
+          <Font role="font" uri="pkg:/fonts/Inter-Regular.ttf" size="26" />
+        </Label>
+        <Label id="chartMin" translation="[1150,312]" width="660" horizAlign="right" color="0x93C5FDFF">
+          <Font role="font" uri="pkg:/fonts/Inter-Regular.ttf" size="26" />
+        </Label>
+        <Group id="bars" />
+      </Group>
+
+      <!-- Tiles -->
+      <Group id="tiles" translation="[90,764]">
+        <Poster uri="pkg:/images/tile.9.png" translation="[0,0]" width="332" height="170" />
+        <Poster uri="pkg:/images/tile.9.png" translation="[352,0]" width="332" height="170" />
+        <Poster uri="pkg:/images/tile.9.png" translation="[704,0]" width="332" height="170" />
+        <Poster uri="pkg:/images/tile.9.png" translation="[1056,0]" width="332" height="170" />
+        <Poster uri="pkg:/images/tile.9.png" translation="[1408,0]" width="332" height="170" />
+
+        <Label text="WIND" translation="[26,18]" color="0x7DD3FCFF"><Font role="font" uri="pkg:/fonts/Inter-Bold.ttf" size="22" /></Label>
+        <Poster id="windArrow" uri="pkg:/images/arrow.png" translation="[236,44]" width="72" height="72" scaleRotateCenter="[36,36]" />
+        <Label id="wind" translation="[26,52]" width="210" color="0xFFFFFFFF"><Font role="font" uri="pkg:/fonts/Inter-Bold.ttf" size="44" /></Label>
+        <Label id="windSub" translation="[26,118]" width="290" color="0x94A3B8FF"><Font role="font" uri="pkg:/fonts/Inter-Regular.ttf" size="25" /></Label>
+
+        <Label text="RAIN TODAY" translation="[378,18]" color="0x7DD3FCFF"><Font role="font" uri="pkg:/fonts/Inter-Bold.ttf" size="22" /></Label>
+        <Label id="rain" translation="[378,52]" width="290" color="0xFFFFFFFF"><Font role="font" uri="pkg:/fonts/Inter-Bold.ttf" size="44" /></Label>
+        <Label id="rainSub" translation="[378,118]" width="290" color="0x94A3B8FF"><Font role="font" uri="pkg:/fonts/Inter-Regular.ttf" size="25" /></Label>
+
+        <Label text="PRESSURE" translation="[730,18]" color="0x7DD3FCFF"><Font role="font" uri="pkg:/fonts/Inter-Bold.ttf" size="22" /></Label>
+        <Label id="pressure" translation="[730,52]" width="290" color="0xFFFFFFFF"><Font role="font" uri="pkg:/fonts/Inter-Bold.ttf" size="44" /></Label>
+        <Label id="pressureSub" translation="[730,118]" width="290" color="0x94A3B8FF"><Font role="font" uri="pkg:/fonts/Inter-Regular.ttf" size="25" /></Label>
+
+        <Label text="HUMIDITY" translation="[1082,18]" color="0x7DD3FCFF"><Font role="font" uri="pkg:/fonts/Inter-Bold.ttf" size="22" /></Label>
+        <Label id="humidity" translation="[1082,52]" width="290" color="0xFFFFFFFF"><Font role="font" uri="pkg:/fonts/Inter-Bold.ttf" size="44" /></Label>
+        <Label id="humiditySub" translation="[1082,118]" width="290" color="0x94A3B8FF"><Font role="font" uri="pkg:/fonts/Inter-Regular.ttf" size="25" /></Label>
+
+        <Label id="lastTitle" text="UV INDEX" translation="[1434,18]" color="0x7DD3FCFF"><Font role="font" uri="pkg:/fonts/Inter-Bold.ttf" size="22" /></Label>
+        <Label id="last" translation="[1434,52]" width="290" color="0xFFFFFFFF"><Font role="font" uri="pkg:/fonts/Inter-Bold.ttf" size="44" /></Label>
+        <Label id="lastSub" translation="[1434,118]" width="290" color="0x94A3B8FF"><Font role="font" uri="pkg:/fonts/Inter-Regular.ttf" size="25" /></Label>
+      </Group>
+
+      <!-- The station's one-line forecast -->
+      <Label id="forecast" translation="[90,968]" width="1740" height="60" vertAlign="center" color="0xB9C7DDFF" wrap="false">
+        <Font role="font" uri="pkg:/fonts/Inter-Regular.ttf" size="32" />
+      </Label>
+    </Group>
+
+    <!-- First run (and the * button): which Tornyx server to show -->
+    <Group id="setup" visible="false">
+      <Poster uri="pkg:/images/logo.png" width="120" height="120" translation="[900,200]" />
+      <Label id="setupTitle" translation="[260,360]" width="1400" horizAlign="center" color="0xEEF3FFFF" text="Connect to your Tornyx server">
+        <Font role="font" uri="pkg:/fonts/Inter-Bold.ttf" size="56" />
+      </Label>
+      <Label id="setupBody" translation="[360,460]" width="1200" horizAlign="center" wrap="true" color="0xB9C7DDFF">
+        <Font role="font" uri="pkg:/fonts/Inter-Regular.ttf" size="34" />
+      </Label>
+      <Label id="setupHint" translation="[360,820]" width="1200" horizAlign="center" wrap="true" color="0x7DD3FCFF">
+        <Font role="font" uri="pkg:/fonts/Inter-Bold.ttf" size="34" />
+      </Label>
+    </Group>
+
+    <Timer id="pollTimer" duration="30" repeat="true" />
+    <Timer id="clockTimer" duration="5" repeat="true" />
+    <Timer id="camTimer" duration="60" repeat="true" />
+    <Timer id="alertTimer" duration="300" repeat="true" />
+    <Timer id="shiftTimer" duration="180" repeat="true" />
+    <Timer id="swapTimer" duration="15" repeat="true" />
+  </children>
+</component>

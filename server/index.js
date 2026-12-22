@@ -16,6 +16,7 @@ import { ReportWriter } from './lib/reports.js';
 import { Uploader } from './lib/upload.js';
 import { corsPolicy } from './lib/cors.js';
 import { WebcamRelay } from './lib/webcam.js';
+import { tvSummary } from './lib/tv.js';
 import { demoDays } from './lib/demo.js';
 import { createAdmin } from './lib/admin.js';
 import { findBackgrounds, lookupTimezone } from './lib/site.js';
@@ -339,6 +340,9 @@ const server = http.createServer(async (req, res) => {
     }
     if (p === '/api/current.json') {
       return json(res, { data: store.current, updated: store.lastUpdate, source: store.source, error: store.current ? null : lastError });
+    }
+    if (p === '/api/tv.json') { // the TV apps (Roku): everything worked out and formatted
+      return json(res, tvSummary({ current: store.current, history: store.historySince(26), config: await siteConfig(), updated: store.lastUpdate }));
     }
     if (p === '/api/history.json') {
       const hours = Math.min(cfg.historyHours, Math.max(1, Number(url.searchParams.get('hours')) || 24));
