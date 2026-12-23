@@ -16,12 +16,13 @@
       <p class="muted" id="version"></p>
     </div>
   </header>
+  <main>
 
   <div id="first-run" class="note" hidden>
     <strong>Welcome!</strong> Tornyx is showing demo data. Choose your weather station below, or pick
     “No station” to use forecast-model data for your location.
   </div>
-  <div id="error" class="note error" hidden></div>
+  <div id="error" class="note error" role="alert" hidden></div>
 
   <form id="form">
     <section>
@@ -137,6 +138,7 @@
     </footer>
   </form>
 
+  </main>
   <script src="settings-providers.js"></script>
   <script src="settings.js"></script>
   <script type="module" src="js/update-settings.js"></script>

@@ -14,9 +14,9 @@
 </head>
 <body>
   <!-- The dashboard's animated sky (js/scene.js), full screen behind everything -->
-  <div class="sky" id="sky"><canvas id="scene"></canvas></div>
+  <div class="sky" id="sky" aria-hidden="true"><canvas id="scene"></canvas></div>
   <div id="stage">
-    <div id="page">
+    <main id="page">
       <header>
         <img id="logo" src="img/tv/logo.png" alt="">
         <div>
@@ -29,7 +29,7 @@
         </div>
       </header>
 
-      <div id="alert" hidden></div>
+      <div id="alert" role="alert" hidden></div>
 
       <section id="now">
         <div id="hero"><span id="temp">--</span><span id="side"><span id="unit"></span><span id="trend"></span></span></div>
@@ -44,12 +44,12 @@
         <div class="pane" id="pane-radar" hidden><div id="radar-map"></div><div class="caption" id="radar-title">Radar</div></div>
         <div class="pane" id="pane-chart">
           <div class="chart-head"><span class="label">Last 24 hours</span><span id="chart-range"></span></div>
-          <div id="bars"></div>
+          <div id="bars" role="img" aria-label="Temperature over the last 24 hours"></div>
         </div>
       </section>
 
       <section id="tiles">
-        <div class="tile"><div class="label">Wind</div><div class="big"><span id="wind"></span><span id="arrow">➤</span></div><div class="sub" id="wind-sub"></div></div>
+        <div class="tile"><div class="label">Wind</div><div class="big"><span id="wind"></span><span id="arrow" aria-hidden="true">➤</span></div><div class="sub" id="wind-sub"></div></div>
         <div class="tile"><div class="label">Rain today</div><div class="big" id="rain"></div><div class="sub" id="rain-sub"></div></div>
         <div class="tile"><div class="label">Pressure</div><div class="big" id="pressure"></div><div class="sub" id="pressure-sub"></div></div>
         <div class="tile"><div class="label">Humidity</div><div class="big" id="humidity"></div><div class="sub" id="humidity-sub"></div></div>
@@ -58,14 +58,14 @@
 
       <div id="forecast"></div>
       <div id="hint">Press OK for options</div>
-    </div>
+    </main>
 
-    <div id="menu" hidden>
+    <div id="menu" role="dialog" aria-modal="true" aria-labelledby="menu-title" hidden>
       <div class="box">
-        <h2>Tornyx</h2>
+        <h2 id="menu-title">Tornyx</h2>
         <div class="muted" id="menu-server"></div>
-        <h3>Right-hand panel</h3>
-        <div id="panel-choices"></div>
+        <h3 id="panel-title">Right-hand panel</h3>
+        <div id="panel-choices" role="group" aria-labelledby="panel-title"></div>
         <div id="menu-actions"></div>
       </div>
     </div>

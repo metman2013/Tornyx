@@ -219,6 +219,7 @@ function drawChart(points) {
   const span = Math.max(2, hi - lo);
   const deg = '°';
   $('chart-range').innerHTML = `<span class="hi">High ${Math.round(hi)}${deg}</span><span class="lo">Low ${Math.round(lo)}${deg}</span>`;
+  bars.setAttribute('aria-label', `Temperature over the last 24 hours: low ${Math.round(lo)}${deg}, high ${Math.round(hi)}${deg}, now ${Math.round(vals[vals.length - 1])}${deg}`);
   for (const p of points) {
     const b = document.createElement('div');
     b.style.height = p == null ? '0' : `${3 + ((p - lo) / span) * 97}%`;
@@ -314,7 +315,7 @@ function button(label, note, onClick, on = false) {
   const b = document.createElement('button');
   b.textContent = label;
   if (note) { const n = document.createElement('span'); n.className = 'note'; n.textContent = note; b.append(n); }
-  if (on) b.classList.add('on');
+  if (on) { b.classList.add('on'); b.setAttribute('aria-current', 'true'); }
   b.addEventListener('click', onClick);
   return b;
 }
