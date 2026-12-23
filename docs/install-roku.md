@@ -59,9 +59,10 @@ You can find the Roku's address later in **Settings → Network → About**.
 
 ## 3. Connect it to your server
 
-1. The first time, Tornyx asks for the server's address. Press **OK**, type
-   it with the on-screen keyboard (see the table above), and choose
-   **Connect**.
+1. The first time, press **OK** and choose **Enter my Tornyx server's
+   address**. Type it with the on-screen keyboard (see the table above) and
+   choose **Connect**. (**Show an example station** shows a live public
+   station instead, to try the app.)
 2. Tornyx checks the address and shows the dashboard. It remembers it, also
    after a restart.
 
@@ -69,7 +70,7 @@ You can find the Roku's address later in **Settings → Network → About**.
 
 Press **\*** (the options button) on the remote:
 
-- **Change the server address.**
+- **Change the server address**, or **Show the example station**.
 - **Change the right-hand panel:**
   - **Automatic** (the default): the webcam if the server has one set up,
     otherwise the radar, either one taking turns with the 24-hour chart.
@@ -81,6 +82,15 @@ Press **\*** (the options button) on the remote:
   instead.
 
 ## 4. Use it as the screensaver (optional)
+
+On recent Roku OS versions (for example Roku OS 16), an app installed in
+developer mode **isn't listed** as a screensaver: only apps from the Roku
+Channel Store are. Until Tornyx is in the store ([roku-store.md](roku-store.md)),
+leave the app open instead and turn off Roku's screensaver (**Change wait
+time → Disable screensaver**). Tornyx moves its layout a little every few
+minutes, so it's safe to leave on screen.
+
+Once Tornyx is installed from the Channel Store:
 
 1. On the Roku: **Settings → Theme → Screensaver** (on some models
    **Screensavers**).

@@ -25,12 +25,30 @@ sub init()
     tick()
     m.ui.clockTimer.control = "start"
     m.ui.shiftTimer.control = "start"
+    m.launched = false
     m.server = readServer()
     if m.server = "" then showSetup() else startDashboard()
 end sub
 
+' The public example station: shown by "Show an example station" on the setup
+' screen, and by the screensaver when this Roku hasn't been connected yet.
+function exampleServer() as String
+    return "https://tornyx.kd2yfy.net"
+end function
+
 sub onMode()
-    if m.top.screensaver and m.server = "" then showSetup()
+    if m.top.screensaver and m.server = "" then
+        m.server = exampleServer()
+        m.ui.setup.visible = false
+        startDashboard()
+    end if
+end sub
+
+' Roku certification: tell the Roku when the first screen is ready to use.
+sub launchComplete()
+    if m.launched or m.top.screensaver then return
+    m.launched = true
+    m.top.signalBeacon("AppLaunchComplete")
 end sub
 
 ' ------------------------------------------------------------------ settings
@@ -85,10 +103,31 @@ sub showSetup(message = "" as String)
         m.ui.setupHint.text = ""
         return
     end if
-    body = "Enter the address of your Tornyx server: the desktop app, Docker or a Linux server at home, such as http://192.168.1.20:8082, or your Tornyx site on the internet."
+    body = "Tornyx shows the weather from your own weather station, through your Tornyx server: the desktop app, Docker or a Linux server at home (such as http://192.168.1.20:8082), or your Tornyx site on the internet. No server yet? You can look at an example station."
     if message <> "" then body = message + Chr(10) + Chr(10) + body
     m.ui.setupBody.text = body
-    m.ui.setupHint.text = "Press OK to type the address"
+    m.ui.setupHint.text = "Press OK to begin"
+    launchComplete()
+end sub
+
+sub showStart()
+    d = CreateObject("roSGNode", "StandardMessageDialog")
+    d.title = "Tornyx Weather"
+    d.message = ["Connect your own Tornyx server, or look at a live example station first. You can change this later with the * button."]
+    d.buttons = ["Enter my Tornyx server's address", "Show an example station", "Cancel"]
+    d.observeField("buttonSelected", "onStartButton")
+    m.top.dialog = d
+end sub
+
+sub onStartButton()
+    choice = m.top.dialog.buttonSelected
+    m.top.dialog.close = true
+    m.top.setFocus(true)
+    if choice = 0 then
+        askServer()
+    else if choice = 1 then
+        testServer(exampleServer())
+    end if
 end sub
 
 ' The * menu: the server address and what the right-hand panel shows.
@@ -113,7 +152,7 @@ sub showMenu()
     d = CreateObject("roSGNode", "StandardMessageDialog")
     d.title = "Tornyx settings"
     d.message = ["Server: " + m.server, "Right-hand panel: " + panelName(m.panelMode)]
-    d.buttons = ["Change the server address", "Change the right-hand panel", "Done"]
+    d.buttons = ["Change the server address", "Change the right-hand panel", "Show the example station", "Done"]
     d.observeField("buttonSelected", "onMenuButton")
     m.top.dialog = d
 end sub
@@ -124,6 +163,10 @@ sub onMenuButton()
         askServer()
     else if choice = 1 then
         askPanel()
+    else if choice = 2 then
+        m.top.dialog.close = true
+        m.top.setFocus(true)
+        testServer(exampleServer())
     else
         m.top.dialog.close = true
         m.top.setFocus(true)
@@ -185,6 +228,11 @@ sub onDialogButton()
         showSetup("Please type an address.")
         return
     end if
+    testServer(url)
+end sub
+
+sub testServer(url as String)
+    if not m.ui.setup.visible then showSetup()
     m.ui.setupBody.text = "Connecting to " + url + " …"
     m.ui.setupHint.text = ""
     t = CreateObject("roSGNode", "Fetcher")
@@ -238,6 +286,7 @@ sub onPoll()
         show(r.json)
     else
         m.failures = m.failures + 1
+        launchComplete()
         if m.data = invalid then
             m.ui.status.text = "Can't reach " + m.server + " (" + r.error + "). Retrying… Press * to change the address."
         else
@@ -257,6 +306,7 @@ end function
 sub show(d as Object)
     first = (m.data = invalid)
     m.data = d
+    launchComplete()
     m.ui.station.text = txt(d.station)
     if not d.ok then
         m.ui.status.text = "Waiting for the first reading from your station…"
@@ -319,8 +369,17 @@ sub show(d as Object)
     m.ui.humiditySub.text = "Dew point " + txt(d.dew)
     if d.day = true or d.indoor = invalid then
         m.ui.lastTitle.text = "UV · SUN"
-        m.ui.last.text = "UV " + txt(d.uv)
-        m.ui.lastSub.text = "Solar " + txt(d.solar)
+        ' "5 Moderate": the number in the big line, the level beside the solar
+        ' reading, so "Very high" and "Moderate" fit the tile.
+        uv = txt(d.uv)
+        level = ""
+        cut = Instr(1, uv, " ")
+        if cut > 0 then
+            level = Mid(uv, cut + 1)
+            uv = Left(uv, cut - 1)
+        end if
+        m.ui.last.text = "UV " + uv
+        if level <> "" then m.ui.lastSub.text = level + " · " + txt(d.solar) else m.ui.lastSub.text = "Solar " + txt(d.solar)
     else
         m.ui.lastTitle.text = "INDOOR"
         m.ui.last.text = txt(d.indoor)
@@ -593,7 +652,7 @@ function onKeyEvent(key as String, press as Boolean) as Boolean
         return true
     end if
     if key = "OK" and m.ui.setup.visible then
-        askServer()
+        showStart()
         return true
     end if
     return false
