@@ -1,6 +1,6 @@
 // Tornyx for Android, "my Tornyx server or website" mode: the data comes from
 // a Tornyx server (e.g. http://192.168.1.20:8082) or a Tornyx website (e.g.
-// https://tornyx.kd2yfy.net). The app fetches it itself, so the server's
+// https://weather.example.com). The app fetches it itself, so the server's
 // CORS_ORIGIN setting doesn't matter.
 //
 // A website published with GitHub Pages names its live server in env.js

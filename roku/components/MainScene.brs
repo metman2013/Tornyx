@@ -30,10 +30,11 @@ sub init()
     if m.server = "" then showSetup() else startDashboard()
 end sub
 
-' The public example station: shown by "Show an example station" on the setup
-' screen, and by the screensaver when this Roku hasn't been connected yet.
+' The demo station on tornyx.org (Tornyx's built-in demo data, refreshed every
+' 15 minutes): shown by "Try the demo station" on the setup screen, and by the
+' screensaver when this Roku hasn't been connected yet.
 function exampleServer() as String
-    return "https://tornyx.kd2yfy.net"
+    return "https://tornyx.org/demo"
 end function
 
 sub onMode()
@@ -103,7 +104,7 @@ sub showSetup(message = "" as String)
         m.ui.setupHint.text = ""
         return
     end if
-    body = "Tornyx shows the weather from your own weather station, through your Tornyx server: the desktop app, Docker or a Linux server at home (such as http://192.168.1.20:8082), or your Tornyx site on the internet. No server yet? You can look at an example station."
+    body = "Tornyx shows the weather from your own weather station, through your Tornyx server: the desktop app, Docker or a Linux server at home (such as http://192.168.1.20:8082), or your Tornyx site on the internet. No server yet? You can try the demo station."
     if message <> "" then body = message + Chr(10) + Chr(10) + body
     m.ui.setupBody.text = body
     m.ui.setupHint.text = "Press OK to begin"
@@ -113,8 +114,8 @@ end sub
 sub showStart()
     d = CreateObject("roSGNode", "StandardMessageDialog")
     d.title = "Tornyx Weather"
-    d.message = ["Connect your own Tornyx server, or look at a live example station first. You can change this later with the * button."]
-    d.buttons = ["Enter my Tornyx server's address", "Show an example station", "Cancel"]
+    d.message = ["Connect your own Tornyx server, or try the demo station first. You can change this later with the * button."]
+    d.buttons = ["Enter my Tornyx server's address", "Try the demo station", "Cancel"]
     d.observeField("buttonSelected", "onStartButton")
     m.top.dialog = d
 end sub
@@ -152,7 +153,7 @@ sub showMenu()
     d = CreateObject("roSGNode", "StandardMessageDialog")
     d.title = "Tornyx settings"
     d.message = ["Server: " + m.server, "Right-hand panel: " + panelName(m.panelMode)]
-    d.buttons = ["Change the server address", "Change the right-hand panel", "Show the example station", "Done"]
+    d.buttons = ["Change the server address", "Change the right-hand panel", "Show the demo station", "Done"]
     d.observeField("buttonSelected", "onMenuButton")
     m.top.dialog = d
 end sub

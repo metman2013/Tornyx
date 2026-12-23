@@ -1,6 +1,6 @@
 // Which web pages may read this server's API from another site (CORS_ORIGIN):
 // "*" for any, one address, or several separated by commas, e.g.
-// "https://tornyx.kd2yfy.net,https://vortex.kd2yfy.net" while moving a site
+// "https://weather.example.com,https://old-weather.example.com" while moving a site
 // to a new address. With several, the answer names the asking page's address
 // when it's on the list (and says it varies by Origin for caches).
 

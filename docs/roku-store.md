@@ -89,7 +89,7 @@ On **developer.roku.com**, open the dashboard and add a new **public** channel
 >
 > Works with Ambient Weather, Ecowitt, Davis WeatherLink, Tempest, Weather
 > Underground and more, through Tornyx (free and open source, tornyx.org). No
-> station yet? Look at the live example station.
+> station yet? Try the demo station.
 
 ### Artwork
 
@@ -112,11 +112,11 @@ Roku's testers don't have a weather station, so tell them how to see the app
 working. Paste this into the test or certification notes:
 
 > Tornyx shows data from the user's own weather station server. To test without
-> one: launch the app, press OK, and choose "Show an example station". It shows
-> a live public station. Press * at any time for settings (server address,
+> one: launch the app, press OK, and choose "Try the demo station". It shows
+> a demo station with sample data that updates through the day. Press * at any time for settings (server address,
 > right-hand panel). The app is also a screensaver: Settings → Theme →
 > Screensavers → Tornyx Weather. Before the app is set up, the screensaver shows
-> the same example station.
+> the same demo station.
 
 ## 5. Submit
 

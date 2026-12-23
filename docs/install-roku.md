@@ -61,8 +61,8 @@ You can find the Roku's address later in **Settings → Network → About**.
 
 1. The first time, press **OK** and choose **Enter my Tornyx server's
    address**. Type it with the on-screen keyboard (see the table above) and
-   choose **Connect**. (**Show an example station** shows a live public
-   station instead, to try the app.)
+   choose **Connect**. (**Try the demo station** shows sample weather
+   instead, to try the app.)
 2. Tornyx checks the address and shows the dashboard. It remembers it, also
    after a restart.
 
@@ -70,7 +70,7 @@ You can find the Roku's address later in **Settings → Network → About**.
 
 Press **\*** (the options button) on the remote:
 
-- **Change the server address**, or **Show the example station**.
+- **Change the server address**, or **Show the demo station**.
 - **Change the right-hand panel:**
   - **Automatic** (the default): the webcam if the server has one set up,
     otherwise the radar, either one taking turns with the 24-hour chart.
