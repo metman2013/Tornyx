@@ -90,14 +90,15 @@ leave the app open instead and turn off Roku's screensaver (**Change wait
 time → Disable screensaver**). Tornyx moves its layout a little every few
 minutes, so it's safe to leave on screen.
 
-Once Tornyx is installed from the Channel Store:
+The screensaver is a separate download, **Tornyx Weather Screensaver**
+(`Tornyx-X.Y.Z-roku-screensaver.zip`), because Roku doesn't allow one channel
+to be both. Once it's installed from the Channel Store:
 
 1. On the Roku: **Settings → Theme → Screensaver** (on some models
    **Screensavers**).
 2. Choose **Tornyx Weather**. **Change wait time** sets how soon it starts.
-
-The screensaver uses the address you entered in the app, so open the app once
-first.
+3. To show your own station, open **Custom settings** there and enter your
+   server's address. Until then it shows the demo station.
 
 **To change it or turn it off:** go back to **Settings → Theme → Screensaver**
 and pick another one, such as one of Roku's own. Some models also list

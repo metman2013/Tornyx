@@ -18,3 +18,14 @@ zipfile="$(cd "$out" && pwd)/Tornyx-${version}-roku.zip"
 rm -f "$zipfile"
 (cd "$stage" && zip -qr -X "$zipfile" manifest source components images fonts)
 echo "$zipfile"
+
+# The screensaver: the same app with the screensaver entry points and title
+# (Roku's store doesn't allow one package to be both an app and a screensaver).
+cp "$root/roku/screensaver/main.brs" "$stage/source/main.brs"
+grep -v '^title=' "$stage/manifest" > "$stage/manifest.tmp"
+cat "$root/roku/screensaver/manifest" "$stage/manifest.tmp" > "$stage/manifest"
+rm -f "$stage/manifest.tmp"
+ssfile="$(cd "$out" && pwd)/Tornyx-${version}-roku-screensaver.zip"
+rm -f "$ssfile"
+(cd "$stage" && zip -qr -X "$ssfile" manifest source components images fonts)
+echo "$ssfile"

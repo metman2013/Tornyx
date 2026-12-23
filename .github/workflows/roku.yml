@@ -42,6 +42,11 @@ jobs:
       - name: Package
         run: scripts/build-roku.sh "${{ steps.cfg.outputs.version }}" out
 
+      - name: Check the screensaver package
+        run: |
+          mkdir "$RUNNER_TEMP/ss" && unzip -q out/*-roku-screensaver.zip -d "$RUNNER_TEMP/ss"
+          npx --yes brighterscript@0.73 --rootDir "$RUNNER_TEMP/ss" --stagingDir "$RUNNER_TEMP/ss-check" --createPackage false
+
       - uses: actions/upload-artifact@v4
         with:
           name: tornyx-Roku

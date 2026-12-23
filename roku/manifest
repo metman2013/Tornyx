@@ -1,5 +1,4 @@
 title=Tornyx Weather
-subtitle=Your weather station, live
 major_version=1
 minor_version=7
 build_version=1
@@ -10,5 +9,4 @@ splash_screen_fhd=pkg:/images/splash_fhd.jpg
 splash_color=#081326
 splash_min_time=800
 ui_resolutions=fhd
-screensaver_title=Tornyx Weather
-screensaver_private=0
+rsg_version=1.3

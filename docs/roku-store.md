@@ -1,9 +1,12 @@
 # Publishing Tornyx on the Roku Channel Store
 
-These are the steps to put the Roku app in the Roku Channel Store, so anyone can
-install it from the Roku and choose it as their **screensaver**. A sideloaded
-(developer-mode) app can't be picked as a screensaver on recent Roku OS
-versions; the store version can.
+These are the steps to put Tornyx in the Roku Channel Store. Roku doesn't allow
+one channel to be both an app and a screensaver, so Tornyx is **two store
+listings**, built from the same code and signed with the same key:
+
+- **Tornyx Weather**, the app: `Tornyx-X.Y.Z-roku.zip`. Do this one first.
+- **Tornyx Weather Screensaver**: `Tornyx-X.Y.Z-roku-screensaver.zip`. Same
+  steps, once the app is in; see [The screensaver](#the-screensaver) below.
 
 You'll need:
 
@@ -64,7 +67,7 @@ On **developer.roku.com**, open the dashboard and add a new **public** channel
 |---|---|
 | Name | Tornyx Weather |
 | Category | Weather (under News & Weather) |
-| Short description | Your own weather station, live on your TV, and as a screensaver. |
+| Short description | Your own weather station, live on your TV. |
 | Language | English |
 | Classification | General audience. No ads, no in-app purchases, no video or audio. |
 | Privacy policy | https://tornyx.org/privacy.html |
@@ -83,9 +86,6 @@ On **developer.roku.com**, open the dashboard and add a new **public** channel
 > rain, snow, fog and lightning appear when they're happening. A panel shows your
 > webcam, the live radar map, or the last 24 hours of temperature. National
 > Weather Service alerts appear as a banner (US).
->
-> Choose Tornyx Weather as your Roku screensaver, and your TV shows your weather
-> whenever it sits idle.
 >
 > Works with Ambient Weather, Ecowitt, Davis WeatherLink, Tempest, Weather
 > Underground and more, through Tornyx (free and open source, tornyx.org). No
@@ -114,9 +114,7 @@ working. Paste this into the test or certification notes:
 > Tornyx shows data from the user's own weather station server. To test without
 > one: launch the app, press OK, and choose "Try the demo station". It shows
 > a demo station with sample data that updates through the day. Press * at any time for settings (server address,
-> right-hand panel). The app is also a screensaver: Settings → Theme →
-> Screensavers → Tornyx Weather. Before the app is set up, the screensaver shows
-> the same demo station.
+> right-hand panel).
 
 ## 5. Submit
 
@@ -131,10 +129,38 @@ over and we'll fix it.
    turn developer mode off.
 3. Open the store app and enter your server address again. The store copy
    doesn't share settings with the developer copy.
-4. **Settings → Theme → Screensavers**: Tornyx Weather now appears there.
+
 
 ## Updating later
 
 For each new release: package the new `.zip` with the same key (step 3), upload
 the new `.pkg` to the channel in the dashboard, and submit it. Updates go
 through Roku's review too. Once approved, Rokus update the app by themselves.
+
+## The screensaver
+
+Once the app is approved, publish the screensaver the same way, as a second
+public channel:
+
+1. Install `Tornyx-X.Y.Z-roku-screensaver.zip` on the Roku in developer mode
+   and package it (step 3) with the **same** `genkey` password. Name it
+   `Tornyx Weather Screensaver`.
+2. In the dashboard, add another public channel, **Tornyx Weather
+   Screensaver**, in the **Screensavers** category. Use the same privacy,
+   terms and support links and the same poster art. Upload its `.pkg`.
+3. Store text:
+   - Short description: *Your own weather station as your Roku screensaver.*
+   - Long description: *Show your home weather station whenever your TV sits
+     idle: the temperature, wind, rain, pressure and the day's high and low over
+     a sky that moves with the weather outside. Choose your Tornyx server in the
+     screensaver's settings, or watch the demo station.*
+4. Reviewer notes:
+
+   > Select it in Settings → Theme → Screensavers → Tornyx Weather. With no
+   > server set, it shows a demo station with sample data. Custom settings opens
+   > the setup, where "Try the demo station" or a Tornyx server address can be
+   > chosen; Back closes it.
+
+To use it once it's approved: **Settings → Theme → Screensavers → Tornyx
+Weather**. To point it at your own server, open **Custom settings** there and
+enter your server's address.
