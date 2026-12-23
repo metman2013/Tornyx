@@ -20,9 +20,10 @@
       <button type="button" id="logout" class="secondary small" hidden>Sign out</button>
     </div>
   </header>
+  <main>
 
-  <div id="error" class="note error" hidden></div>
-  <div id="notice" class="note" hidden></div>
+  <div id="error" class="note error" role="alert" hidden></div>
+  <div id="notice" class="note" role="status" hidden></div>
 
   <!-- Sign in (only when a password is set) -->
   <form id="login" class="narrow" hidden>
@@ -218,6 +219,7 @@
     </section>
   </div>
 
+  </main>
   <script src="settings-providers.js"></script>
   <script src="admin.js"></script>
   <script type="module" src="import.js"></script>

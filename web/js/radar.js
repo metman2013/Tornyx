@@ -65,8 +65,11 @@ export class Radar {
     this.labels = L.tileLayer(light ? BASE.lightLabels : BASE.darkLabels, { ...BASE_OPTS, pane: 'labels' }).addTo(this.map);
 
     if (isFinite(lat)) {
-      L.marker(center, { icon: L.divIcon({ className: '', html: '<div class="station-pin"></div>', iconSize: [14, 14] }), interactive: false }).addTo(this.map);
+      L.marker(center, { icon: L.divIcon({ className: '', html: '<div class="station-pin"></div>', iconSize: [14, 14] }), interactive: false, keyboard: false, alt: 'Station location' }).addTo(this.map);
     }
+    // Named for screen readers; the radar time label says when the frame is from.
+    this.el.setAttribute('role', 'region');
+    this.el.setAttribute('aria-label', 'Animated weather radar map around the station');
     if (provider === 'nexrad' && this.creditEl) {
       this.creditEl.textContent = 'NOAA NEXRAD via IEM';
       this.creditEl.href = 'https://mesonet.agron.iastate.edu/';
@@ -75,6 +78,8 @@ export class Radar {
     this.playBtn.addEventListener('click', () => this.toggle());
     this.expandBtn.addEventListener('click', () => {
       const expanded = this.card.classList.toggle('expanded');
+      this.expandBtn.setAttribute('aria-expanded', String(expanded));
+      this.expandBtn.setAttribute('aria-label', expanded ? 'Shrink radar' : 'Expand radar');
       document.body.classList.toggle('radar-open', expanded);
       this.map.scrollWheelZoom[expanded ? 'enable' : 'disable']();
       if (L.Browser.mobile) this.map.dragging[expanded ? 'enable' : 'disable']();
@@ -128,10 +133,14 @@ export class Radar {
   toggle() {
     this.playing = !this.playing;
     this.playIcon.setAttribute('d', this.playing ? 'M7 5h4v14H7zM13 5h4v14h-4z' : 'M8 5v14l11-7z');
+    this.playBtn.setAttribute('aria-label', this.playing ? 'Pause radar' : 'Play radar');
   }
 
   loop() {
-    this.playIcon.setAttribute('d', 'M7 5h4v14H7zM13 5h4v14h-4z');
+    // With "reduce motion" turned on, the radar starts paused on the newest frame; Play starts it.
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) this.playing = false;
+    this.playIcon.setAttribute('d', this.playing ? 'M7 5h4v14H7zM13 5h4v14h-4z' : 'M8 5v14l11-7z');
+    this.playBtn.setAttribute('aria-label', this.playing ? 'Pause radar' : 'Play radar');
     const tick = () => {
       if (this.playing && this.layers.length) {
         this.idx = (this.idx + 1) % this.layers.length;

@@ -20,9 +20,10 @@
 <body>
   <div class="sky" aria-hidden="true">
     <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
-    <canvas id="scene"></canvas>
+    <canvas id="scene" aria-hidden="true"></canvas>
   </div>
 
+  <a class="skip" href="#views">Skip to the weather</a>
   <header class="topbar">
     <div class="brand">
       <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><use href="#i-logo"/></svg>
@@ -43,17 +44,19 @@
       <button id="btn-bg" class="pill" title="Background: weather scene, temperature colours or plain">Weather</button>
       <button id="btn-units" class="pill" title="Switch units">°F</button>
       <button id="btn-full" class="icon-btn" title="Full screen" aria-label="Full screen">
-        <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
       </button>
     </div>
   </header>
 
-  <p id="station-forecast" class="forecast-line" hidden title="Estimated from this station's pressure trend, wind and humidity for the next 12 hours or so. Not an official forecast.">
-    <span class="fc-label">Forecast:</span> <span id="forecast-text"></span>
-  </p>
+  <section class="forecast-wrap" aria-label="Station forecast">
+    <p id="station-forecast" class="forecast-line" hidden title="Estimated from this station's pressure trend, wind and humidity for the next 12 hours or so. Not an official forecast.">
+      <span class="fc-label">Forecast:</span> <span id="forecast-text"></span>
+    </p>
+  </section>
 
   <nav class="views" id="views" aria-label="Views">
-    <a href="#" class="tab active" data-view="now">Now</a>
+    <a href="#" class="tab active" data-view="now" aria-current="page">Now</a>
     <a href="#today" class="tab" data-view="today">Today</a>
     <a href="#yesterday" class="tab" data-view="yesterday">Yesterday</a>
     <a href="#month" class="tab" data-view="month">Month</a>
@@ -62,7 +65,7 @@
     <a href="#trends" class="tab" data-view="trends">Trends</a>
   </nav>
 
-  <div id="alerts" class="alerts" hidden></div>
+  <div id="alerts" class="alerts" role="region" aria-label="Weather alerts" aria-live="polite" hidden></div>
 
   <main class="grid" id="view-now">
     <!-- Hero: temperature -->
@@ -79,7 +82,7 @@
           </div>
         </div>
       </div>
-      <canvas class="spark" id="spark-temp" height="60"></canvas>
+      <canvas class="spark" id="spark-temp" height="60" role="img" aria-label="Temperature over the last day"></canvas>
       <div class="hero-foot">
         <div><span class="muted">Dew point</span><b id="dew">--</b></div>
         <div><span class="muted">Humidity</span><b id="hum-mini">--</b></div>
@@ -128,11 +131,11 @@
       <div id="radar-map"></div>
       <div class="radar-controls">
         <button id="radar-play" class="icon-btn" aria-label="Play or pause radar">
-          <svg viewBox="0 0 24 24"><path id="radar-play-icon" d="M8 5v14l11-7z"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path id="radar-play-icon" d="M8 5v14l11-7z"/></svg>
         </button>
         <div class="radar-progress"><div id="radar-bar"></div></div>
         <button id="radar-expand" class="icon-btn" aria-label="Expand radar">
-          <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
         </button>
       </div>
     </section>
@@ -141,7 +144,7 @@
     <section class="tiles">
       <div class="card tile" id="tile-humidity">
         <div class="label">Humidity</div>
-        <div class="ring-gauge"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" class="track"/><circle id="hum-arc" cx="50" cy="50" r="42" class="arc"/></svg>
+        <div class="ring-gauge"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" class="track"/><circle id="hum-arc" cx="50" cy="50" r="42" class="arc"/></svg>
           <div class="ring-val"><span id="humidity">--</span><small>%</small></div></div>
         <div class="sub muted" id="comfort">—</div>
       </div>
@@ -150,7 +153,7 @@
         <div class="label">Pressure</div>
         <div class="value"><span id="pressure">--</span> <small id="pressure-unit">inHg</small></div>
         <div class="sub"><span id="pressure-trend-icon" class="trend">→</span> <span id="pressure-trend">--</span></div>
-        <canvas class="mini" id="spark-pressure" height="36"></canvas>
+        <canvas class="mini" id="spark-pressure" height="36" role="img" aria-label="Pressure over the last day"></canvas>
       </div>
 
       <div class="card tile" id="tile-rain">
@@ -249,16 +252,16 @@
     <section class="card charts" id="card-charts">
       <div class="chart-head">
         <div class="label">Last 24 hours</div>
-        <div class="tabs" role="tablist">
-          <button class="tab active" data-chart="temp">Temperature</button>
-          <button class="tab" data-chart="wind">Wind</button>
-          <button class="tab" data-chart="pressure">Pressure</button>
-          <button class="tab" data-chart="rain">Rain</button>
-          <button class="tab" data-chart="solar">Solar</button>
+        <div class="tabs" role="group" aria-label="Chart">
+          <button class="tab active" data-chart="temp" aria-pressed="true">Temperature</button>
+          <button class="tab" data-chart="wind" aria-pressed="false">Wind</button>
+          <button class="tab" data-chart="pressure" aria-pressed="false">Pressure</button>
+          <button class="tab" data-chart="rain" aria-pressed="false">Rain</button>
+          <button class="tab" data-chart="solar" aria-pressed="false">Solar</button>
         </div>
       </div>
       <div class="chart-box">
-        <canvas id="chart"></canvas>
+        <canvas id="chart" role="img" aria-label="Last 24 hours chart"></canvas>
         <div id="chart-tip" class="chart-tip" hidden></div>
       </div>
       <div id="chart-legend" class="legend"></div>
@@ -295,7 +298,7 @@
   </main>
 
   <footer class="foot muted">
-    <span>Powered by <a href="https://github.com/metman2013/Tornyx">Tornyx</a> · <a href="https://tornyx.org/privacy.html#websites">Privacy</a> (no cookies, no tracking)</span>
+    <span>Powered by <a href="https://github.com/metman2013/Tornyx">Tornyx</a> · <a href="https://tornyx.org/privacy.html#websites">Privacy</a> (no cookies, no tracking) · <a href="https://tornyx.org/accessibility.html">Accessibility</a></span>
     <span id="foot-links"></span>
     <span id="sky-credit" hidden>Sky data <a href="https://open-meteo.com/">Open-Meteo</a></span>
     <span>Radar <a id="radar-credit" href="https://www.rainviewer.com/">RainViewer</a> · Map © <a href="https://www.esri.com/">Esri</a>, <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors</span>

@@ -154,6 +154,7 @@ function setBackground(mode) {
   document.body.classList.remove(...BG_MODES.map((m) => `bg-${m}`));
   document.body.classList.add(`bg-${state.bg}`);
   set('btn-bg', BG_LABEL[state.bg]);
+  $('btn-bg').setAttribute('aria-label', `Background: ${BG_LABEL[state.bg]}. Change background`);
   if (state.bg !== 'weather' && state.scene) {
     state.scene.stop();
     const sky = document.querySelector('.sky');
@@ -398,7 +399,7 @@ function showView({ view: v, arg }) {
   $('view-day').hidden = !DAY_VIEWS.includes(v);
   $('view-rec').hidden = !REC_VIEWS.includes(v);
   const tab = v === 'noaa' ? (/^\d{4}$/.test(arg || '') ? 'year' : 'month') : v; // a NOAA report belongs to its month or year
-  document.querySelectorAll('#views .tab').forEach((a) => a.classList.toggle('active', a.dataset.view === tab));
+  document.querySelectorAll('#views .tab').forEach((a) => { a.classList.toggle('active', a.dataset.view === tab); if (a.dataset.view === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   document.querySelector('#views .tab.active')?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
   if (v === 'now') {
     state.radar?.map?.invalidateSize(); // the map was sized while hidden
@@ -522,6 +523,9 @@ function renderHistory() {
   const f = state.fmt;
   sparkline($('spark-temp'), h.map((r) => f.temp(r.tempf)));
   sparkline($('spark-pressure'), h.map((r) => f.pressure(r.baromrelin)), { fill: false });
+  const range = (vals, fmt) => { const v = vals.filter(Number.isFinite); return v.length ? `low ${fmt(Math.min(...v))}, high ${fmt(Math.max(...v))}` : 'no data'; };
+  $('spark-temp').setAttribute('aria-label', `Temperature over the last day: ${range(h.map((r) => f.temp(r.tempf)), (v) => `${v.toFixed(1)}${f.u.temp}`)}`);
+  $('spark-pressure').setAttribute('aria-label', `Pressure over the last day: ${range(h.map((r) => f.pressure(r.baromrelin)), (v) => `${v.toFixed(f.system === 'metric' ? 1 : 2)} ${f.u.pressure}`)}`);
   renderChart();
 }
 
@@ -556,6 +560,13 @@ function renderChart() {
   };
   const series = defs[state.chart];
   state.timeChart.set({ times, series });
+  // A text version of the chart for screen readers (WCAG 1.1.1).
+  $('chart').setAttribute('aria-label', `Last 24 hours, ${series.map((sr) => {
+    const v = sr.values.filter(Number.isFinite);
+    if (!v.length) return `${sr.label}: no data`;
+    const t = sr.tipFmt || sr.fmt;
+    return `${sr.label}: low ${t(Math.min(...v))}, high ${t(Math.max(...v))}, latest ${t(v[v.length - 1])}`;
+  }).join('; ')}`);
   $('chart-legend').innerHTML = series.map((s) => `<span><i style="background:${s.color}"></i>${s.label}</span>`).join('');
 }
 
@@ -605,6 +616,7 @@ function setUnits(system) {
   state.fmt = makeFormatter(system);
   localStorage.setItem('vortex-units', system);
   set('btn-units', system === 'metric' ? '°C' : '°F');
+  $('btn-units').setAttribute('aria-label', `Units: ${system === 'metric' ? 'metric, °C' : 'US, °F'}. Switch units`);
   renderCurrent();
   renderHistory();
   renderDay();
@@ -662,7 +674,7 @@ async function boot() {
 
   state.timeChart = new TimeChart($('chart'), $('chart-tip'), { timeZone: state.tz });
   document.querySelectorAll('.tab[data-chart]').forEach((b) => b.addEventListener('click', () => {
-    document.querySelectorAll('.tab[data-chart]').forEach((x) => x.classList.toggle('active', x === b));
+    document.querySelectorAll('.tab[data-chart]').forEach((x) => { x.classList.toggle('active', x === b); x.setAttribute('aria-pressed', String(x === b)); });
     state.chart = b.dataset.chart;
     renderChart();
   }));
@@ -673,6 +685,7 @@ async function boot() {
   const units = qs.get('units') || localStorage.getItem('vortex-units') || c.units || 'imperial';
   state.fmt = makeFormatter(units);
   set('btn-units', units === 'metric' ? '°C' : '°F');
+  $('btn-units').setAttribute('aria-label', `Units: ${units === 'metric' ? 'metric, °C' : 'US, °F'}. Switch units`);
   $('btn-units').addEventListener('click', () => setUnits(state.fmt.system === 'metric' ? 'imperial' : 'metric'));
   if (env.settingsUrl) {
     // App builds: a settings button in place of full screen (the app is already full screen).

@@ -19,3 +19,6 @@ label.button input[type=file] { display: none; }
   .grid2 { grid-template-columns: 1fr; }
   footer { flex-wrap: wrap; }
 }
+
+/* A clear focus ring for keyboard users (WCAG 2.4.7) */
+:focus-visible { outline: 3px solid #67e8f9; outline-offset: 2px; }
