@@ -56,7 +56,7 @@ services:
       org.opencontainers.image.source: https://github.com/metman2013/Tornyx
 
   # Makes an outgoing connection to Cloudflare; Cloudflare sends requests for
-  # your public hostname (e.g. tornyx-api.kd2yfy.net) down it to http://tornyx:8080.
+  # your public hostname (e.g. weather-api.example.com) down it to http://tornyx:8080.
   cloudflared:
     image: cloudflare/cloudflared:latest
     container_name: tornyx-tunnel

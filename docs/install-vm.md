@@ -92,7 +92,7 @@ says where each brand's keys come from. Example for Ambient Weather:
 DATA_SOURCE=ambient
 AMBIENT_API_KEY=your-api-key
 AMBIENT_APPLICATION_KEY=your-application-key
-STATION_NAME=KD2YFY Weather
+STATION_NAME=Backyard Weather
 UNITS=imperial
 ```
 

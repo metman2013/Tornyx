@@ -29,7 +29,7 @@ into the app, and it can get your station's data three ways:
 - **On this phone:** enter your station's keys and the phone fetches the data
   straight from your station's cloud service. No server or website needed.
 - **From your Tornyx server or website:** enter its address, such as
-  `https://tornyx.kd2yfy.net` or `http://192.168.1.20:8080`. No keys on the
+  `https://weather.example.com` or `http://192.168.1.20:8080`. No keys on the
   phone.
 - **No station:** just the weather where you are (below).
 
@@ -51,7 +51,7 @@ The first time you open Tornyx it shows **Tornyx settings**:
 
 1. **Get my station's data:** *On this phone* (steps 2–3), *From my Tornyx
    server or website* (enter its address; skip to step 5), or *No station*.
-   - A website address, like `https://tornyx.kd2yfy.net`, works anywhere. It
+   - A website address, like `https://weather.example.com`, works anywhere. It
      shows the live data from your home server, or the site's last saved
      report (marked **Live data offline**) while that's down.
    - A home server address, like `http://192.168.1.20:8080`, works only on

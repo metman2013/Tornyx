@@ -85,7 +85,7 @@ The dashboard opens with **demo data**, and the **Settings** window opens next t
 
 **Already have Tornyx running elsewhere?** Under **Dashboard → What this app
 shows**, choose **My Tornyx server or website** and enter its address:
-`https://tornyx.kd2yfy.net` (works anywhere; it falls back to the site's last
+`https://weather.example.com` (works anywhere; it falls back to the site's last
 saved report, marked *Live data offline*, while your home server is down) or
 `http://192.168.1.20:8080` (your Docker server, on your home network). Click
 **Save & restart**. The app then shows that dashboard, with the tray, kiosk

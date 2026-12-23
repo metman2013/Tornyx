@@ -1,19 +1,19 @@
 # Live data for the website with a Cloudflare Tunnel
 
-**Goal:** the GitHub Pages site (`https://tornyx.kd2yfy.net`) shows **Live**
+**Goal:** the GitHub Pages site (`https://weather.example.com`) shows **Live**
 data, refreshed every 30 seconds, from a Tornyx server at home. Today it shows
 **Station report · N hours ago**, because GitHub only runs the snapshot job
 every several hours.
 
 **How:** Tornyx runs in Docker at home and polls Ambient Weather. A second
 container, `cloudflared`, opens an *outgoing* connection to Cloudflare.
-Cloudflare publishes `https://tornyx-api.kd2yfy.net/api/…` and passes those
+Cloudflare publishes `https://weather-api.example.com/api/…` and passes those
 requests down that connection. The website reads its data from there.
 
 ```
- phone / browser ──▶ tornyx.kd2yfy.net (GitHub Pages: the page itself)
+ phone / browser ──▶ weather.example.com (GitHub Pages: the page itself)
         │
-        └──────────▶ tornyx-api.kd2yfy.net/api/…  (Cloudflare)
+        └──────────▶ weather-api.example.com/api/…  (Cloudflare)
                               │  tunnel (outgoing from home)
                               ▼
                home Docker host: cloudflared ─▶ tornyx:8080 ─▶ Ambient Weather
@@ -36,20 +36,20 @@ on Cloudflare yet (Part 0).
 
 - your Cloudflare login;
 - access to the Docker host (Portainer, or SSH for `docker compose`);
-- your Ambient Weather **API key**, **application key** and the Warrensburg
+- your Ambient Weather **API key**, **application key** and the
   station's **MAC** (ambientweather.net → Account → API Keys / Devices);
 - your GitHub login (for repository settings).
 
 ---
 
-## Part 0: make sure `kd2yfy.net` is on Cloudflare
+## Part 0: make sure `example.com` is on Cloudflare
 
 A Cloudflare Tunnel can only publish names in a domain whose DNS Cloudflare runs.
 
 1. Sign in at <https://dash.cloudflare.com>.
-2. Is `kd2yfy.net` listed on the account home page with status **Active**?
+2. Is `example.com` listed on the account home page with status **Active**?
    - **Yes:** go to Part 1.
-   - **No:** click **Add a domain** (or *Add site*), enter `kd2yfy.net`, choose
+   - **No:** click **Add a domain** (or *Add site*), enter `example.com`, choose
      the **Free** plan, and continue:
      1. Cloudflare copies your existing DNS records. Check the list carefully
         against your current DNS provider, and add any that are missing,
@@ -58,7 +58,7 @@ A Cloudflare Tunnel can only publish names in a domain whose DNS Cloudflare runs
         `metman2013.github.io`). Set it to **DNS only** (grey cloud), not
         proxied. GitHub Pages needs it that way for its HTTPS certificate.
      3. Cloudflare shows two **nameservers**. At your domain registrar
-        (where you bought `kd2yfy.net`), replace the nameservers with those two.
+        (where you bought `example.com`), replace the nameservers with those two.
      4. Wait until Cloudflare emails you that the domain is **Active**. Usually
         this takes under an hour, but it can take up to 24 hours. The website
         keeps working meanwhile.
@@ -105,9 +105,9 @@ Settings it needs:
 | `TUNNEL_TOKEN` | the token from Part 1 |
 | `AMBIENT_API_KEY` | your Ambient API key |
 | `AMBIENT_APPLICATION_KEY` | your Ambient application key |
-| `AMBIENT_MAC_ADDRESS` | the Warrensburg station's MAC, e.g. `00:0E:C6:12:34:56` |
-| `CORS_ORIGIN` | `https://tornyx.kd2yfy.net` |
-| `STATION_NAME` | optional, e.g. `KD2YFY Weather` (blank = the name from Ambient) |
+| `AMBIENT_MAC_ADDRESS` | your station's MAC, e.g. `00:0E:C6:12:34:56` |
+| `CORS_ORIGIN` | `https://weather.example.com` |
+| `STATION_NAME` | optional, e.g. `Backyard Weather` (blank = the name from Ambient) |
 | `RADAR_PROVIDER` | optional; `nexrad` is the default here |
 
 **Before you deploy:**
@@ -115,7 +115,7 @@ Settings it needs:
 - **Make the image public (once).** The Docker image is published as a GitHub
   package, which starts out private, so the download fails with
   `unauthorized` or `denied`. Sign in to GitHub **as `metman2013`** (a
-  different account, such as KD2YFY, won't see the package), open
+  different account, such as a second GitHub user, won't see the package), open
   <https://github.com/users/metman2013/packages/container/tornyx/settings>
   (or the repository page → **Packages** in the right sidebar → `tornyx` →
   **Package settings**), and under **Danger Zone** click **Change
@@ -139,7 +139,7 @@ Settings it needs:
   history when it starts.
 - **`CORS_ORIGIN`:** if **Enforce HTTPS** isn't on for the website yet
   (Part 5), you can start with `*` and change it to
-  `https://tornyx.kd2yfy.net` afterwards (then redeploy the stack).
+  `https://weather.example.com` afterwards (then redeploy the stack).
 
 ### Option A: Portainer
 
@@ -155,8 +155,8 @@ Settings it needs:
    AMBIENT_API_KEY=...
    AMBIENT_APPLICATION_KEY=...
    AMBIENT_MAC_ADDRESS=00:0E:C6:12:34:56
-   CORS_ORIGIN=https://tornyx.kd2yfy.net
-   STATION_NAME=KD2YFY Weather
+   CORS_ORIGIN=https://weather.example.com
+   STATION_NAME=Backyard Weather
    ```
 
 4. **Deploy the stack.**
@@ -207,7 +207,7 @@ docker compose -f docker-compose.tunnel.yml up -d
   ```
 
 - **On your home network**, open `http://<docker-host>:8080` (or the port you
-  chose, e.g. `:8082`). It should show Warrensburg as **Live**.
+  chose, e.g. `:8082`). It should show your station as **Live**.
 - **In Cloudflare**, the page you left open in Part 1 now lists your connector
   as **Connected** under *Connectors*, and under Networking → Tunnels the
   `tornyx` tunnel shows **Healthy**.
@@ -217,7 +217,7 @@ private: see *Make the image public* above.
 
 Nothing is reachable from outside yet: that's the route in Part 3.
 
-## Part 3: publish only `/api/` at `tornyx-api.kd2yfy.net`
+## Part 3: publish only `/api/` at `weather-api.example.com`
 
 Back in Cloudflare, with the connector showing **Connected**:
 
@@ -235,7 +235,7 @@ Fill in the route:
 | Field | Value |
 | --- | --- |
 | Subdomain | `tornyx-api` |
-| Domain | `kd2yfy.net` |
+| Domain | `example.com` |
 | Path | `^/api/` |
 | Service type | `HTTP` |
 | URL | `tornyx:8080` |
@@ -249,7 +249,7 @@ Click **Save** (or *Complete setup*). Then check:
 
 - The tunnel's **Routes** count (on its Overview) is now **1**. If it still
   says 0, the route wasn't saved: add it again.
-- In the Cloudflare dashboard → `kd2yfy.net` → **DNS → Records**, there is a
+- In the Cloudflare dashboard → `example.com` → **DNS → Records**, there is a
   `tornyx-api` record (type *Tunnel*, or CNAME to `….cfargotunnel.com`),
   **Proxied** (orange cloud). Cloudflare creates it only when the route is
   saved. If it's missing a few minutes later, add it yourself: **Add record**
@@ -272,10 +272,10 @@ outside your home:
 
 | Open | Expect |
 | --- | --- |
-| `https://tornyx-api.kd2yfy.net/api/current.json` | JSON text starting `{"data":{"dateutc":…`, with today's readings |
-| `https://tornyx-api.kd2yfy.net/api/config.json` | JSON with your station name |
-| `https://tornyx-api.kd2yfy.net/` | **404**: the dashboard isn't published |
-| `https://tornyx-api.kd2yfy.net/healthz` | **404** |
+| `https://weather-api.example.com/api/current.json` | JSON text starting `{"data":{"dateutc":…`, with today's readings |
+| `https://weather-api.example.com/api/config.json` | JSON with your station name |
+| `https://weather-api.example.com/` | **404**: the dashboard isn't published |
+| `https://weather-api.example.com/healthz` | **404** |
 
 If `/api/current.json` also gives 404, the path rule doesn't match. Edit the
 route (Part 3) and change **Path** to `api/.*`, wait a minute and try again.
@@ -289,26 +289,26 @@ Whichever form works, check that `/` still gives 404.
 
    If it says *Unavailable for your site because your domain is not properly
    configured to support HTTPS*:
-   1. In Cloudflare → `kd2yfy.net` → **DNS → Records**, edit the `tornyx`
+   1. In Cloudflare → `example.com` → **DNS → Records**, edit the `tornyx`
       record (CNAME → `metman2013.github.io`) and set it to **DNS only**
       (grey cloud). GitHub can't get its certificate through Cloudflare's
       proxy. (Only `tornyx-api` stays orange.)
    2. Back in **Settings → Pages**, clear the **Custom domain** box, **Save**,
-      then type `tornyx.kd2yfy.net` again and **Save**. That makes GitHub
+      then type `weather.example.com` again and **Save**. That makes GitHub
       check again and request the certificate ("TLS certificate is being
       provisioned", up to about 15 minutes).
    3. Reload the Pages settings, then tick **Enforce HTTPS**.
 
    If you used `CORS_ORIGIN=*` in Part 2, change it now to
-   `https://tornyx.kd2yfy.net` and redeploy the stack.
+   `https://weather.example.com` and redeploy the stack.
 2. **Add the variable.** **Settings → Secrets and variables → Actions →
    Variables** tab → **New repository variable**:
    - Name: `REMOTE_API_URL`
-   - Value: `https://tornyx-api.kd2yfy.net/api/`
+   - Value: `https://weather-api.example.com/api/`
 3. **Republish.** **Actions → Pages → Run workflow**, leaving the field blank,
    then **Run workflow**. Wait for the green tick (about a minute). Or ask
    Claude to start it.
-4. **Check.** Open `https://tornyx.kd2yfy.net` in a **private tab** (to dodge
+4. **Check.** Open `https://weather.example.com` in a **private tab** (to dodge
    the cache). The status under the name should read **Live · a few seconds
    ago**, and the time should keep counting up from a recent reading.
 
@@ -333,11 +333,11 @@ themselves.
 | Stack deploy fails: `port is already allocated` | Another program uses 8080 on the host. Use e.g. `"8082:8080"` (change only the left number) |
 | Site still says **Station report** | `REMOTE_API_URL` isn't set or Pages wasn't rerun (Part 5), or the browser cached the old page: use a private tab |
 | `tornyx-api…/api/current.json` shows **502 Bad Gateway** | cloudflared is up but can't reach Tornyx. If `docker logs tornyx-tunnel` says `first record does not look like a TLS handshake`, the route's service type is `HTTPS`: change it to `HTTP`. Otherwise: is the `tornyx` container running, and is the URL exactly `tornyx:8080` (even if you changed the host port)? |
-| Tunnel says **Healthy** but `tornyx-api.kd2yfy.net` gives "address not found" | The route wasn't saved (Routes: 0) or the DNS record is missing. See the checks at the end of Part 3 |
+| Tunnel says **Healthy** but `weather-api.example.com` gives "address not found" | The route wasn't saved (Routes: 0) or the DNS record is missing. See the checks at the end of Part 3 |
 | **Enforce HTTPS** is unavailable | The `tornyx` DNS record is proxied (orange). Set it to DNS only and re-enter the custom domain (Part 5, step 1) |
 | **1033** error page | The tunnel isn't connected: `tornyx-tunnel` isn't running, or `TUNNEL_TOKEN` is wrong |
 | Cloudflare's **Next** button stays greyed out after creating the tunnel | No connector has connected yet. Finish Part 2 and check `docker logs tornyx-tunnel` for `Registered tunnel connection`; if it shows an auth error, recopy the token |
-| Page loads but the data never arrives; the browser console mentions **CORS** | `CORS_ORIGIN` doesn't match the site exactly: `https://tornyx.kd2yfy.net`, no trailing slash. Also check that **Enforce HTTPS** is on |
+| Page loads but the data never arrives; the browser console mentions **CORS** | `CORS_ORIGIN` doesn't match the site exactly: `https://weather.example.com`, no trailing slash. Also check that **Enforce HTTPS** is on |
 | `current.json` shows `"data":null` with an `error` | Wrong Ambient keys or MAC. The error text says which; fix the variable and redeploy the stack |
 | Occasional *rate limited (429)* in the Tornyx log | The same Ambient keys are polled from several places (home server, Android app, Pages snapshots). It recovers on the next poll. If constant, create a second API key in Ambient for the Android app |
 | The `tornyx-api` DNS record is grey or missing | Tunnel records must be **Proxied** (orange). Delete it and save the route again in Part 3 to recreate it |

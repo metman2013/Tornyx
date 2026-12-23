@@ -78,7 +78,7 @@ in from Portainer's screen.
    DATA_SOURCE=ambient
    AMBIENT_API_KEY=your-api-key
    AMBIENT_APPLICATION_KEY=your-application-key
-   STATION_NAME=KD2YFY Weather
+   STATION_NAME=Backyard Weather
    TORNYX_PORT=8080
    ```
 
@@ -100,7 +100,7 @@ docker run -d --name tornyx --restart unless-stopped \
   -e DATA_SOURCE=ambient \
   -e AMBIENT_API_KEY=your-api-key \
   -e AMBIENT_APPLICATION_KEY=your-application-key \
-  -e STATION_NAME="KD2YFY Weather" \
+  -e STATION_NAME="Backyard Weather" \
   ghcr.io/metman2013/tornyx:latest
 ```
 

@@ -16,7 +16,7 @@ const days = {
   '2026-01-04': { n: 100, c: 0, f: at('2026-01-04', 12), z: at('2026-01-04', 20), th: 30, thT: at('2026-01-04', 13, 0), tl: 28, tlT: at('2026-01-04', 20, 0), ta: 29, r: 0.05, wa: 8, gh: 30, ghT: at('2026-01-04', 16, 45), wd: 330 },
   '2026-03-10': { n: 288, c: 1, f: at('2026-03-10', 0), z: at('2026-03-10', 23, 55), th: 60, thT: at('2026-03-10', 15, 0), tl: 40, tlT: at('2026-03-10', 6, 0), ta: 50, r: 0, wa: 6, gh: 22, ghT: at('2026-03-10', 14, 0), wd: 180 },
 };
-const meta = { days, tz, name: 'Test Station', location: 'Warrensburg', latitude: 38.76, longitude: -93.74 };
+const meta = { days, tz, name: 'Test Station', location: 'Springfield', latitude: 39.80, longitude: -89.64 };
 const row = (text, day) => text.split('\n').find((l) => new RegExp(`^ {0,2}${day} `).test(l) || l.trim() === String(day));
 
 test('file names match Cumulus', () => {
@@ -28,8 +28,8 @@ test('file names match Cumulus', () => {
 test('monthly report: one row per day, values, times in the station time zone', () => {
   const t = noaaMonth({ ...meta, year: 2026, month: 1 });
   assert.match(t, /MONTHLY CLIMATOLOGICAL SUMMARY for JAN 2026/);
-  assert.match(t, /NAME: Test Station {3}CITY: Warrensburg/);
-  assert.match(t, /LAT: 38° 45' 36" N {4}LONG: 093° 44' 24" W/);
+  assert.match(t, /NAME: Test Station {3}CITY: Springfield/);
+  assert.match(t, /LAT: 39° 48' 00" N {4}LONG: 089° 38' 24" W/);
   assert.match(t, /TEMPERATURE \(°F\), RAIN \(in\), WIND SPEED \(mph\)/);
   const r1 = row(t, 1).trim().split(/\s+/);
   // day mean high time low time hdd cdd rain wind gust time dir

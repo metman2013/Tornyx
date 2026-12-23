@@ -1,7 +1,7 @@
 # Publish on GitHub Pages (with your own domain)
 
 Puts your dashboard on the web for free, for example at
-**https://tornyx.kd2yfy.net**, with no server of your own. A GitHub Actions
+**https://weather.example.com**, with no server of your own. A GitHub Actions
 job fetches your station's data about every 10 minutes and publishes it with
 the site. Your API keys stay in GitHub's encrypted secrets; visitors only
 ever get the weather readings.
@@ -54,14 +54,14 @@ Same page, **Variables tab → New repository variable**. All optional:
 | Variable | Example | Purpose |
 | --- | --- | --- |
 | `DATA_SOURCE` | `ambient` | which provider to use (otherwise picked from the secrets present) |
-| `STATION_NAME` | `KD2YFY Weather` | title at the top |
+| `STATION_NAME` | `Backyard Weather` | title at the top |
 | `STATION_TAGLINE` | `Somewhere, NJ` | subtitle |
 | `LATITUDE`, `LONGITUDE` | `40.71`, `-74.00` | only needed if your provider doesn't supply them |
 | `TIMEZONE` | `America/New_York` | normally automatic |
 | `UNITS` | `imperial` or `metric` | default units (visitors can switch) |
 | `BACKGROUND` | `weather`, `temperature`, `minimal` | default background |
 | `RADAR_PROVIDER` | `rainviewer` or `nexrad` | radar source |
-| `FOOTER_LINKS` | `QRZ\|https://www.qrz.com/db/KD2YFY` | extra footer links, comma-separated `Label\|URL` |
+| `FOOTER_LINKS` | `My blog\|https://example.com/blog` | extra footer links, comma-separated `Label\|URL` |
 | `CAMERA_ENABLED` | `true` | show the live camera card (off by default) |
 | `CAMERA_URL` | `https://www.youtube.com/channel/UC…` | YouTube channel link (shows its current live stream) or live video link |
 | `CAMERA_TITLE` | `Backyard` | camera card title (optional) |
@@ -69,7 +69,7 @@ Same page, **Variables tab → New repository variable**. All optional:
 | `WEBCAM_URL` | `https://example.com/webcam.jpg` | the picture. A public https address loads straight from there; anything else (a local camera, a file) is fetched through your server's `/api/webcam.jpg`, so it needs `REMOTE_API_URL` |
 | `WEBCAM_TITLE` | `Back yard` | webcam card title (optional) |
 | `WEBCAM_REFRESH` | `60` | seconds between reloads (10–3600) |
-| `PAGES_CNAME` | `tornyx.kd2yfy.net` | your custom domain (see step 5) |
+| `PAGES_CNAME` | `weather.example.com` | your custom domain (see step 5) |
 
 ## 4. Publish
 
@@ -102,9 +102,9 @@ To try a branch or tag on the live site without releasing it: **Actions →
 Pages → Run workflow** and enter it in *Branch or tag to publish*. The next
 scheduled refresh switches back to the latest release.
 
-## 5. Use your own domain (tornyx.kd2yfy.net)
+## 5. Use your own domain (weather.example.com)
 
-1. **DNS:** at the DNS provider for `kd2yfy.net`, add a record:
+1. **DNS:** at the DNS provider for `example.com`, add a record:
 
    | Type | Name / Host | Value / Target |
    | --- | --- | --- |
@@ -112,16 +112,16 @@ scheduled refresh switches back to the latest release.
 
    If the domain is on Cloudflare, set the record to **DNS only** (grey cloud)
    so GitHub can issue the HTTPS certificate.
-2. **GitHub:** Settings → Pages → **Custom domain** → `tornyx.kd2yfy.net` → Save.
+2. **GitHub:** Settings → Pages → **Custom domain** → `weather.example.com` → Save.
    Wait for the DNS check to pass (minutes to an hour).
 3. Tick **Enforce HTTPS** once it's offered.
 4. Recommended: verify the domain for your account (your profile **Settings →
-   Pages → Add a domain**, enter `kd2yfy.net`) so nobody else can claim subdomains of `kd2yfy.net` on GitHub.
-5. Optionally set the `PAGES_CNAME` variable to `tornyx.kd2yfy.net`.
+   Pages → Add a domain**, enter `example.com`) so nobody else can claim subdomains of `example.com` on GitHub.
+5. Optionally set the `PAGES_CNAME` variable to `weather.example.com`.
 
 ### Moving the site to a new address
 
-For example from `vortex.kd2yfy.net` to `tornyx.kd2yfy.net`. GitHub serves a
+For example from `old-weather.example.com` to `weather.example.com`. GitHub serves a
 Pages site on one custom domain only, so the old address stops working unless
 you forward it (step 5).
 
@@ -129,7 +129,7 @@ you forward it (step 5).
    DNS only), as above.
 2. **Your server first** (if the site shows live data from it): let both
    addresses read it, then restart it:
-   `CORS_ORIGIN=https://tornyx.kd2yfy.net,https://vortex.kd2yfy.net`
+   `CORS_ORIGIN=https://weather.example.com,https://old-weather.example.com`
    (in Portainer: the stack's environment variables → *Update the stack*; or
    the server's settings page).
 3. **GitHub:** Settings → Pages → **Custom domain** → the new address → Save.
@@ -139,13 +139,13 @@ you forward it (step 5).
    address if one of them shows the site.
 5. **Forward the old address** (Cloudflare): set the old record (`vortex`) to
    **Proxied** (orange cloud), then **Rules → Redirect Rules → Create rule**:
-   *Hostname equals* `vortex.kd2yfy.net` → *Dynamic* redirect to
-   `concat("https://tornyx.kd2yfy.net", http.request.uri.path)`, status `301`,
+   *Hostname equals* `old-weather.example.com` → *Dynamic* redirect to
+   `concat("https://weather.example.com", http.request.uri.path)`, status `301`,
    *Preserve query string* on. Old links and bookmarks then land on the new site.
 6. Once everything uses the new address, `CORS_ORIGIN` can go back to just
-   `https://tornyx.kd2yfy.net`.
+   `https://weather.example.com`.
 
-The API address the page reads (`REMOTE_API_URL`, e.g. `tornyx-api.kd2yfy.net`)
+The API address the page reads (`REMOTE_API_URL`, e.g. `weather-api.example.com`)
 is separate and visitors never see it, so it can stay as it is. To rename it
 too: add the new public hostname to the Cloudflare tunnel (same service),
 change `REMOTE_API_URL`, run the Pages workflow, then remove the old hostname.
@@ -181,9 +181,9 @@ snapshots. **Step-by-step with a Cloudflare Tunnel (no router changes):
 
 1. Expose your server over **HTTPS**, e.g. a Cloudflare Tunnel or a reverse
    proxy such as Caddy or Nginx Proxy Manager, at something like
-   `https://tornyx-api.kd2yfy.net`.
-2. On the server set `CORS_ORIGIN=https://tornyx.kd2yfy.net` and restart it.
-3. Add the repository variable `REMOTE_API_URL` = `https://tornyx-api.kd2yfy.net/api/`.
+   `https://weather-api.example.com`.
+2. On the server set `CORS_ORIGIN=https://weather.example.com` and restart it.
+3. Add the repository variable `REMOTE_API_URL` = `https://weather-api.example.com/api/`.
 4. Run the Pages workflow again.
 
 The Month, Year, Records and Trends views read the server's daily records

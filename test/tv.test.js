@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { tvSummary } from '../server/lib/tv.js';
 
 const NOW = Date.UTC(2026, 11, 22, 18, 0); // noon in Chicago
-const config = { stationName: 'Warrensburg', units: 'imperial', latitude: 38.76, longitude: -93.74, timezone: 'America/Chicago', version: '1.7.1' };
+const config = { stationName: 'Springfield', units: 'imperial', latitude: 39.80, longitude: -89.64, timezone: 'America/Chicago', version: '1.7.1' };
 
 function history() {
   const out = [];
@@ -18,7 +18,7 @@ test('TV summary: formatted current conditions, today, forecast and a 24-hour ch
   const d = { dateutc: NOW - 2 * 60e3, tempf: 41.2, feelsLike: 37.4, dewPoint: 30.1, humidity: 64, windspeedmph: 6.4, windgustmph: 11.8, winddir: 290, baromrelin: 30.1, hourlyrainin: 0, dailyrainin: 0.12, monthlyrainin: 1.5, uv: 2, solarradiation: 300 };
   const s = tvSummary({ current: d, history: history(), config, now: NOW });
   assert.equal(s.ok, true);
-  assert.equal(s.station, 'Warrensburg');
+  assert.equal(s.station, 'Springfield');
   assert.equal(s.temp, '41');
   assert.equal(s.feels, '37°');
   assert.equal(s.humidity, '64%');
@@ -56,5 +56,5 @@ test('TV summary: metric units, a relayed webcam and no reading yet', () => {
 
   const empty = tvSummary({ current: null, config, now: NOW });
   assert.equal(empty.ok, false);
-  assert.equal(empty.station, 'Warrensburg');
+  assert.equal(empty.station, 'Springfield');
 });

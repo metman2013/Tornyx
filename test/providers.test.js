@@ -95,7 +95,7 @@ test('Davis WeatherLink', async () => {
 test('Davis WeatherLink: no station ID, AirLink listed first, console field names', async () => {
   routes = [
     [/v2\/stations\?/, { stations: [{ station_id: 777, station_name: 'Vantage Pro2' }] }],
-    [/v2\/stations\/777/, { stations: [{ station_name: 'Vantage Pro2', city: 'Warrensburg', region: 'MO' }] }],
+    [/v2\/stations\/777/, { stations: [{ station_name: 'Vantage Pro2', city: 'Springfield', region: 'MO' }] }],
     [/v2\/current\/777/, { sensors: [
       { sensor_type: 323, data: [{ ts: NOW, temp: 71, hum: 30, pm_2p5: 4 }] }, // AirLink indoors
       { sensor_type: 37, data: [{ ts: NOW, temp: 41.5, hum: 88, wind_speed_last: 12, wind_dir_last: 225, wind_speed_hi_last_2_min: 21,
@@ -106,7 +106,7 @@ test('Davis WeatherLink: no station ID, AirLink listed first, console field name
   assert.ok(PROVIDERS.weatherlink.configured({ WEATHERLINK_API_KEY: 'k', WEATHERLINK_API_SECRET: 's' }));
   const api = PROVIDERS.weatherlink.create({ WEATHERLINK_API_KEY: 'k', WEATHERLINK_API_SECRET: 's' });
   const { info, record } = await api.current();
-  assert.equal(info.location, 'Warrensburg, MO');
+  assert.equal(info.location, 'Springfield, MO');
   assert.equal(record.tempf, 41.5);
   assert.equal(record.humidity, 88);
   assert.equal(record.pm25, 4);
