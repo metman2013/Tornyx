@@ -311,7 +311,7 @@ sub show(d as Object)
     m.ui.station.text = txt(d.station)
     if not d.ok then
         m.ui.status.text = "Waiting for the first reading from your station…"
-        m.ui.status.color = "0x94A3B8FF"
+        m.ui.status.color = "0xD3DCEAFF"
         return
     end if
 
@@ -323,7 +323,7 @@ sub show(d as Object)
         m.ui.status.color = "0xFBBF24FF"
     else
         m.ui.status.text = "Updated " + ago(age)
-        m.ui.status.color = "0x94A3B8FF"
+        m.ui.status.color = "0xD3DCEAFF"
     end if
 
     sky = m.ui.bg
