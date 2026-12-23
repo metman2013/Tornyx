@@ -20,6 +20,8 @@
     <Group id="clouds" />
     <Group id="weather" />
     <Rectangle id="flash" width="1920" height="1080" color="0xDDE6FFFF" opacity="0" />
+    <!-- A soft dark shade behind the text, so it stays readable on bright day skies. -->
+    <Poster id="shade" width="1920" height="1080" loadDisplayMode="scaleToFill" uri="pkg:/images/sky/shade.png" />
     <Animation id="flashAnim" duration="0.45" easeFunction="linear">
       <FloatFieldInterpolator key="[0, 0.12, 0.3, 0.42, 1]" keyValue="[0, 0.38, 0.06, 0.24, 0]" fieldToInterp="flash.opacity" />
     </Animation>
