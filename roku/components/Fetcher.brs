@@ -12,7 +12,6 @@ sub fetch()
     x.enableEncodings(true)
     if LCase(Left(url, 8)) = "https://" then
         x.setCertificatesFile("common:/certs/ca-bundle.crt")
-        x.initClientCertificates()
     end if
     ' api.weather.gov asks every app to name itself.
     x.addHeader("User-Agent", "Tornyx-Roku (+https://github.com/metman2013/Tornyx)")
