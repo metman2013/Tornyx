@@ -15,7 +15,10 @@ const RELEASES = 'https://github.com/metman2013/Tornyx/releases/latest';
 const API = 'https://api.github.com/repos/metman2013/Tornyx/releases/latest';
 const EVERY_MS = 6 * 3600e3;
 
-const canSelfUpdate = () => app.isPackaged && (
+// The Microsoft Store copy (an MSIX package): the Store installs its updates.
+const storeCopy = Boolean(process.windowsStore);
+
+const canSelfUpdate = () => app.isPackaged && !storeCopy && (
   (process.platform === 'win32' && !process.env.PORTABLE_EXECUTABLE_DIR) ||
   (process.platform === 'linux' && Boolean(process.env.APPIMAGE)));
 
@@ -53,7 +56,7 @@ function setStatus(s) { status = s; onStatus(s); }
 /** Start checking (now and every 6 hours). getWindow gives the window to attach dialogs to. */
 export function startUpdates({ enabled, getWindow, statusChanged }) {
   onStatus = statusChanged || onStatus;
-  if (!app.isPackaged || !enabled) return;
+  if (!app.isPackaged || !enabled || storeCopy) return;
   if (canSelfUpdate()) {
     updater = createRequire(import.meta.url)('electron-updater').autoUpdater;
     updater.autoDownload = true;
@@ -82,6 +85,10 @@ export function startUpdates({ enabled, getWindow, statusChanged }) {
 export async function checkForUpdates(interactive = false) {
   if (!app.isPackaged) {
     if (interactive) dialog.showMessageBox({ message: 'Updates are only checked in the installed app.' });
+    return;
+  }
+  if (storeCopy) {
+    if (interactive) dialog.showMessageBox({ message: `Tornyx ${app.getVersion()}`, detail: 'The Microsoft Store keeps this copy up to date. To check now: Microsoft Store → Library → Get updates.' });
     return;
   }
   try {

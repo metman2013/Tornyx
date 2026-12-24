@@ -199,7 +199,8 @@ async function save(data) {
   $('#version').textContent = `Version ${state.version}${state.port ? ` · dashboard on port ${state.port}` : state.remoteUrl ? ` · showing ${state.remoteUrl}` : ''}`;
   $('#first-run').hidden = state.exists;
   if (state.serverError) showError(`The server could not start: ${state.serverError}`);
-  if (state.platform === 'linux') $('#login-row').hidden = true;
+  if (state.platform === 'linux' || state.store) $('#login-row').hidden = true;
+  if (state.store) $('#update-row').hidden = true; // the Microsoft Store updates this copy
   $('#encrypt-help').textContent = state.canEncrypt
     ? 'API keys are stored encrypted with your operating system’s key store.'
     : 'Your operating system has no key store available, so API keys are stored in plain text in the app’s settings file.';
