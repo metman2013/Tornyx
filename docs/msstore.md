@@ -145,3 +145,42 @@ Each release attaches a new `Tornyx-X.Y.Z-store.appx`. In Partner Center,
 **Update** the submission, replace the package with the new one, fill in
 "What's new", and submit. The Store version number must go up each time, which
 releases already do. Store users get the update automatically.
+
+## Automatic updates
+
+Once the first submission is approved, each release can send its Store package
+to Microsoft by itself: the Desktop app workflow's `msstore` job creates a new
+submission with the new package (the listing, screenshots and answers stay as
+they are) and submits it for review. It needs Partner Center API access, set
+up once. If you already did this for another app on the same account, reuse
+the same Entra application: only the product ID is new.
+
+1. **Entra application:** Partner Center → ⚙ **Account settings → User
+   management → Microsoft Entra applications** → **Create Microsoft Entra
+   application** (or **Add**, for an existing one). Give it the **Manager**
+   role. Copy its **Tenant ID** and **Client ID**, then **Add new key** and
+   copy the key (the client secret; it's shown only once).
+2. **Seller ID:** ⚙ **Account settings → Legal info → Developer** (or
+   **Organization profile**): **Seller ID**.
+3. **Product ID:** **Apps and games → Tornyx Weather → Product identity →
+   Store ID** (starts with 9).
+4. In GitHub: **Tornyx → Settings → Secrets and variables → Actions → New
+   repository secret**, five times:
+
+   | Name | Value |
+   |---|---|
+   | `MSSTORE_TENANT_ID` | Tenant ID |
+   | `MSSTORE_SELLER_ID` | Seller ID |
+   | `MSSTORE_CLIENT_ID` | Client ID |
+   | `MSSTORE_CLIENT_SECRET` | the key |
+   | `MSSTORE_PRODUCT_ID` | Store ID |
+
+From then on, each release submits itself. Microsoft still reviews every
+update, and the Store installs it for users once it passes. If a submission is
+still in review when the next release comes out, Partner Center refuses the
+new one: the job fails, and you can rerun it from the Actions tab once the
+review is done (or upload that release's `.appx` by hand). Without the
+secrets, the job just skips.
+
+The "What's new" text isn't changed automatically. Edit it in Partner Center if
+you want it to describe the update.
