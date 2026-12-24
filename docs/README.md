@@ -8,10 +8,10 @@ dashboard and work with the same weather stations.
 | [Linux VM or server](install-vm.md) | Proxmox / Hyper-V / VirtualBox VMs, LXC, Raspberry Pi | live (every 30 s) | an always-on Linux machine |
 | [Docker & Portainer](install-docker.md) | home servers, NAS, existing Docker hosts | live (every 30 s) | Docker |
 | [GitHub Pages](install-github-pages.md) | a free public website on your own domain | snapshots (~10 min) | a GitHub account |
-| [Desktop app](install-desktop.md) | a Windows PC, Mac or Linux desktop; wall displays | live (every 30 s) | nothing else |
+| [Desktop app](install-desktop.md) ([publishing to the Microsoft Store](msstore.md)) | a Windows PC, Mac or Linux desktop; wall displays | live (every 30 s) | nothing else |
 | [Phone & Android app](install-android.md) | your phone: a home-screen link to your site, or the self-contained Android app | live (~1 min) in the app | an Android phone, or any phone + a Tornyx site |
 | [Google Play](google-play.md) | publishing the Android app on Google Play: console steps, data safety answers, closed test | | a Google Play developer account |
-| [Roku TV](install-roku.md) ([publishing to the Roku store](roku-store.md)) | the weather on a TV, and as the Roku's screensaver | live (every 30 s) from your server | a Roku + a Tornyx server |
+| [Roku TV](install-roku.md) ([publishing to the Roku store](roku-store.md)) | the weather on a TV; the screensaver is a separate package | live (every 30 s) from your server | a Roku + a Tornyx server |
 | [Fire TV, Android TV, TV browsers](install-tv.md) | the same TV screen on Fire TV (Fire OS or Vega OS), Android TV / Google TV, or any TV's browser | live (every 30 s) | a Tornyx server (or the Android app's own station connection) |
 
 You can combine them, for example Docker at home receiving your station's

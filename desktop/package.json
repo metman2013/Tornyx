@@ -67,7 +67,8 @@
     "win": {
       "target": [
         "nsis",
-        "portable"
+        "portable",
+        "appx"
       ],
       "icon": "build/icon.png"
     },
@@ -139,6 +140,19 @@
     "pacman": {
       "packageName": "tornyx",
       "artifactName": "Tornyx-${version}-linux-x86_64.pacman"
+    },
+    "appx": {
+      "identityName": "KoebleEffect.TornyxWeather",
+      "publisher": "CN=B91A4D6C-087A-4954-86E2-2B5ECE9D9079",
+      "publisherDisplayName": "KoebleEffect",
+      "applicationId": "Tornyx",
+      "displayName": "Tornyx Weather",
+      "backgroundColor": "#0c1c35",
+      "languages": [
+        "en-US"
+      ],
+      "showNameOnTiles": false,
+      "artifactName": "Tornyx-${version}-store.${ext}"
     }
   },
   "repository": {

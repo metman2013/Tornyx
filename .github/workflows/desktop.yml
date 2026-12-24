@@ -1,5 +1,6 @@
 # Builds the Tornyx desktop app.
-#   Windows: installer (.exe, NSIS) + portable .exe
+#   Windows: installer (.exe, NSIS) + portable .exe + Microsoft Store
+#            package (-store.appx, unsigned: the Store signs it; see docs/msstore.md)
 #   macOS:   .dmg (unsigned)
 #   Linux:   AppImage, .deb (Ubuntu/Debian), .rpm (Fedora/RHEL/openSUSE),
 #            .pacman (Arch/Manjaro), .tar.gz (anything else, e.g. Gentoo)
@@ -69,6 +70,7 @@ jobs:
           # latest*.yml and *.blockmap: what the app's updater reads (Windows installer, Linux AppImage)
           path: |
             desktop/dist/*.exe
+            desktop/dist/*.appx
             desktop/dist/*.dmg
             desktop/dist/*.AppImage
             desktop/dist/*.deb
@@ -85,6 +87,7 @@ jobs:
           tag_name: ${{ env.TAG }}
           files: |
             desktop/dist/*.exe
+            desktop/dist/*.appx
             desktop/dist/*.dmg
             desktop/dist/*.AppImage
             desktop/dist/*.deb

@@ -104,7 +104,8 @@ function saveSettings({ env = {}, desktop = {} }) {
 
 function applyLoginItem(desktop) {
   if (process.platform === 'linux') return; // not supported by Electron on Linux
-  app.setLoginItemSettings({ openAtLogin: Boolean(desktop.startWithSystem), args: ['--hidden'] });
+  // (Not in the Microsoft Store copy: Windows doesn't let a Store app add itself to sign-in.)
+  if (!process.windowsStore) app.setLoginItemSettings({ openAtLogin: Boolean(desktop.startWithSystem), args: ['--hidden'] });
 }
 
 function lanAddresses() {
@@ -262,7 +263,7 @@ async function updateTray() {
 // ------------------------------------------------------------- IPC (settings window)
 ipcMain.handle('settings:get', () => {
   const s = loadSettings();
-  return { ...s, port, remoteUrl: remote?.href || '', lan: lanAddresses(), tunnel: tunnel.status, platform: process.platform, version: app.getVersion(), canEncrypt: safeStorage.isEncryptionAvailable(), serverError };
+  return { ...s, port, remoteUrl: remote?.href || '', lan: lanAddresses(), tunnel: tunnel.status, platform: process.platform, store: Boolean(process.windowsStore), version: app.getVersion(), canEncrypt: safeStorage.isEncryptionAvailable(), serverError };
 });
 ipcMain.handle('settings:save', async (_e, data) => {
   saveSettings(data);
