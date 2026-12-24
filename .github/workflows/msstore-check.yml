@@ -1,0 +1,38 @@
+# Checks the Microsoft Store secrets (docs/msstore.md, "Automatic updates")
+# without submitting anything: signs in to Partner Center and shows the app
+# and its current submission. Run it from the Actions tab.
+name: Microsoft Store check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: windows-latest
+    env:
+      MSSTORE_TENANT_ID: ${{ secrets.MSSTORE_TENANT_ID }}
+      MSSTORE_SELLER_ID: ${{ secrets.MSSTORE_SELLER_ID }}
+      MSSTORE_CLIENT_ID: ${{ secrets.MSSTORE_CLIENT_ID }}
+      MSSTORE_CLIENT_SECRET: ${{ secrets.MSSTORE_CLIENT_SECRET }}
+      MSSTORE_PRODUCT_ID: ${{ secrets.MSSTORE_PRODUCT_ID }}
+    steps:
+      - name: Secrets present
+        shell: bash
+        run: |
+          for n in MSSTORE_TENANT_ID MSSTORE_SELLER_ID MSSTORE_CLIENT_ID MSSTORE_CLIENT_SECRET MSSTORE_PRODUCT_ID; do
+            if [ -n "${!n}" ]; then echo "$n: set"; else echo "::error::$n is not set"; missing=1; fi
+          done
+          [ -z "$missing" ]
+      - uses: microsoft/setup-msstore-cli@v1
+      - name: Sign in to Partner Center
+        shell: bash
+        run: msstore reconfigure --tenantId "$MSSTORE_TENANT_ID" --sellerId "$MSSTORE_SELLER_ID" --clientId "$MSSTORE_CLIENT_ID" --clientSecret "$MSSTORE_CLIENT_SECRET"
+      - name: The app
+        shell: bash
+        run: msstore apps get "$MSSTORE_PRODUCT_ID"
+      - name: Its current submission
+        shell: bash
+        run: msstore submission status "$MSSTORE_PRODUCT_ID" || true

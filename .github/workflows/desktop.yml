@@ -96,3 +96,46 @@ jobs:
             desktop/dist/*.tar.gz
             desktop/dist/latest*.yml
             desktop/dist/*.blockmap
+
+  # Send the release's Store package to the Microsoft Store (a new submission
+  # with the new package; the listing stays as it is). Runs only for a release
+  # tag, once the Windows build is done, and only when the Partner Center
+  # secrets are set (docs/msstore.md, "Automatic updates"). It doesn't wait for
+  # the Mac build.
+  msstore:
+    needs: build
+    if: ${{ !cancelled() && (inputs.tag != '' || startsWith(github.ref, 'refs/tags/v')) }}
+    runs-on: windows-latest
+    env:
+      MSSTORE_TENANT_ID: ${{ secrets.MSSTORE_TENANT_ID }}
+      MSSTORE_SELLER_ID: ${{ secrets.MSSTORE_SELLER_ID }}
+      MSSTORE_CLIENT_ID: ${{ secrets.MSSTORE_CLIENT_ID }}
+      MSSTORE_CLIENT_SECRET: ${{ secrets.MSSTORE_CLIENT_SECRET }}
+      MSSTORE_PRODUCT_ID: ${{ secrets.MSSTORE_PRODUCT_ID }}
+    steps:
+      - name: Check the Partner Center secrets
+        id: ok
+        shell: bash
+        run: |
+          if [ -n "$MSSTORE_TENANT_ID" ] && [ -n "$MSSTORE_SELLER_ID" ] && [ -n "$MSSTORE_CLIENT_ID" ] && [ -n "$MSSTORE_CLIENT_SECRET" ] && [ -n "$MSSTORE_PRODUCT_ID" ]; then
+            echo "go=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Microsoft Store secrets not set: upload the -store.appx by hand (docs/msstore.md)."
+          fi
+      - uses: actions/download-artifact@v4
+        if: steps.ok.outputs.go == 'true'
+        with:
+          name: tornyx-Windows
+          path: win
+      - name: Keep only the Store package
+        if: steps.ok.outputs.go == 'true'
+        shell: bash
+        run: mkdir store && mv win/*-store.appx store/ && ls store
+      - uses: microsoft/setup-msstore-cli@v1
+        if: steps.ok.outputs.go == 'true'
+      - name: Submit to the Microsoft Store
+        if: steps.ok.outputs.go == 'true'
+        shell: bash
+        run: |
+          msstore reconfigure --tenantId "$MSSTORE_TENANT_ID" --sellerId "$MSSTORE_SELLER_ID" --clientId "$MSSTORE_CLIENT_ID" --clientSecret "$MSSTORE_CLIENT_SECRET"
+          msstore publish -v -i store -id "$MSSTORE_PRODUCT_ID"
